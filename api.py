@@ -56,7 +56,7 @@ async def _log_usage(request, call_next):
     try:
         from temperature_modeling.usage_tracking import log_event  # noqa: PLC0415
         path = request.url.path
-        if not path.startswith("/v1/_internal"):
+        if "/_internal/" not in path:
             log_event("api_call", request=request, path=path,
                        status_code=response.status_code, authenticated=bool(request.headers.get("X-API-Key")))
     except Exception:
