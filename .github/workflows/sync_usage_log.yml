@@ -23,8 +23,9 @@ jobs:
             https://jollyakshay-grid-dashboard.hf.space/fastapi/v1/_internal/usage-log)
           echo "HTTP status: $status"
           if [ "$status" != "200" ]; then
-            echo "::warning::Usage log fetch failed with HTTP $status — skipping upload this run"
-            exit 0
+            echo "::error::Usage log fetch failed with HTTP $status — GRID_API_KEY secret may be wrong or missing"
+            rm -f api_cache/usage_log.jsonl
+            exit 1
           fi
           echo "Fetched $(wc -l < api_cache/usage_log.jsonl) lines"
 

@@ -100,3 +100,37 @@ def test_geo_lookup_private_ip_returns_none_no_network_call():
     assert ut._geo_lookup("127.0.0.1") is None
     assert ut._geo_lookup("") is None
     assert ut._geo_lookup(None) is None
+
+
+def test_log_event_self_heals_missing_trailing_newline():
+    """
+    Regression test: a seeded file that doesn't end in a newline (e.g. a
+    malformed upload from an external sync job) must never get a new event
+    glued directly onto its last byte — that silently merges two JSON
+    objects into one unparseable line, corrupting every future read.
+    """
+    ut._LOG_PATH.write_text('{"detail": "some external error body with no trailing newline"}', encoding="utf-8")
+    ut.log_event("page_view", request=_FakeRequest(), path="/")
+
+    lines = ut._LOG_PATH.read_text(encoding="utf-8").strip().split("\n")
+    assert len(lines) == 2
+    # Second line must parse on its own — proving it wasn't glued to the first.
+    import json
+    parsed = json.loads(lines[1])
+    assert parsed["event_type"] == "page_view"
+
+
+def test_summary_skips_rows_missing_event_type_or_ts():
+    """
+    Regression test: a well-formed-but-foreign JSON object (e.g. an API
+    error body that ends up in the log some other way) must not be counted
+    as a phantom event just because json.loads() on it succeeds.
+    """
+    ut._LOG_PATH.write_text(
+        '{"detail": "Invalid or missing X-API-Key header."}\n'
+        '{"ts": "2026-01-01T00:00:00+00:00", "event_type": "page_view", "visitor_id": "abc", "path": "/"}\n',
+        encoding="utf-8",
+    )
+    summary = ut.get_usage_summary()
+    assert summary["total_events"] == 1
+    assert summary["by_event_type"] == {"page_view": 1}

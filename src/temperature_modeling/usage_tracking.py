@@ -119,7 +119,19 @@ def log_event(event_type: str, request=None, **fields) -> None:
             **fields,
         }
         _CACHE_DIR.mkdir(exist_ok=True)
+        # A seeded/pre-existing file not ending in a newline (e.g. a
+        # malformed upload from an external sync job) must never get a new
+        # line glued directly onto its last byte — that silently merges two
+        # JSON objects into one unparseable line. Self-heal by inserting a
+        # newline first.
+        needs_leading_newline = False
+        if _LOG_PATH.exists() and _LOG_PATH.stat().st_size > 0:
+            with open(_LOG_PATH, "rb") as f:
+                f.seek(-1, os.SEEK_END)
+                needs_leading_newline = f.read(1) != b"\n"
         with open(_LOG_PATH, "a", encoding="utf-8") as f:
+            if needs_leading_newline:
+                f.write("\n")
             f.write(json.dumps(row) + "\n")
     except Exception:
         log.exception("usage_tracking: failed to log %s event", event_type)
@@ -158,9 +170,16 @@ def get_usage_summary() -> dict:
                 if not line:
                     continue
                 try:
-                    rows.append(json.loads(line))
+                    parsed = json.loads(line)
                 except Exception:
                     continue
+                # A well-formed-but-foreign JSON object (e.g. an API error
+                # body that ended up in this file some other way) parses
+                # fine but isn't an event — every real row always has these
+                # two keys, so require them rather than count it as a
+                # phantom "unknown" event.
+                if isinstance(parsed, dict) and "event_type" in parsed and "ts" in parsed:
+                    rows.append(parsed)
     except Exception:
         log.exception("usage_tracking: failed to read log for summary")
         return empty
