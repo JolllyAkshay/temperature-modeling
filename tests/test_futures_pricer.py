@@ -21,6 +21,22 @@ from temperature_modeling.price_forecast import _PJM_WESTERN_HUB_ID, _fit_price_
 import temperature_modeling.futures_pricer as fp
 
 
+def _months_ahead(n: int) -> str:
+    """Return the 'YYYY-MM' month *n* months after the current one."""
+    today = date.today()
+    y, m = today.year + (today.month + n - 1) // 12, (today.month + n - 1) % 12 + 1
+    return f"{y:04d}-{m:02d}"
+
+
+# price_contract only accepts a delivery month strictly in the future, so the
+# happy-path tests can't name a literal one: the moment real time catches up
+# with it every assertion below turns into a validation error instead of the
+# behaviour it meant to check. Three months out keeps the lead inside the
+# 18-month window where confidence is still "normal", so these stay valid
+# regardless of when they run.
+_SOON = _months_ahead(3)
+
+
 # ---------------------------------------------------------------------------
 # NERC calendar
 # ---------------------------------------------------------------------------
@@ -139,10 +155,10 @@ def test_fit_price_model_keeps_varying_weekday_feature():
 # ---------------------------------------------------------------------------
 
 @pytest.mark.parametrize("kwargs,match", [
-    (dict(iso="caiso", delivery_month="2026-09", peak_type="monthly_avg", quoted_price=30), "scoped to PJM"),
-    (dict(iso="pjm", delivery_month="2026-09", peak_type="nonsense", quoted_price=30), "peak_type must be"),
-    (dict(iso="pjm", delivery_month="2026-09", peak_type="monthly_avg", quoted_price=-5), "positive number"),
-    (dict(iso="pjm", delivery_month="2026-09", peak_type="monthly_avg", quoted_price=0), "positive number"),
+    (dict(iso="caiso", delivery_month=_SOON, peak_type="monthly_avg", quoted_price=30), "scoped to PJM"),
+    (dict(iso="pjm", delivery_month=_SOON, peak_type="nonsense", quoted_price=30), "peak_type must be"),
+    (dict(iso="pjm", delivery_month=_SOON, peak_type="monthly_avg", quoted_price=-5), "positive number"),
+    (dict(iso="pjm", delivery_month=_SOON, peak_type="monthly_avg", quoted_price=0), "positive number"),
     (dict(iso="pjm", delivery_month="September 2026", peak_type="monthly_avg", quoted_price=30), "YYYY-MM"),
     (dict(iso="pjm", delivery_month="2026-13", peak_type="monthly_avg", quoted_price=30), "YYYY-MM"),
     (dict(iso="pjm", delivery_month="2020-01", peak_type="monthly_avg", quoted_price=30), "not in the future"),
@@ -155,7 +171,7 @@ def test_price_contract_validation_errors(kwargs, match):
 
 def test_price_contract_rejects_bad_scenario():
     with pytest.raises(ValueError, match="scenario must be"):
-        fp.price_contract(iso="pjm", delivery_month="2026-09", peak_type="monthly_avg",
+        fp.price_contract(iso="pjm", delivery_month=_SOON, peak_type="monthly_avg",
                            quoted_price=30, scenario="mild")
 
 
@@ -163,7 +179,7 @@ def test_price_contract_rejects_bad_scenario():
 # price_contract — spread/signal/confidence logic, via a controlled curve
 # ---------------------------------------------------------------------------
 
-def _fake_curve(month="2026-09", monthly_avg=30.0, low=20.0, high=40.0,
+def _fake_curve(month=_SOON, monthly_avg=30.0, low=20.0, high=40.0,
                  on_peak=35.0, on_peak_low=25.0, on_peak_high=45.0,
                  peak_split_method="empirical_hourly", model_source="ols-log-linear"):
     return {
@@ -182,11 +198,11 @@ def _fake_curve(month="2026-09", monthly_avg=30.0, low=20.0, high=40.0,
     }
 
 
-@mock.patch.object(fp, "fetch_hh_futures", return_value={"2026-09": 3.0})
+@mock.patch.object(fp, "fetch_hh_futures", return_value={_SOON: 3.0})
 @mock.patch.object(fp, "build_forward_curve")
 def test_signal_within_band(mock_curve, mock_gas):
     mock_curve.return_value = _fake_curve(monthly_avg=30.0, low=20.0, high=40.0)
-    r = fp.price_contract("pjm", "2026-09", "monthly_avg", 35.0)
+    r = fp.price_contract("pjm", _SOON, "monthly_avg", 35.0)
     assert r["signal"] == "within_band"
     assert r["model_price"] == 30.0
     assert r["spread_usd_mwh"] == 5.0
@@ -194,39 +210,39 @@ def test_signal_within_band(mock_curve, mock_gas):
     assert r["confidence"] == "normal"
 
 
-@mock.patch.object(fp, "fetch_hh_futures", return_value={"2026-09": 3.0})
+@mock.patch.object(fp, "fetch_hh_futures", return_value={_SOON: 3.0})
 @mock.patch.object(fp, "build_forward_curve")
 def test_signal_above_band(mock_curve, mock_gas):
     mock_curve.return_value = _fake_curve(monthly_avg=30.0, low=20.0, high=40.0)
-    r = fp.price_contract("pjm", "2026-09", "monthly_avg", 100.0)
+    r = fp.price_contract("pjm", _SOON, "monthly_avg", 100.0)
     assert r["signal"] == "above_band"
 
 
-@mock.patch.object(fp, "fetch_hh_futures", return_value={"2026-09": 3.0})
+@mock.patch.object(fp, "fetch_hh_futures", return_value={_SOON: 3.0})
 @mock.patch.object(fp, "build_forward_curve")
 def test_signal_below_band(mock_curve, mock_gas):
     mock_curve.return_value = _fake_curve(monthly_avg=30.0, low=20.0, high=40.0)
-    r = fp.price_contract("pjm", "2026-09", "monthly_avg", 5.0)
+    r = fp.price_contract("pjm", _SOON, "monthly_avg", 5.0)
     assert r["signal"] == "below_band"
 
 
-@mock.patch.object(fp, "fetch_hh_futures", return_value={"2026-09": 3.0})
+@mock.patch.object(fp, "fetch_hh_futures", return_value={_SOON: 3.0})
 @mock.patch.object(fp, "build_forward_curve")
 def test_no_band_available_when_fallback_heuristic(mock_curve, mock_gas):
     mock_curve.return_value = _fake_curve(low=None, high=None, model_source="fallback-heuristic")
-    r = fp.price_contract("pjm", "2026-09", "monthly_avg", 35.0)
+    r = fp.price_contract("pjm", _SOON, "monthly_avg", 35.0)
     assert r["band_source"] == "none"
     assert r["signal"] == "no_band_available"
     assert r["confidence"] == "reduced"
     assert any("fallback heuristic" in n for n in r["confidence_notes"])
 
 
-@mock.patch.object(fp, "fetch_hh_futures", return_value={"2026-09": 3.0})
+@mock.patch.object(fp, "fetch_hh_futures", return_value={_SOON: 3.0})
 @mock.patch.object(fp, "build_forward_curve")
 def test_on_peak_uses_its_own_band_not_the_blended_one(mock_curve, mock_gas):
     mock_curve.return_value = _fake_curve(monthly_avg=30.0, low=20.0, high=40.0,
                                            on_peak=35.0, on_peak_low=25.0, on_peak_high=45.0)
-    r = fp.price_contract("pjm", "2026-09", "on_peak", 42.0)
+    r = fp.price_contract("pjm", _SOON, "on_peak", 42.0)
     assert r["model_price"] == 35.0
     assert r["band_low"] == 25.0 and r["band_high"] == 45.0
     assert r["signal"] == "within_band"   # 42 is within [25,45] but outside the blended [20,40]
@@ -236,7 +252,7 @@ def test_on_peak_uses_its_own_band_not_the_blended_one(mock_curve, mock_gas):
 @mock.patch.object(fp, "build_forward_curve")
 def test_confidence_flags_missing_gas_curve_month(mock_curve, mock_gas):
     mock_curve.return_value = _fake_curve()
-    r = fp.price_contract("pjm", "2026-09", "monthly_avg", 30.0)
+    r = fp.price_contract("pjm", _SOON, "monthly_avg", 30.0)
     assert r["gas_curve_covers_month"] is False
     assert r["confidence"] == "reduced"
 
@@ -256,15 +272,15 @@ def test_confidence_flags_long_lead_time(mock_curve, mock_gas):
     assert any("STEO" in n for n in r["confidence_notes"])
 
 
-@mock.patch.object(fp, "fetch_hh_futures", return_value={"2026-09": 3.0})
+@mock.patch.object(fp, "fetch_hh_futures", return_value={_SOON: 3.0})
 @mock.patch.object(fp, "build_forward_curve")
 def test_confidence_flags_synthetic_peak_split_for_peak_types_only(mock_curve, mock_gas):
     mock_curve.return_value = _fake_curve(peak_split_method="synthetic_ratio")
 
-    r_peak = fp.price_contract("pjm", "2026-09", "on_peak", 30.0)
+    r_peak = fp.price_contract("pjm", _SOON, "on_peak", 30.0)
     assert r_peak["confidence"] == "reduced"
     assert any("synthetic" in n for n in r_peak["confidence_notes"])
 
     # monthly_avg doesn't go through the peak split at all — shouldn't be flagged for it
-    r_avg = fp.price_contract("pjm", "2026-09", "monthly_avg", 30.0)
+    r_avg = fp.price_contract("pjm", _SOON, "monthly_avg", 30.0)
     assert not any("synthetic" in n for n in r_avg["confidence_notes"])

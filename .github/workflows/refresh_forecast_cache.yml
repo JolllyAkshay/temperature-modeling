@@ -16,10 +16,10 @@ jobs:
 
     steps:
       - name: Checkout repo
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.11"
           cache: pip
@@ -68,7 +68,23 @@ jobs:
         run: |
           python - <<'EOF'
           import os
+          import time
+
           from huggingface_hub import upload_file
+
+          # A single transient HF 5xx used to abort the whole run partway
+          # through, costing that cycle's forward-curve snapshot entirely.
+          def retry(fn, *args, attempts=4, **kwargs):
+              for i in range(attempts):
+                  try:
+                      return fn(*args, **kwargs)
+                  except Exception as exc:
+                      if i == attempts - 1:
+                          raise
+                      wait = 5 * 2 ** i
+                      print(f"  attempt {i + 1}/{attempts} failed "
+                            f"({type(exc).__name__}: {exc}); retrying in {wait}s", flush=True)
+                      time.sleep(wait)
 
           repo = "JollyAkshay/grid-dashboard"
           token = os.environ["HF_TOKEN"]
@@ -83,7 +99,8 @@ jobs:
           ]
           for path in caches:
               print(f"Uploading {path} ...", flush=True)
-              upload_file(
+              retry(
+                  upload_file,
                   path_or_fileobj=path, path_in_repo=path,
                   repo_id=repo, repo_type="space",
                   token=token,
@@ -150,7 +167,23 @@ jobs:
           python - <<'EOF'
           import glob
           import os
+          import time
+
           from huggingface_hub import upload_file
+
+          # A single transient HF 5xx used to abort the whole run partway
+          # through, costing that cycle's forward-curve snapshot entirely.
+          def retry(fn, *args, attempts=4, **kwargs):
+              for i in range(attempts):
+                  try:
+                      return fn(*args, **kwargs)
+                  except Exception as exc:
+                      if i == attempts - 1:
+                          raise
+                      wait = 5 * 2 ** i
+                      print(f"  attempt {i + 1}/{attempts} failed "
+                            f"({type(exc).__name__}: {exc}); retrying in {wait}s", flush=True)
+                      time.sleep(wait)
 
           repo = "JollyAkshay/grid-dashboard"
           token = os.environ["HF_TOKEN"]
@@ -163,7 +196,8 @@ jobs:
           for pattern in patterns:
               for path in glob.glob(pattern):
                   print(f"Uploading {path} ...", flush=True)
-                  upload_file(
+                  retry(
+                      upload_file,
                       path_or_fileobj=path, path_in_repo=path,
                       repo_id=repo, repo_type="space",
                       token=token,
