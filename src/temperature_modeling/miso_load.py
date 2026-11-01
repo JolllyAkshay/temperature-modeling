@@ -262,6 +262,7 @@ class MISOLoadModel(LoadCorrectionModel):
         forecast_apparent_hi_c: Dict[str, List[float]] = None,
         forecast_dewpoint_c:    Dict[str, List[float]] = None,
         forecast_wind_kph:      Dict[str, List[float]] = None,
+        recent_actual_loads_mw: List[float] = None,     # recent actual daily loads MW (oldest→newest)
     ) -> List[LoadForecast]:
         _locs   = locations    if locations    is not None else MISO_LOAD_LOCATIONS
         _wt_avg = weighted_avg_fn if weighted_avg_fn is not None else weighted_avg_temp_f_miso
@@ -290,6 +291,27 @@ class MISOLoadModel(LoadCorrectionModel):
 
         def _rolling7(i):
             vals = [_lag(i, k) for k in range(7)]
+            vals = [v for v in vals if v is not None]
+            return sum(vals) / len(vals) if vals else None
+
+        # Load autocorrelation lags — the model's three strongest features, and
+        # the ones it was trained on. Inside the forecast window they resolve to
+        # the model's own earlier predictions; before it, to recent actuals.
+        # Pre-sized so a skipped day can't slide later days into the wrong slot.
+        forecast_mean_loads: List[Optional[float]] = [None] * len(forecast_dates)
+
+        def _load_lag(i, lag):
+            j = i - lag
+            if j >= 0:
+                return forecast_mean_loads[j]
+            if recent_actual_loads_mw is not None:
+                k = len(recent_actual_loads_mw) + j
+                if 0 <= k < len(recent_actual_loads_mw):
+                    return recent_actual_loads_mw[k]
+            return None
+
+        def _rolling7_load(i):
+            vals = [_load_lag(i, k) for k in range(1, 8)]
             vals = [v for v in vals if v is not None]
             return sum(vals) / len(vals) if vals else None
 
@@ -345,8 +367,11 @@ class MISOLoadModel(LoadCorrectionModel):
                 avg_f, hi_f, lo_f, d,
                 _lag(i, 1), _lag(i, 2), _lag(i, 7), _rolling7(i),
                 apparent_hi_f=app_hi_f, dewpoint_hi_f=dew_hi_f, wind_speed_mph=wind_f,
+                load_lag1_mw=_load_lag(i, 1), load_lag7_mw=_load_lag(i, 7),
+                rolling7_load_mw=_rolling7_load(i),
             )
             mean_mw = self.predict([feats])[0]
+            forecast_mean_loads[i] = mean_mw  # becomes the lag for later days
 
             spread_c_vals = [
                 (gefs_spread_c.get(loc["label"]) or [1.0] * 20)[i]

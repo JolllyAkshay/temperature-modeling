@@ -672,12 +672,14 @@ class LoadCorrectionModel:
 
         # Load autocorrelation lag helpers: use forecast mean for future days,
         # recent actuals for pre-forecast days (mirrors temperature lag pattern)
-        forecast_mean_loads: List[Optional[float]] = []
+        # Pre-sized so a day skipped for missing temperatures can't slide later
+        # days into the wrong lag slot (append() indexed by arrival, not by day).
+        forecast_mean_loads: List[Optional[float]] = [None] * len(forecast_dates)
 
         def _load_lag(i, lag):
             j = i - lag
             if j >= 0:
-                return forecast_mean_loads[j] if j < len(forecast_mean_loads) else None
+                return forecast_mean_loads[j]
             if recent_actual_loads_mw is not None:
                 idx = len(recent_actual_loads_mw) + j
                 if 0 <= idx < len(recent_actual_loads_mw):
@@ -758,7 +760,7 @@ class LoadCorrectionModel:
                                                load_lag7_mw=ll7,
                                                rolling7_load_mw=ll_r7)
             mean_load = self.predict([feats])[0]
-            forecast_mean_loads.append(mean_load)  # used as lag for subsequent days
+            forecast_mean_loads[i] = mean_load  # used as lag for subsequent days
 
             # Confidence bands: prefer CQR-calibrated quantile models; fall back to GEFS spread
             if self._model_p10 is not None and self._model_p90 is not None:
