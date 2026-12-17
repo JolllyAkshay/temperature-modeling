@@ -84,3 +84,10 @@ def test_get_retries_through_timeouts(monkeypatch):
     sess = _FlakySession()
     r = c._get_with_retries(sess, "u", {})
     assert r.status_code == 200 and sess.calls == 3
+
+
+def test_quarter_chunks_cover_range_without_gaps():
+    chunks = list(c.month_chunks(date(2025, 11, 15), date(2026, 6, 10), months=3))
+    assert chunks[0] == (date(2025, 11, 15), date(2026, 1, 31))
+    assert chunks[1] == (date(2026, 2, 1), date(2026, 4, 30))
+    assert chunks[-1] == (date(2026, 5, 1), date(2026, 6, 10))

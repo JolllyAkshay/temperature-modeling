@@ -115,11 +115,18 @@ def summarize(rows):
     }
 
 
-def month_chunks(start, end):
-    """Split [start, end] into calendar-month pieces, to keep each request small."""
+def month_chunks(start, end, months=1):
+    """Split [start, end] into pieces of whole calendar months.
+
+    EIA answers slowly per request, so fewer, larger requests finish sooner.
+    Three months of hourly wind plus solar is about 4,400 rows, under EIA's
+    5,000-row page, so each chunk is still one request per route.
+    """
     cur = start
     while cur <= end:
-        nxt = (cur.replace(day=1) + timedelta(days=32)).replace(day=1)
+        nxt = cur.replace(day=1)
+        for _ in range(months):
+            nxt = (nxt + timedelta(days=32)).replace(day=1)
         yield cur, min(end, nxt - timedelta(days=1))
         cur = nxt
 
@@ -180,7 +187,7 @@ def _fetch(route, facets, start, end, session, api_key, refresh):
 
 def collect(start, end, session, api_key, refresh=False):
     load, wind, solar = {}, {}, {}
-    for s, e in month_chunks(start, end):
+    for s, e in month_chunks(start, end, months=3):
         d = _fetch("region-data", {"respondent": [RESPONDENT], "type": ["D"]},
                    s, e, session, api_key, refresh)
         f = _fetch("fuel-type-data", {"respondent": [RESPONDENT], "fueltype": ["WND", "SUN"]},
