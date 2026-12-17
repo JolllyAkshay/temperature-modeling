@@ -333,11 +333,12 @@ def _gefs_fetch_runs(inits, points, max_lead, refresh, workers):
 # ---------------------------------------------------------------------------
 
 def _replay(issue_dates, wx, locations, wavg, model, actual, max_lead,
-            seed_loads, blend_analysis):
+            seed_loads, blend_analysis, records=None):
     """Forecast replay: issue date t, horizon t+1 .. t+max_lead.
 
     wx[label][lead][d] is the forecast for date d issued lead days earlier.
-    Returns {lead: [(predicted_mw, actual_mw), ...]}.
+    Returns {lead: [(predicted_mw, actual_mw), ...]}. If records is a list,
+    (issue_date, lead, predicted_mw) is appended for every prediction made.
     """
     per_lead = {lead: [] for lead in range(1, max_lead + 1)}
     for t in issue_dates:
@@ -395,13 +396,20 @@ def _replay(issue_dates, wx, locations, wavg, model, actual, max_lead,
 
         for f in fcs:
             lead = (f.valid_date - t).days
+            if records is not None and lead in per_lead:
+                records.append((t, lead, f.mean_load_mw))
             if lead in per_lead and f.valid_date in actual:
                 per_lead[lead].append((f.mean_load_mw, actual[f.valid_date]))
     return per_lead
 
 
-def run_iso(iso, max_lead, refresh, session, seed_loads=False,
-            source="prevruns", issue_stride=1, gefs_points=None, gefs_workers=4):
+def load_inputs(iso, max_lead, refresh, session, source="prevruns",
+                issue_stride=1, gefs_points=None, gefs_workers=4):
+    """Model, actuals, test window and weather for one ISO's replay.
+
+    Shared by run_iso and diagnose_forecast_bias.py so both replay exactly
+    the same issue dates with exactly the same inputs.
+    """
     try:
         cfg = _iso_config(iso)
     except FileNotFoundError as exc:
@@ -464,6 +472,22 @@ def run_iso(iso, max_lead, refresh, session, seed_loads=False,
             if stat is not None:
                 vals[loc["label"]] = stat[idx]
         return wavg(vals) if vals else None
+
+    return {"iso": iso, "source": source, "locations": locations, "wavg": wavg,
+            "model": model, "actual": actual, "test_dates": test_dates,
+            "train_dates": all_dates[:-n_test],
+            "issue_dates": issue_dates, "wx": wx, "blend_analysis": blend_analysis}
+
+
+def run_iso(iso, max_lead, refresh, session, seed_loads=False,
+            source="prevruns", issue_stride=1, gefs_points=None, gefs_workers=4):
+    ctx = load_inputs(iso, max_lead, refresh, session, source=source,
+                      issue_stride=issue_stride, gefs_points=gefs_points,
+                      gefs_workers=gefs_workers)
+    locations, wavg, model = ctx["locations"], ctx["wavg"], ctx["model"]
+    actual, test_dates, wx = ctx["actual"], ctx["test_dates"], ctx["wx"]
+    issue_dates, blend_analysis = ctx["issue_dates"], ctx["blend_analysis"]
+    t_start, t_end = test_dates[0], test_dates[-1]
 
     per_lead = _replay(issue_dates, wx, locations, wavg, model, actual,
                        max_lead, seed_loads, blend_analysis)
