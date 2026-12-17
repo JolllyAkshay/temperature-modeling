@@ -7,6 +7,12 @@
    "test_start": "2025-11-01",
    "test_end": "2026-03-26",
    "n_issue_dates": 73,
+   "fit_window_check": {
+    "deployed_train_mape_pct": 0.29183433939369874,
+    "deployed_test_mape_pct": 0.3752243428264497,
+    "refit_train_mape_pct": 0.20268776734783453,
+    "refit_test_mape_pct": 1.9100052813390052
+   },
    "weather": {
     "avg": {
      "1": {
@@ -1101,6 +1107,12 @@
    "test_start": "2025-10-29",
    "test_end": "2026-03-23",
    "n_issue_dates": 73,
+   "fit_window_check": {
+    "deployed_train_mape_pct": 0.33719192723756597,
+    "deployed_test_mape_pct": 0.36507988664027147,
+    "refit_train_mape_pct": 0.2081667402576376,
+    "refit_test_mape_pct": 2.5649779664544603
+   },
    "weather": {
     "avg": {
      "1": {
@@ -2195,6 +2207,12 @@
    "test_start": "2025-12-23",
    "test_end": "2026-05-17",
    "n_issue_dates": 73,
+   "fit_window_check": {
+    "deployed_train_mape_pct": 0.26407180715580897,
+    "deployed_test_mape_pct": 0.2935381030584591,
+    "refit_train_mape_pct": 0.1777801024890172,
+    "refit_test_mape_pct": 2.0848119051988436
+   },
    "weather": {
     "avg": {
      "1": {
@@ -3289,6 +3307,12 @@
    "test_start": "2025-12-23",
    "test_end": "2026-05-17",
    "n_issue_dates": 73,
+   "fit_window_check": {
+    "deployed_train_mape_pct": 0.3094596843899074,
+    "deployed_test_mape_pct": 0.3269168005072013,
+    "refit_train_mape_pct": 0.17795652085198013,
+    "refit_test_mape_pct": 1.7948596736755036
+   },
    "weather": {
     "avg": {
      "1": {
@@ -4383,6 +4407,12 @@
    "test_start": "2025-07-28",
    "test_end": "2026-07-27",
    "n_issue_dates": 183,
+   "fit_window_check": {
+    "deployed_train_mape_pct": 0.6455321699035461,
+    "deployed_test_mape_pct": 0.7013005669112161,
+    "refit_train_mape_pct": 0.45749207384602586,
+    "refit_test_mape_pct": 2.927947769058228
+   },
    "weather": {
     "avg": {
      "1": {
@@ -5477,6 +5507,12 @@
    "test_start": "2025-07-28",
    "test_end": "2026-07-27",
    "n_issue_dates": 183,
+   "fit_window_check": {
+    "deployed_train_mape_pct": 0.8628266522739995,
+    "deployed_test_mape_pct": 0.8663185135328065,
+    "refit_train_mape_pct": 0.6614533725290385,
+    "refit_test_mape_pct": 3.111986777944637
+   },
    "weather": {
     "avg": {
      "1": {
@@ -6571,6 +6607,12 @@
    "test_start": "2025-07-28",
    "test_end": "2026-07-27",
    "n_issue_dates": 183,
+   "fit_window_check": {
+    "deployed_train_mape_pct": 0.6402748144755727,
+    "deployed_test_mape_pct": 0.6975549855471452,
+    "refit_train_mape_pct": 0.46803886923106763,
+    "refit_test_mape_pct": 2.6851447786301903
+   },
    "weather": {
     "avg": {
      "1": {

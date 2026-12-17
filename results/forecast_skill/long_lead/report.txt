@@ -25,6 +25,7 @@ CAISO  --  test window 2025-11-01 .. 2026-03-26 (146 days, held out from trainin
     GEFS avg runs 70/73
     GEFS avg runs 73/73
   Training refit and no-load-lag models on 585 days (2024-03-26 .. 2025-10-31) ...
+  Fit-window check (observed inputs, MAPE %): deployed train 0.29 / test 0.38, refit train 0.20 / test 1.91
   Fetching GEFS member c00 ...
     GEFS c00 runs 10/73
     GEFS c00 runs 20/73
@@ -62,6 +63,7 @@ PJM  --  test window 2025-10-29 .. 2026-03-23 (146 days, held out from training)
     GEFS avg runs 70/73
     GEFS avg runs 73/73
   Training refit and no-load-lag models on 585 days (2024-03-23 .. 2025-10-28) ...
+  Fit-window check (observed inputs, MAPE %): deployed train 0.34 / test 0.37, refit train 0.21 / test 2.56
   Fetching GEFS member c00 ...
     GEFS c00 runs 10/73
     GEFS c00 runs 20/73
@@ -98,6 +100,7 @@ ERCOT  --  test window 2025-12-23 .. 2026-05-17 (146 days, held out from trainin
     GEFS avg runs 70/73
     GEFS avg runs 73/73
   Training refit and no-load-lag models on 585 days (2024-05-17 .. 2025-12-22) ...
+  Fit-window check (observed inputs, MAPE %): deployed train 0.26 / test 0.29, refit train 0.18 / test 2.08
   Fetching GEFS member c00 ...
     GEFS c00 runs 10/73
     GEFS c00 runs 20/73
@@ -134,6 +137,7 @@ MISO  --  test window 2025-12-23 .. 2026-05-17 (146 days, held out from training
     GEFS avg runs 70/73
     GEFS avg runs 73/73
   Training refit and no-load-lag models on 585 days (2024-05-17 .. 2025-12-22) ...
+  Fit-window check (observed inputs, MAPE %): deployed train 0.31 / test 0.33, refit train 0.18 / test 1.79
   Fetching GEFS member c00 ...
     GEFS c00 runs 10/73
     GEFS c00 runs 20/73
@@ -180,6 +184,7 @@ NYISO  --  test window 2025-07-28 .. 2026-07-27 (365 days, held out from trainin
     GEFS avg runs 180/183
     GEFS avg runs 183/183
   Training refit and no-load-lag models on 1461 days (2021-07-28 .. 2025-07-27) ...
+  Fit-window check (observed inputs, MAPE %): deployed train 0.65 / test 0.70, refit train 0.46 / test 2.93
   Fetching GEFS member c00 ...
     GEFS c00 runs 10/183
     GEFS c00 runs 20/183
@@ -238,6 +243,7 @@ ISONE  --  test window 2025-07-28 .. 2026-07-27 (365 days, held out from trainin
     GEFS avg runs 180/183
     GEFS avg runs 183/183
   Training refit and no-load-lag models on 1461 days (2021-07-28 .. 2025-07-27) ...
+  Fit-window check (observed inputs, MAPE %): deployed train 0.86 / test 0.87, refit train 0.66 / test 3.11
   Fetching GEFS member c00 ...
     GEFS c00 runs 10/183
     GEFS c00 runs 20/183
@@ -298,6 +304,7 @@ SPP  --  test window 2025-07-28 .. 2026-07-27 (365 days, held out from training)
     GEFS avg runs 180/183
     GEFS avg runs 183/183
   Training refit and no-load-lag models on 1461 days (2021-07-28 .. 2025-07-27) ...
+  Fit-window check (observed inputs, MAPE %): deployed train 0.64 / test 0.70, refit train 0.47 / test 2.69
   Fetching GEFS member c00 ...
     GEFS c00 runs 10/183
     GEFS c00 runs 20/183
@@ -318,6 +325,19 @@ SPP  --  test window 2025-07-28 .. 2026-07-27 (365 days, held out from training)
     GEFS c00 runs 170/183
     GEFS c00 runs 180/183
     GEFS c00 runs 183/183
+
+==============================================================================
+Fit-window check: one-day-ahead MAPE %, observed inputs
+(test error close to training error = the model saw the test days)
+==============================================================================
+ISO      deployed train   deployed test     refit train      refit test
+CAISO              0.29            0.38            0.20            1.91
+PJM                0.34            0.37            0.21            2.56
+ERCOT              0.26            0.29            0.18            2.08
+MISO               0.31            0.33            0.18            1.79
+NYISO              0.65            0.70            0.46            2.93
+ISONE              0.86            0.87            0.66            3.11
+SPP                0.64            0.70            0.47            2.69
 
 ==============================================================================
 Days 8-15 average, weather = GEFS ensemble mean
