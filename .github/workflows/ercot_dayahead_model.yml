@@ -1,0 +1,62 @@
+name: ERCOT Day-Ahead Model
+
+# Trains the day-ahead hourly ERCOT model (same-day load plus free GFS
+# forecast weather from Open-Meteo's Previous Runs API) and scores it on the
+# last 365 days against the merged hourly model and ERCOT's own day-ahead
+# forecast. Uses the EIA_API_KEY repo secret for the load history and ERCOT's
+# forecast. Runs when the model changes in a pull request, or on demand.
+on:
+  pull_request:
+    paths:
+      - ercot_dayahead_model.py
+      - tests/test_ercot_dayahead_model.py
+      - .github/workflows/ercot_dayahead_model.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dayahead:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install requests pytest "numpy==2.4.3" "pandas==3.0.1" "scikit-learn==1.8.0" "xgboost==3.2.0"
+      - name: Unit tests
+        run: python -m pytest -q tests/test_ercot_dayahead_model.py tests/test_ercot_hourly_model.py
+      - name: Cache raw EIA and weather pages
+        uses: actions/cache@v4
+        with:
+          path: |
+            api_cache/ercot_hourly_raw
+            api_cache/ercot_hourly_weather
+            api_cache/ercot_gfs_previous_runs
+          key: ercot-dayahead-raw-${{ github.run_id }}
+          restore-keys: |
+            ercot-dayahead-raw-
+            ercot-hourly-raw-
+      - name: Collect ERCOT hourly history
+        shell: bash
+        env:
+          EIA_API_KEY: ${{ secrets.EIA_API_KEY }}
+        run: python collect_ercot_hourly.py --years 5 --out api_cache/ercot_hourly.csv | tail -n 15
+      - name: Train and score the day-ahead model
+        shell: bash
+        env:
+          EIA_API_KEY: ${{ secrets.EIA_API_KEY }}
+        run: |
+          python ercot_dayahead_model.py --history api_cache/ercot_hourly.csv \
+            --json-out ercot_dayahead_skill.json --markdown-out dayahead.md \
+            --model-out ercot_dayahead_model.json
+          cat dayahead.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ercot-dayahead-model
+          path: |
+            ercot_dayahead_skill.json
+            ercot_dayahead_model.json
