@@ -1,0 +1,489 @@
+
+========================================================================
+CAISO  --  test window 2025-11-01 .. 2026-03-26 (146 days, held out from training)
+========================================================================
+  Fetching observed temps for 12 locations (leads 1..15, 146 issue dates) ...
+    [1/12] Los Angeles CA
+    [2/12] Riverside CA
+    [3/12] San Francisco CA
+    [4/12] San Diego CA
+    [5/12] Sacramento CA
+    [6/12] San Jose CA
+    [7/12] Fresno CA
+    [8/12] Bakersfield CA
+    [9/12] Ventura CA
+    [10/12] Stockton CA
+    [11/12] Palm Springs CA
+    [12/12] Santa Barbara CA
+  Fetching GEFS 00Z ensemble-mean runs (82 points) ...
+    GEFS runs 10/146
+    GEFS runs 20/146
+    GEFS runs 30/146
+    GEFS runs 40/146
+    GEFS runs 50/146
+    GEFS runs 60/146
+    GEFS runs 70/146
+    GEFS runs 80/146
+    GEFS runs 90/146
+    GEFS runs 100/146
+    GEFS runs 110/146
+    GEFS runs 120/146
+    GEFS runs 130/146
+    GEFS runs 140/146
+    GEFS runs 146/146
+
+  CAISO  skill by lead time  (forecast: gefs, 146 issue dates)
+    Lead      N    MAPE %     MAE MW    RMSE MW    Bias MW
+  ----------------------------------------------------------
+   ERA5*    146      1.00        247        349        -74
+       1    146      1.62        396        620        184
+       2    145      2.09        510        764        213
+       3    144      2.30        564        801        184
+       4    143      2.40        590        798        145
+       5    142      2.52        620        856        132
+       6    141      2.42        593        791         69
+       7    140      2.37        580        748          8
+       8    139      2.62        639        812        -61
+       9    138      2.92        715        908       -122
+      10    137      3.04        753       1002       -192
+      11    136      3.14        780       1048       -211
+      12    135      3.17        792       1113       -224
+      13    134      3.19        798       1177       -226
+      14    133      3.28        821       1217       -216
+      15    132      3.41        853       1242       -221
+
+  * ERA5 = perfect weather foresight (what the whitepaper reports).
+    Rows 1..N = operational skill using only the forecast that was
+    actually available that many days ahead.
+
+========================================================================
+PJM  --  test window 2025-10-29 .. 2026-03-23 (146 days, held out from training)
+========================================================================
+  Fetching observed temps for 13 locations (leads 1..15, 146 issue dates) ...
+    [1/13] Philadelphia PA
+    [2/13] Frederick MD
+    [3/13] NE Pennsylvania
+    [4/13] Shenandoah VA
+    [5/13] Roanoke VA
+    [6/13] SW Virginia
+    [7/13] E Kentucky
+    [8/13] Columbus OH
+    [9/13] Toledo OH
+    [10/13] Indianapolis IN
+    [11/13] Charlotte NC
+    [12/13] Pittsburgh PA
+    [13/13] Chicago IL
+  Fetching GEFS 00Z ensemble-mean runs (82 points) ...
+    GEFS runs 10/146
+    GEFS runs 20/146
+    GEFS runs 30/146
+    GEFS runs 40/146
+    GEFS runs 50/146
+    GEFS runs 60/146
+    GEFS runs 70/146
+    GEFS runs 80/146
+    GEFS runs 90/146
+    GEFS runs 100/146
+    GEFS runs 110/146
+    GEFS runs 120/146
+    GEFS runs 130/146
+    GEFS runs 140/146
+    GEFS runs 146/146
+
+  PJM  skill by lead time  (forecast: gefs, 146 issue dates)
+    Lead      N    MAPE %     MAE MW    RMSE MW    Bias MW
+  ----------------------------------------------------------
+   ERA5*    146      0.95        967       1418       -314
+       1    146      1.16       1177       1615       -261
+       2    145      1.49       1507       2093       -433
+       3    144      1.61       1642       2257       -719
+       4    143      1.77       1811       2437       -868
+       5    142      2.10       2172       2812       -963
+       6    141      2.56       2644       3558      -1123
+       7    140      3.24       3389       4619      -1534
+       8    139      3.93       4146       5688      -2440
+       9    138      4.60       4871       6545      -3451
+      10    137      5.45       5803       7467      -4175
+      11    136      6.01       6438       8324      -4514
+      12    135      6.39       6860       8771      -4692
+      13    134      6.51       7022       9100      -4892
+      14    133      6.85       7428       9607      -5049
+      15    132      7.44       8033      10053      -4864
+
+  * ERA5 = perfect weather foresight (what the whitepaper reports).
+    Rows 1..N = operational skill using only the forecast that was
+    actually available that many days ahead.
+
+========================================================================
+ERCOT  --  test window 2025-12-23 .. 2026-05-17 (146 days, held out from training)
+========================================================================
+  Fetching observed temps for 12 locations (leads 1..15, 146 issue dates) ...
+    [1/12] Houston TX
+    [2/12] Dallas TX
+    [3/12] Austin TX
+    [4/12] San Antonio TX
+    [5/12] Fort Worth TX
+    [6/12] Waco TX
+    [7/12] Corpus Christi TX
+    [8/12] Lubbock TX
+    [9/12] Beaumont TX
+    [10/12] Midland TX
+    [11/12] Amarillo TX
+    [12/12] Laredo TX
+  Fetching GEFS 00Z ensemble-mean runs (82 points) ...
+    GEFS runs 10/146
+    GEFS runs 20/146
+    GEFS runs 30/146
+    GEFS runs 40/146
+    GEFS runs 50/146
+    GEFS runs 60/146
+    GEFS runs 70/146
+    GEFS runs 80/146
+    GEFS runs 90/146
+    GEFS runs 100/146
+    GEFS runs 110/146
+    GEFS runs 120/146
+    GEFS runs 130/146
+    GEFS runs 140/146
+    GEFS runs 146/146
+
+  ERCOT  skill by lead time  (forecast: gefs, 146 issue dates)
+    Lead      N    MAPE %     MAE MW    RMSE MW    Bias MW
+  ----------------------------------------------------------
+   ERA5*    146      0.67        345        474        -41
+       1    146      1.16        608        814       -120
+       2    145      1.64        857       1165       -205
+       3    144      1.70        890       1158       -248
+       4    143      1.98       1043       1322       -330
+       5    142      2.27       1190       1607       -419
+       6    141      2.87       1521       2187       -643
+       7    140      3.48       1875       2691       -967
+       8    139      4.29       2319       3367      -1365
+       9    138      4.62       2497       3642      -1565
+      10    137      5.12       2760       4045      -1636
+      11    136      6.03       3256       4615      -1936
+      12    135      6.62       3581       4983      -2250
+      13    134      7.19       3893       5218      -2454
+      14    133      7.59       4101       5448      -2602
+      15    132      7.79       4210       5568      -2739
+
+  * ERA5 = perfect weather foresight (what the whitepaper reports).
+    Rows 1..N = operational skill using only the forecast that was
+    actually available that many days ahead.
+
+========================================================================
+MISO  --  test window 2025-12-23 .. 2026-05-17 (146 days, held out from training)
+========================================================================
+  Fetching observed temps for 12 locations (leads 1..15, 146 issue dates) ...
+    [1/12] Chicago IL
+    [2/12] Detroit MI
+    [3/12] Minneapolis MN
+    [4/12] Milwaukee WI
+    [5/12] St. Louis MO
+    [6/12] New Orleans LA
+    [7/12] Memphis TN
+    [8/12] Kansas City MO
+    [9/12] Des Moines IA
+    [10/12] Grand Rapids MI
+    [11/12] Little Rock AR
+    [12/12] Fargo ND
+  Fetching GEFS 00Z ensemble-mean runs (82 points) ...
+    GEFS runs 10/146
+    GEFS runs 20/146
+    GEFS runs 30/146
+    GEFS runs 40/146
+    GEFS runs 50/146
+    GEFS runs 60/146
+    GEFS runs 70/146
+    GEFS runs 80/146
+    GEFS runs 90/146
+    GEFS runs 100/146
+    GEFS runs 110/146
+    GEFS runs 120/146
+    GEFS runs 130/146
+    GEFS runs 140/146
+    GEFS runs 146/146
+
+  MISO  skill by lead time  (forecast: gefs, 146 issue dates)
+    Lead      N    MAPE %     MAE MW    RMSE MW    Bias MW
+  ----------------------------------------------------------
+   ERA5*    146      0.65        479        710       -100
+       1    146      0.74        554        787       -183
+       2    145      1.09        803       1080       -307
+       3    144      1.17        854       1133       -417
+       4    143      1.27        944       1386       -531
+       5    142      1.52       1136       1651       -560
+       6    141      1.83       1371       1987       -651
+       7    140      2.15       1624       2270       -769
+       8    139      2.48       1888       2742      -1001
+       9    138      2.75       2079       2988      -1252
+      10    137      3.11       2355       3348      -1353
+      11    136      3.35       2562       3767      -1561
+      12    135      3.52       2703       3911      -1558
+      13    134      4.00       3086       4402      -1665
+      14    133      4.30       3320       4729      -1706
+      15    132      4.33       3336       4840      -1703
+
+  * ERA5 = perfect weather foresight (what the whitepaper reports).
+    Rows 1..N = operational skill using only the forecast that was
+    actually available that many days ahead.
+
+========================================================================
+NYISO  --  test window 2025-07-28 .. 2026-07-27 (365 days, held out from training)
+========================================================================
+  Fetching observed temps for 11 locations (leads 1..15, 365 issue dates) ...
+    [1/11] New York City NY
+    [2/11] Long Island NY
+    [3/11] Westchester NY
+    [4/11] Albany NY
+    [5/11] Buffalo NY
+    [6/11] Rochester NY
+    [7/11] Syracuse NY
+    [8/11] Binghamton NY
+    [9/11] Plattsburgh NY
+    [10/11] Utica NY
+    [11/11] Poughkeepsie NY
+  Fetching GEFS 00Z ensemble-mean runs (82 points) ...
+    GEFS runs 10/365
+    GEFS runs 20/365
+    GEFS runs 30/365
+    GEFS runs 40/365
+    GEFS runs 50/365
+    GEFS runs 60/365
+    GEFS runs 70/365
+    GEFS runs 80/365
+    GEFS runs 90/365
+    GEFS runs 100/365
+    GEFS runs 110/365
+    GEFS runs 120/365
+    GEFS runs 130/365
+    GEFS runs 140/365
+    GEFS runs 150/365
+    GEFS runs 160/365
+    GEFS runs 170/365
+    GEFS runs 180/365
+    GEFS runs 190/365
+    GEFS runs 200/365
+    GEFS runs 210/365
+    GEFS runs 220/365
+    GEFS runs 230/365
+    GEFS runs 240/365
+    GEFS runs 250/365
+    GEFS runs 260/365
+    GEFS runs 270/365
+    GEFS runs 280/365
+    GEFS runs 290/365
+    GEFS runs 300/365
+    GEFS runs 310/365
+    GEFS runs 320/365
+    GEFS runs 330/365
+    GEFS runs 340/365
+    GEFS runs 350/365
+    GEFS runs 360/365
+    GEFS runs 365/365
+
+  NYISO  skill by lead time  (forecast: gefs, 365 issue dates)
+    Lead      N    MAPE %     MAE MW    RMSE MW    Bias MW
+  ----------------------------------------------------------
+   ERA5*    365      2.44        408        524         73
+       1    365      2.64        444        567         70
+       2    364      3.30        555        694        111
+       3    363      3.62        606        765        155
+       4    362      3.98        666        826        182
+       5    361      4.34        727        919        209
+       6    360      4.70        792       1039        205
+       7    359      4.90        831       1121        184
+       8    358      5.30        900       1208        191
+       9    357      5.52        937       1260        194
+      10    356      6.05       1028       1348        201
+      11    355      6.39       1090       1418        225
+      12    354      6.69       1140       1489        246
+      13    353      6.84       1166       1524        260
+      14    352      7.03       1199       1559        262
+      15    351      7.32       1250       1621        261
+
+  * ERA5 = perfect weather foresight (what the whitepaper reports).
+    Rows 1..N = operational skill using only the forecast that was
+    actually available that many days ahead.
+
+========================================================================
+ISONE  --  test window 2025-07-28 .. 2026-07-27 (365 days, held out from training)
+========================================================================
+  Fetching observed temps for 12 locations (leads 1..15, 365 issue dates) ...
+    [1/12] Boston MA
+    [2/12] Worcester MA
+    [3/12] Springfield MA
+    [4/12] Hartford CT
+    [5/12] Bridgeport CT
+    [6/12] Providence RI
+    [7/12] Manchester NH
+    [8/12] Burlington VT
+    [9/12] Portland ME
+    [10/12] Bangor ME
+    [11/12] Concord NH
+    [12/12] New Haven CT
+  Fetching GEFS 00Z ensemble-mean runs (82 points) ...
+    GEFS runs 10/365
+    GEFS runs 20/365
+    GEFS runs 30/365
+    GEFS runs 40/365
+    GEFS runs 50/365
+    GEFS runs 60/365
+    GEFS runs 70/365
+    GEFS runs 80/365
+    GEFS runs 90/365
+    GEFS runs 100/365
+    GEFS runs 110/365
+    GEFS runs 120/365
+    GEFS runs 130/365
+    GEFS runs 140/365
+    GEFS runs 150/365
+    GEFS runs 160/365
+    GEFS runs 170/365
+    GEFS runs 180/365
+    GEFS runs 190/365
+    GEFS runs 200/365
+    GEFS runs 210/365
+    GEFS runs 220/365
+    GEFS runs 230/365
+    GEFS runs 240/365
+    GEFS runs 250/365
+    GEFS runs 260/365
+    GEFS runs 270/365
+    GEFS runs 280/365
+    GEFS runs 290/365
+    GEFS runs 300/365
+    GEFS runs 310/365
+    GEFS runs 320/365
+    GEFS runs 330/365
+    GEFS runs 340/365
+    GEFS runs 350/365
+    GEFS runs 360/365
+    GEFS runs 365/365
+
+  ISONE  skill by lead time  (forecast: gefs, 365 issue dates)
+    Lead      N    MAPE %     MAE MW    RMSE MW    Bias MW
+  ----------------------------------------------------------
+   ERA5*    365      3.46        424        555        182
+       1    365      4.04        511        650        160
+       2    364      4.57        585        761        149
+       3    363      4.65        592        777        154
+       4    362      4.90        625        816        152
+       5    361      5.13        653        836        186
+       6    360      5.57        715        950        186
+       7    359      5.98        777       1049        181
+       8    358      6.39        830       1127        212
+       9    357      6.44        835       1135        208
+      10    356      6.78        881       1169        195
+      11    355      7.04        916       1205        194
+      12    354      7.23        942       1244        215
+      13    353      7.39        961       1261        242
+      14    352      7.64        998       1294        223
+      15    351      7.95       1044       1353        211
+
+  * ERA5 = perfect weather foresight (what the whitepaper reports).
+    Rows 1..N = operational skill using only the forecast that was
+    actually available that many days ahead.
+
+========================================================================
+SPP  --  test window 2025-07-28 .. 2026-07-27 (365 days, held out from training)
+========================================================================
+  Fetching observed temps for 14 locations (leads 1..15, 365 issue dates) ...
+    [1/14] Oklahoma City OK
+    [2/14] Tulsa OK
+    [3/14] Wichita KS
+    [4/14] Kansas City KS
+    [5/14] Omaha NE
+    [6/14] Little Rock AR
+    [7/14] Springfield MO
+    [8/14] Lincoln NE
+    [9/14] Amarillo TX
+    [10/14] Lubbock TX
+    [11/14] Sioux Falls SD
+    [12/14] Fargo ND
+    [13/14] Billings MT
+    [14/14] Albuquerque NM
+  Fetching GEFS 00Z ensemble-mean runs (82 points) ...
+    GEFS runs 10/365
+    GEFS runs 20/365
+    GEFS runs 30/365
+    GEFS runs 40/365
+    GEFS runs 50/365
+    GEFS runs 60/365
+    GEFS runs 70/365
+    GEFS runs 80/365
+    GEFS runs 90/365
+    GEFS runs 100/365
+    GEFS runs 110/365
+    GEFS runs 120/365
+    GEFS runs 130/365
+    GEFS runs 140/365
+    GEFS runs 150/365
+    GEFS runs 160/365
+    GEFS runs 170/365
+    GEFS runs 180/365
+    GEFS runs 190/365
+    GEFS runs 200/365
+    GEFS runs 210/365
+    GEFS runs 220/365
+    GEFS runs 230/365
+    GEFS runs 240/365
+    GEFS runs 250/365
+    GEFS runs 260/365
+    GEFS runs 270/365
+    GEFS runs 280/365
+    GEFS runs 290/365
+    GEFS runs 300/365
+    GEFS runs 310/365
+    GEFS runs 320/365
+    GEFS runs 330/365
+    GEFS runs 340/365
+    GEFS runs 350/365
+    GEFS runs 360/365
+    GEFS runs 365/365
+
+  SPP  skill by lead time  (forecast: gefs, 365 issue dates)
+    Lead      N    MAPE %     MAE MW    RMSE MW    Bias MW
+  ----------------------------------------------------------
+   ERA5*    365      1.59        577        774       -339
+       1    365      1.65        588        781       -272
+       2    364      2.27        809       1052       -430
+       3    363      2.60        927       1223       -565
+       4    362      2.80       1000       1324       -648
+       5    361      3.16       1128       1499       -743
+       6    360      3.51       1260       1746       -894
+       7    359      3.87       1394       1953      -1029
+       8    358      4.30       1550       2171      -1146
+       9    357      4.71       1695       2313      -1228
+      10    356      5.10       1841       2461      -1283
+      11    355      5.38       1947       2550      -1316
+      12    354      5.66       2051       2688      -1356
+      13    353      6.00       2174       2829      -1385
+      14    352      6.26       2258       2975      -1392
+      15    351      6.56       2357       3057      -1391
+
+  * ERA5 = perfect weather foresight (what the whitepaper reports).
+    Rows 1..N = operational skill using only the forecast that was
+    actually available that many days ahead.
+
+  MAPE % by lead time and ISO  (forecast: gefs)
+    Lead    CAISO      PJM    ERCOT     MISO    NYISO    ISONE      SPP
+  ---------------------------------------------------------------------
+   ERA5*     1.00     0.95     0.67     0.65     2.44     3.46     1.59
+       1     1.62     1.16     1.16     0.74     2.64     4.04     1.65
+       2     2.09     1.49     1.64     1.09     3.30     4.57     2.27
+       3     2.30     1.61     1.70     1.17     3.62     4.65     2.60
+       4     2.40     1.77     1.98     1.27     3.98     4.90     2.80
+       5     2.52     2.10     2.27     1.52     4.34     5.13     3.16
+       6     2.42     2.56     2.87     1.83     4.70     5.57     3.51
+       7     2.37     3.24     3.48     2.15     4.90     5.98     3.87
+       8     2.62     3.93     4.29     2.48     5.30     6.39     4.30
+       9     2.92     4.60     4.62     2.75     5.52     6.44     4.71
+      10     3.04     5.45     5.12     3.11     6.05     6.78     5.10
+      11     3.14     6.01     6.03     3.35     6.39     7.04     5.38
+      12     3.17     6.39     6.62     3.52     6.69     7.23     5.66
+      13     3.19     6.51     7.19     4.00     6.84     7.39     6.00
+      14     3.28     6.85     7.59     4.30     7.03     7.64     6.26
+      15     3.41     7.44     7.79     4.33     7.32     7.95     6.56
+
+Wrote results/forecast_skill/skill_gefs_1_15.json

@@ -1,0 +1,156 @@
+name: Forecast Skill Backtest
+
+# Runs backtest_forecast_skill.py where its inputs are all reachable: the
+# trained models (HuggingFace Space), Open-Meteo, EIA and the NOAA GEFS
+# archive. Writes the lead-time tables to results/forecast_skill/ and, on a
+# non-default branch, commits them back.
+#
+# Manual, or when the backtest itself changes on its PR branch. Never
+# scheduled, and it only downloads from the Space.
+
+on:
+  workflow_dispatch:
+    inputs:
+      issue_stride:
+        description: "Score every Nth issue date (1 = all)"
+        default: "1"
+  push:
+    branches: [backtest-leads-8-15]
+    paths:
+      - backtest_forecast_skill.py
+      - .github/workflows/forecast_skill_backtest.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: forecast-skill-backtest
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash   # -eo pipefail, so a failed backtest isn't hidden by tee
+
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        # eccodes decodes the GEFS GRIB2 files (same as fetch_gefs_bulk.py).
+        run: pip install -r requirements.txt eccodes eccodeslib
+
+      - name: Download models and training data from HuggingFace Space
+        id: inputs
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          EIA_API_KEY: ${{ secrets.EIA_API_KEY }}
+        run: |
+          mkdir -p api_cache results/forecast_skill
+          python - <<'PY'
+          import json, os, sys
+          from datetime import date, timedelta
+          from importlib import import_module
+          import requests
+          from huggingface_hub import hf_hub_download
+          from huggingface_hub.utils import EntryNotFoundError
+
+          sys.path.insert(0, "src")
+          repo = "JollyAkshay/grid-dashboard"
+          token = os.environ["HF_TOKEN"]
+          isos = ["caiso", "pjm", "ercot", "miso", "nyiso", "isone", "spp"]
+          ok, notes = [], []
+
+          def get(name):
+              try:
+                  hf_hub_download(repo_id=repo, repo_type="space",
+                                  filename="api_cache/" + name, local_dir=".",
+                                  token=token)
+                  return True
+              except EntryNotFoundError:
+                  return False
+
+          for iso in isos:
+              if not get(f"{iso}_load_model.pkl"):
+                  notes.append(f"{iso}: no trained model on the Space, skipped")
+                  continue
+              if get(f"{iso}_load_training.json"):
+                  notes.append(f"{iso}: test window = last 20% of the training file")
+                  ok.append(iso)
+                  continue
+              # No training file on the Space: score the most recent two years
+              # of realized load from EIA instead. The backtest uses the last
+              # 20% of these dates, which may not be held out from training.
+              try:
+                  mod = import_module(f"temperature_modeling.{iso}_load")
+                  fetch = getattr(mod, f"fetch_{iso}_load_daily")
+                  end = date.today() - timedelta(days=2)
+                  s = requests.Session()
+                  s.headers["User-Agent"] = "temperature-modeling/1.0"
+                  daily = fetch(end - timedelta(days=730), end, s)
+                  rows = [{"date": d.isoformat(), "actual_load_mw": v}
+                          for d, v in sorted(daily.items()) if v]
+                  if len(rows) < 100:
+                      raise RuntimeError(f"only {len(rows)} days of load")
+                  with open(f"api_cache/{iso}_load_training.json", "w") as f:
+                      json.dump(rows, f)
+                  notes.append(f"{iso}: no training file on the Space; actuals rebuilt "
+                               f"from EIA ({rows[0]['date']}..{rows[-1]['date']}), "
+                               "window may overlap training")
+                  ok.append(iso)
+              except Exception as exc:
+                  notes.append(f"{iso}: no training file and EIA load fetch failed "
+                               f"({type(exc).__name__}: {exc}), skipped")
+
+          print("\n".join(notes))
+          with open("results/forecast_skill/inputs.txt", "w") as f:
+              f.write("\n".join(notes) + "\n")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write("iso_args=" + " ".join("--iso " + i for i in ok) + "\n")
+          if not ok:
+              sys.exit("no ISO has both a model and load actuals")
+          PY
+
+      - name: Backtest leads 1-7 (Open-Meteo previous runs, the Oct 31 baseline)
+        run: |
+          python backtest_forecast_skill.py ${{ steps.inputs.outputs.iso_args }} \
+            --max-lead 7 --seed-loads \
+            --json-out results/forecast_skill/skill_prevruns_1_7.json \
+            | tee results/forecast_skill/skill_prevruns_1_7.txt
+
+      - name: Backtest leads 1-15 (GEFS 00Z ensemble mean)
+        if: always() && steps.inputs.outcome == 'success'
+        run: |
+          python backtest_forecast_skill.py ${{ steps.inputs.outputs.iso_args }} \
+            --max-lead 15 --seed-loads \
+            --issue-stride "${{ github.event.inputs.issue_stride || '1' }}" \
+            --gefs-workers 6 \
+            --json-out results/forecast_skill/skill_gefs_1_15.json \
+            | tee results/forecast_skill/skill_gefs_1_15.txt
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: forecast-skill-results
+          path: results/forecast_skill/
+
+      - name: Commit results to the branch
+        if: always() && github.ref != format('refs/heads/{0}', github.event.repository.default_branch)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results/forecast_skill/
+          git diff --cached --quiet && exit 0
+          git commit -m "Add forecast-skill backtest results [skip ci]"
+          git push

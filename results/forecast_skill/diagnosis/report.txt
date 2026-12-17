@@ -1,0 +1,1402 @@
+
+========================================================================
+CAISO  --  test window 2025-11-01 .. 2026-03-26 (146 days, held out from training)
+========================================================================
+  Fetching observed temps for 12 locations (leads 1..15, 73 issue dates) ...
+    [1/12] Los Angeles CA
+    [2/12] Riverside CA
+    [3/12] San Francisco CA
+    [4/12] San Diego CA
+    [5/12] Sacramento CA
+    [6/12] San Jose CA
+    [7/12] Fresno CA
+    [8/12] Bakersfield CA
+    [9/12] Ventura CA
+    [10/12] Stockton CA
+    [11/12] Palm Springs CA
+    [12/12] Santa Barbara CA
+  Fetching GEFS 00Z ensemble-mean runs (82 points) ...
+    GEFS avg runs 10/73
+    GEFS avg runs 20/73
+    GEFS avg runs 30/73
+    GEFS avg runs 40/73
+    GEFS avg runs 50/73
+    GEFS avg runs 60/73
+    GEFS avg runs 70/73
+    GEFS avg runs 73/73
+  Fetching GEFS member c00 ...
+    GEFS c00 runs 10/73
+    GEFS c00 runs 20/73
+    GEFS c00 runs 30/73
+    GEFS c00 runs 40/73
+    GEFS c00 runs 50/73
+    GEFS c00 runs 60/73
+    GEFS c00 runs 70/73
+    GEFS c00 runs 73/73
+  Fetching GEFS member p01 ...
+    GEFS p01 runs 10/73
+    GEFS p01 runs 20/73
+    GEFS p01 runs 30/73
+    GEFS p01 runs 40/73
+    GEFS p01 runs 50/73
+    GEFS p01 runs 60/73
+    GEFS p01 runs 70/73
+    GEFS p01 runs 73/73
+  Fetching GEFS member p02 ...
+    GEFS p02 runs 10/73
+    GEFS p02 runs 20/73
+    GEFS p02 runs 30/73
+    GEFS p02 runs 40/73
+    GEFS p02 runs 50/73
+    GEFS p02 runs 60/73
+    GEFS p02 runs 70/73
+    GEFS p02 runs 73/73
+  Fetching GEFS member p03 ...
+    GEFS p03 runs 10/73
+    GEFS p03 runs 20/73
+    GEFS p03 runs 30/73
+    GEFS p03 runs 40/73
+    GEFS p03 runs 50/73
+    GEFS p03 runs 60/73
+    GEFS p03 runs 70/73
+    GEFS p03 runs 73/73
+  Fetching GEFS member p04 ...
+    GEFS p04 runs 10/73
+    GEFS p04 runs 20/73
+    GEFS p04 runs 30/73
+    GEFS p04 runs 40/73
+    GEFS p04 runs 50/73
+    GEFS p04 runs 60/73
+    GEFS p04 runs 70/73
+    GEFS p04 runs 73/73
+  Fetching GEFS member p05 ...
+    GEFS p05 runs 10/73
+    GEFS p05 runs 20/73
+    GEFS p05 runs 30/73
+    GEFS p05 runs 40/73
+    GEFS p05 runs 50/73
+    GEFS p05 runs 60/73
+    GEFS p05 runs 70/73
+    GEFS p05 runs 73/73
+  Fetching GEFS member p06 ...
+    GEFS p06 runs 10/73
+    GEFS p06 runs 20/73
+    GEFS p06 runs 30/73
+    GEFS p06 runs 40/73
+    GEFS p06 runs 50/73
+    GEFS p06 runs 60/73
+    GEFS p06 runs 70/73
+    GEFS p06 runs 73/73
+
+==============================================================================
+CAISO  mean load 24341 MW
+  training max 37739 MW, test max 29451 MW, 0 of 146 test days above training max
+  test-window load vs the same days a year earlier: +3.3% (146 days)
+
+  Bias MW by lead (forecast minus actual)
+  Lead    N         era5    anal_rec    gefs_rec gefs_oracle gefs_snaive     ctl_rec     ens_rec   dT avg F   |dT| F  anomSD
+     1   66          -81         -81          97          97          97          97          99      +1.54     2.24    1.39
+     2   66          -39         -82         169         150         172         175         178      +1.55     2.44    1.34
+     3   66          -84        -151         103          66         104         125         115      +1.21     2.15    1.35
+     4   66          -39        -142         109          70          77         119         119      +0.99     2.41    1.24
+     5   66          -85        -178          30          15          40          59          45      +0.63     2.13    1.23
+     6   66          -50        -163          65          53          54         114          97      +0.49     2.33    1.12
+     7   66          -67        -177          -8          -6          -5          27          19      -0.18     2.28    1.08
+     8   66          -48        -172         -39         -38         -70         -29           4      -0.64     2.66    1.01
+     9   66          -73        -187        -128         -95        -113        -147         -33      -1.38     3.06    1.01
+    10   66          -51        -175        -156        -103        -128        -102          20      -1.71     3.35    0.95
+    11   66          -87        -213        -218        -147        -187        -123          -6      -1.99     3.31    0.90
+    12   66          -45        -180        -186         -89        -154         -87          19      -2.02     3.27    0.79
+    13   66          -94        -231        -229        -162        -227        -141         -33      -2.31     3.25    0.70
+    14   66          -54        -203        -185         -91        -180         -37           9      -2.37     3.48    0.65
+    15   66          -94        -245        -218        -135        -224         -24          -5      -2.54     3.48    0.66
+
+  GEFS control run temps: mean error and swing ratio by lead
+     1  dT  +1.55 F  anomSD  1.39   (ensemble mean:  +1.54 F,  1.39)
+     2  dT  +1.57 F  anomSD  1.36   (ensemble mean:  +1.55 F,  1.34)
+     3  dT  +1.24 F  anomSD  1.38   (ensemble mean:  +1.21 F,  1.35)
+     4  dT  +0.92 F  anomSD  1.28   (ensemble mean:  +0.99 F,  1.24)
+     5  dT  +0.67 F  anomSD  1.26   (ensemble mean:  +0.63 F,  1.23)
+     6  dT  +0.65 F  anomSD  1.19   (ensemble mean:  +0.49 F,  1.12)
+     7  dT  -0.16 F  anomSD  1.15   (ensemble mean:  -0.18 F,  1.08)
+     8  dT  -0.52 F  anomSD  1.09   (ensemble mean:  -0.64 F,  1.01)
+     9  dT  -1.24 F  anomSD  1.12   (ensemble mean:  -1.38 F,  1.01)
+    10  dT  -1.10 F  anomSD  1.15   (ensemble mean:  -1.71 F,  0.95)
+    11  dT  -1.29 F  anomSD  1.22   (ensemble mean:  -1.99 F,  0.90)
+    12  dT  -1.40 F  anomSD  1.19   (ensemble mean:  -2.02 F,  0.79)
+    13  dT  -1.71 F  anomSD  1.07   (ensemble mean:  -2.31 F,  0.70)
+    14  dT  -2.07 F  anomSD  1.17   (ensemble mean:  -2.37 F,  0.65)
+    15  dT  -2.10 F  anomSD  1.26   (ensemble mean:  -2.54 F,  0.66)
+
+  MAPE % by lead
+  Lead         era5    anal_rec    gefs_rec gefs_oracle gefs_snaive     ctl_rec     ens_rec
+     1         0.92        0.92        1.52        1.52        1.52        1.51        1.53
+     2         1.00        1.39        1.99        1.53        3.01        2.02        2.05
+     3         0.91        1.41        2.20        1.66        2.75        2.24        2.23
+     4         1.00        1.50        2.41        1.49        2.89        2.41        2.42
+     5         0.91        1.56        2.24        1.45        2.57        2.41        2.30
+     6         1.04        1.59        2.33        1.40        2.83        2.45        2.44
+     7         0.97        1.66        2.40        1.32        2.69        2.46        2.35
+     8         1.04        1.79        2.71        1.49        3.06        2.69        2.51
+     9         0.99        1.88        2.86        1.70        3.71        2.64        2.70
+    10         1.05        1.94        3.14        1.72        4.08        2.91        2.85
+    11         1.04        2.00        3.07        1.94        4.12        3.13        2.67
+    12         1.04        2.00        3.26        1.69        4.37        3.53        2.94
+    13         1.07        2.12        3.25        1.93        4.31        3.53        3.06
+    14         1.05        2.10        3.46        1.89        4.49        3.37        3.01
+    15         1.07        2.18        3.33        2.00        4.33        3.59        3.17
+
+  Lead 15 bias MW by observed temp anomaly
+  colder than normal   n= 22  dT +0.52 F  era5   -127  anal_rec   -364  gefs_rec   -152  gefs_oracle    -61  gefs_snaive   -179  ctl_rec    -40  ens_rec    -32
+  near normal          n= 22  dT -2.14 F  era5   -187  anal_rec   -255  gefs_rec     15  gefs_oracle   -154  gefs_snaive     24  ctl_rec     48  ens_rec    187
+  warmer than normal   n= 22  dT -6.01 F  era5     31  anal_rec   -117  gefs_rec   -516  gefs_oracle   -190  gefs_snaive   -517  ctl_rec    -81  ens_rec   -169
+
+  Lead 15 bias MW by month
+  2025-11 n=  8  dT -0.20 F  era5     57  anal_rec    304  gefs_rec    534  gefs_oracle    181  gefs_snaive    549  ctl_rec    580  ens_rec    891
+  2025-12 n= 16  dT -0.71 F  era5   -164  anal_rec   -531  gefs_rec   -423  gefs_oracle    -83  gefs_snaive   -289  ctl_rec   -126  ens_rec   -117
+  2026-01 n= 15  dT -3.06 F  era5   -215  anal_rec   -525  gefs_rec    411  gefs_oracle    121  gefs_snaive     25  ctl_rec    134  ens_rec    176
+  2026-02 n= 14  dT -2.44 F  era5     27  anal_rec   -114  gefs_rec    -38  gefs_oracle    -31  gefs_snaive     37  ctl_rec    -15  ens_rec     95
+  2026-03 n= 13  dT -5.75 F  era5    -95  anal_rec    -49  gefs_rec  -1347  gefs_oracle   -800  gefs_snaive  -1187  ctl_rec   -465  ens_rec   -732
+
+========================================================================
+PJM  --  test window 2025-10-29 .. 2026-03-23 (146 days, held out from training)
+========================================================================
+  Fetching observed temps for 13 locations (leads 1..15, 73 issue dates) ...
+    [1/13] Philadelphia PA
+    [2/13] Frederick MD
+    [3/13] NE Pennsylvania
+    [4/13] Shenandoah VA
+    [5/13] Roanoke VA
+    [6/13] SW Virginia
+    [7/13] E Kentucky
+    [8/13] Columbus OH
+    [9/13] Toledo OH
+    [10/13] Indianapolis IN
+    [11/13] Charlotte NC
+    [12/13] Pittsburgh PA
+    [13/13] Chicago IL
+  Fetching GEFS 00Z ensemble-mean runs (82 points) ...
+    GEFS avg runs 10/73
+    GEFS avg runs 20/73
+    GEFS avg runs 30/73
+    GEFS avg runs 40/73
+    GEFS avg runs 50/73
+    GEFS avg runs 60/73
+    GEFS avg runs 70/73
+    GEFS avg runs 73/73
+  Fetching GEFS member c00 ...
+    GEFS c00 runs 10/73
+    GEFS c00 runs 20/73
+    GEFS c00 runs 30/73
+    GEFS c00 runs 40/73
+    GEFS c00 runs 50/73
+    GEFS c00 runs 60/73
+    GEFS c00 runs 70/73
+    GEFS c00 runs 73/73
+  Fetching GEFS member p01 ...
+    GEFS p01 runs 10/73
+    GEFS p01 runs 20/73
+    GEFS p01 runs 30/73
+    GEFS p01 runs 40/73
+    GEFS p01 runs 50/73
+    GEFS p01 runs 60/73
+    GEFS p01 runs 70/73
+    GEFS p01 runs 73/73
+  Fetching GEFS member p02 ...
+    GEFS p02 runs 10/73
+    GEFS p02 runs 20/73
+    GEFS p02 runs 30/73
+    GEFS p02 runs 40/73
+    GEFS p02 runs 50/73
+    GEFS p02 runs 60/73
+    GEFS p02 runs 70/73
+    GEFS p02 runs 73/73
+  Fetching GEFS member p03 ...
+    GEFS p03 runs 10/73
+    GEFS p03 runs 20/73
+    GEFS p03 runs 30/73
+    GEFS p03 runs 40/73
+    GEFS p03 runs 50/73
+    GEFS p03 runs 60/73
+    GEFS p03 runs 70/73
+    GEFS p03 runs 73/73
+  Fetching GEFS member p04 ...
+    GEFS p04 runs 10/73
+    GEFS p04 runs 20/73
+    GEFS p04 runs 30/73
+    GEFS p04 runs 40/73
+    GEFS p04 runs 50/73
+    GEFS p04 runs 60/73
+    GEFS p04 runs 70/73
+    GEFS p04 runs 73/73
+  Fetching GEFS member p05 ...
+    GEFS p05 runs 10/73
+    GEFS p05 runs 20/73
+    GEFS p05 runs 30/73
+    GEFS p05 runs 40/73
+    GEFS p05 runs 50/73
+    GEFS p05 runs 60/73
+    GEFS p05 runs 70/73
+    GEFS p05 runs 73/73
+  Fetching GEFS member p06 ...
+    GEFS p06 runs 10/73
+    GEFS p06 runs 20/73
+    GEFS p06 runs 30/73
+    GEFS p06 runs 40/73
+    GEFS p06 runs 50/73
+    GEFS p06 runs 60/73
+    GEFS p06 runs 70/73
+    GEFS p06 runs 73/73
+
+==============================================================================
+PJM  mean load 102428 MW
+  training max 136916 MW, test max 129829 MW, 0 of 146 test days above training max
+  test-window load vs the same days a year earlier: +4.5% (146 days)
+
+  Bias MW by lead (forecast minus actual)
+  Lead    N         era5    anal_rec    gefs_rec gefs_oracle gefs_snaive     ctl_rec     ens_rec   dT avg F   |dT| F  anomSD
+     1   66         -517        -517        -316        -316        -316        -331        -361      -0.28     1.36    1.02
+     2   66          -80        -294        -490        -288        -377        -606        -541      -0.37     1.53    0.98
+     3   66         -505        -717        -753        -468         -98        -716        -858      +0.01     1.78    1.05
+     4   66          -91        -398        -919        -488        -267        -835        -878      -0.17     2.40    1.02
+     5   66         -538        -863       -1433        -959        -455       -1245       -1519      +0.33     2.33    1.03
+     6   66         -139        -577       -1642        -820        -648        -925       -1426      -0.19     3.43    0.95
+     7   66         -519        -949       -1960       -1352        -700        -985       -1508      +0.30     3.22    1.00
+     8   66         -166        -658       -2731       -1688       -1244       -1720       -2095      +0.72     5.07    0.85
+     9   66         -513       -1032       -3820       -2471       -1982       -3410       -3109      +1.56     4.78    0.80
+    10   66         -154        -681       -4316       -2650       -2094       -3618       -3736      +1.96     6.32    0.65
+    11   66         -527       -1061       -4658       -2487       -2438       -3788       -4293      +1.77     5.96    0.64
+    12   66         -148        -653       -4648       -2351       -2162       -3634       -4125      +1.71     6.84    0.54
+    13   66         -536       -1103       -4900       -2528       -2423       -3390       -4179      +1.50     6.71    0.57
+    14   66         -128        -681       -4929       -2390       -2425       -2693       -4110      +1.34     7.97    0.52
+    15   66         -544       -1135       -4783       -2183       -2297       -2498       -3735      +0.81     7.93    0.57
+
+  GEFS control run temps: mean error and swing ratio by lead
+     1  dT  -0.18 F  anomSD  1.02   (ensemble mean:  -0.28 F,  1.02)
+     2  dT  -0.22 F  anomSD  0.98   (ensemble mean:  -0.37 F,  0.98)
+     3  dT  +0.09 F  anomSD  1.07   (ensemble mean:  +0.01 F,  1.05)
+     4  dT  -0.16 F  anomSD  1.05   (ensemble mean:  -0.17 F,  1.02)
+     5  dT  +0.25 F  anomSD  1.05   (ensemble mean:  +0.33 F,  1.03)
+     6  dT  -0.73 F  anomSD  1.01   (ensemble mean:  -0.19 F,  0.95)
+     7  dT  -0.53 F  anomSD  1.13   (ensemble mean:  +0.30 F,  1.00)
+     8  dT  +0.22 F  anomSD  0.97   (ensemble mean:  +0.72 F,  0.85)
+     9  dT  +2.46 F  anomSD  1.14   (ensemble mean:  +1.56 F,  0.80)
+    10  dT  +1.90 F  anomSD  0.98   (ensemble mean:  +1.96 F,  0.65)
+    11  dT  +1.48 F  anomSD  1.05   (ensemble mean:  +1.77 F,  0.64)
+    12  dT  +2.14 F  anomSD  0.96   (ensemble mean:  +1.71 F,  0.54)
+    13  dT  +1.36 F  anomSD  1.12   (ensemble mean:  +1.50 F,  0.57)
+    14  dT  +0.32 F  anomSD  1.04   (ensemble mean:  +1.34 F,  0.52)
+    15  dT  -0.20 F  anomSD  1.06   (ensemble mean:  +0.81 F,  0.57)
+
+  MAPE % by lead
+  Lead         era5    anal_rec    gefs_rec gefs_oracle gefs_snaive     ctl_rec     ens_rec
+     1         1.01        1.01        1.17        1.17        1.17        1.15        1.20
+     2         0.90        1.14        1.48        1.21        4.48        1.52        1.51
+     3         1.02        1.43        1.52        1.11        4.12        1.52        1.56
+     4         0.91        1.18        1.74        1.31        4.60        1.74        1.85
+     5         1.01        1.46        2.14        1.67        4.19        2.06        2.20
+     6         0.94        1.29        2.86        2.32        5.35        2.97        2.81
+     7         1.02        1.49        3.31        2.48        4.65        3.32        3.18
+     8         0.97        1.41        4.11        2.92        5.46        3.72        3.63
+     9         1.01        1.58        4.57        3.36        6.76        4.48        4.08
+    10         0.95        1.41        5.47        3.86        7.20        6.49        5.38
+    11         1.00        1.57        5.71        3.79        7.54        6.22        5.62
+    12         0.94        1.36        6.11        4.15        7.66        7.98        6.43
+    13         0.99        1.58        6.06        4.05        7.79        8.10        6.00
+    14         0.94        1.39        6.87        4.73        8.49        8.60        6.38
+    15         1.00        1.60        7.15        4.74        8.41        8.71        7.14
+
+  Lead 15 bias MW by observed temp anomaly
+  colder than normal   n= 22  dT +10.11 F  era5   -507  anal_rec   -762  gefs_rec -12745  gefs_oracle  -7888  gefs_snaive -10450  ctl_rec  -9078  ens_rec -11568
+  near normal          n= 22  dT +0.83 F  era5   -826  anal_rec  -1640  gefs_rec  -4364  gefs_oracle  -1900  gefs_snaive  -2998  ctl_rec  -4725  ens_rec  -4020
+  warmer than normal   n= 22  dT -8.50 F  era5   -299  anal_rec  -1001  gefs_rec   2759  gefs_oracle   3240  gefs_snaive   6557  ctl_rec   6309  ens_rec   4383
+
+  Lead 15 bias MW by month
+  2025-11 n= 10  dT +2.16 F  era5    -39  anal_rec   -128  gefs_rec  -3879  gefs_oracle   -616  gefs_snaive  -3886  ctl_rec  -2417  ens_rec  -3044
+  2025-12 n= 15  dT +2.99 F  era5   -594  anal_rec   -821  gefs_rec  -6612  gefs_oracle  -3624  gefs_snaive  -5131  ctl_rec  -5312  ens_rec  -5323
+  2026-01 n= 16  dT +5.03 F  era5    -61  anal_rec   -785  gefs_rec  -8317  gefs_oracle  -4427  gefs_snaive  -8530  ctl_rec  -5905  ens_rec  -8357
+  2026-02 n= 14  dT -2.53 F  era5  -1718  anal_rec  -2578  gefs_rec  -2505  gefs_oracle   -716  gefs_snaive   3764  ctl_rec   -774  ens_rec  -1576
+  2026-03 n= 11  dT -5.24 F  era5   -145  anal_rec  -1149  gefs_rec   -873  gefs_oracle   -245  gefs_snaive   4366  ctl_rec   4028  ens_rec   1776
+
+========================================================================
+ERCOT  --  test window 2025-12-23 .. 2026-05-17 (146 days, held out from training)
+========================================================================
+  Fetching observed temps for 12 locations (leads 1..15, 73 issue dates) ...
+    [1/12] Houston TX
+    [2/12] Dallas TX
+    [3/12] Austin TX
+    [4/12] San Antonio TX
+    [5/12] Fort Worth TX
+    [6/12] Waco TX
+    [7/12] Corpus Christi TX
+    [8/12] Lubbock TX
+    [9/12] Beaumont TX
+    [10/12] Midland TX
+    [11/12] Amarillo TX
+    [12/12] Laredo TX
+  Fetching GEFS 00Z ensemble-mean runs (82 points) ...
+    GEFS avg runs 10/73
+    GEFS avg runs 20/73
+    GEFS avg runs 30/73
+    GEFS avg runs 40/73
+    GEFS avg runs 50/73
+    GEFS avg runs 60/73
+    GEFS avg runs 70/73
+    GEFS avg runs 73/73
+  Fetching GEFS member c00 ...
+    GEFS c00 runs 10/73
+    GEFS c00 runs 20/73
+    GEFS c00 runs 30/73
+    GEFS c00 runs 40/73
+    GEFS c00 runs 50/73
+    GEFS c00 runs 60/73
+    GEFS c00 runs 70/73
+    GEFS c00 runs 73/73
+  Fetching GEFS member p01 ...
+    GEFS p01 runs 10/73
+    GEFS p01 runs 20/73
+    GEFS p01 runs 30/73
+    GEFS p01 runs 40/73
+    GEFS p01 runs 50/73
+    GEFS p01 runs 60/73
+    GEFS p01 runs 70/73
+    GEFS p01 runs 73/73
+  Fetching GEFS member p02 ...
+    GEFS p02 runs 10/73
+    GEFS p02 runs 20/73
+    GEFS p02 runs 30/73
+    GEFS p02 runs 40/73
+    GEFS p02 runs 50/73
+    GEFS p02 runs 60/73
+    GEFS p02 runs 70/73
+    GEFS p02 runs 73/73
+  Fetching GEFS member p03 ...
+    GEFS p03 runs 10/73
+    GEFS p03 runs 20/73
+    GEFS p03 runs 30/73
+    GEFS p03 runs 40/73
+    GEFS p03 runs 50/73
+    GEFS p03 runs 60/73
+    GEFS p03 runs 70/73
+    GEFS p03 runs 73/73
+  Fetching GEFS member p04 ...
+    GEFS p04 runs 10/73
+    GEFS p04 runs 20/73
+    GEFS p04 runs 30/73
+    GEFS p04 runs 40/73
+    GEFS p04 runs 50/73
+    GEFS p04 runs 60/73
+    GEFS p04 runs 70/73
+    GEFS p04 runs 73/73
+  Fetching GEFS member p05 ...
+    GEFS p05 runs 10/73
+    GEFS p05 runs 20/73
+    GEFS p05 runs 30/73
+    GEFS p05 runs 40/73
+    GEFS p05 runs 50/73
+    GEFS p05 runs 60/73
+    GEFS p05 runs 70/73
+    GEFS p05 runs 73/73
+  Fetching GEFS member p06 ...
+    GEFS p06 runs 10/73
+    GEFS p06 runs 20/73
+    GEFS p06 runs 30/73
+    GEFS p06 runs 40/73
+    GEFS p06 runs 50/73
+    GEFS p06 runs 60/73
+    GEFS p06 runs 70/73
+    GEFS p06 runs 73/73
+
+==============================================================================
+ERCOT  mean load 51730 MW
+  training max 72775 MW, test max 70198 MW, 0 of 146 test days above training max
+  test-window load vs the same days a year earlier: +2.4% (146 days)
+
+  Bias MW by lead (forecast minus actual)
+  Lead    N         era5    anal_rec    gefs_rec gefs_oracle gefs_snaive     ctl_rec     ens_rec   dT avg F   |dT| F  anomSD
+     1   66          -19         -19        -190        -190        -190        -160        -146      +0.29     1.19    1.03
+     2   66            6          14        -262        -200        -165        -190        -212      +0.46     1.33    1.00
+     3   66          -23         -53        -294         -72         -17         -95        -202      -0.05     1.44    1.03
+     4   66           -6         -67        -264        -166         -84        -161        -216      -0.21     1.97    1.04
+     5   66          -58        -133        -518        -413        -192         -30        -434      -0.46     2.43    0.98
+     6   66          -19         -93        -606        -322         -83        -203        -417      -0.16     2.98    0.92
+     7   66          -54        -175        -916        -566        -360        -222        -601      +0.11     3.78    0.82
+     8   66            0         -85       -1364        -788        -741        -446        -756      +0.93     4.63    0.67
+     9   66          -55        -161       -1684        -904        -904        -408        -765      +0.61     4.68    0.65
+    10   66           -7         -90       -1693        -823        -872        -328        -684      +0.90     5.48    0.56
+    11   66          -66        -188       -2124       -1062       -1226        -416        -650      +0.03     5.88    0.50
+    12   66          -54        -188       -2421       -1151       -1240        -670        -691      +0.17     6.44    0.49
+    13   66          -83        -262       -2554       -1024       -1312        -575        -743      -0.44     6.44    0.55
+    14   66          -61        -208       -2592       -1053       -1294         -78        -417      -0.03     6.68    0.52
+    15   66          -94        -274       -2794       -1052       -1417        -497        -567      -0.56     6.68    0.49
+
+  GEFS control run temps: mean error and swing ratio by lead
+     1  dT  +0.48 F  anomSD  1.02   (ensemble mean:  +0.29 F,  1.03)
+     2  dT  +0.72 F  anomSD  1.00   (ensemble mean:  +0.46 F,  1.00)
+     3  dT  +0.22 F  anomSD  1.04   (ensemble mean:  -0.05 F,  1.03)
+     4  dT  +0.16 F  anomSD  1.05   (ensemble mean:  -0.21 F,  1.04)
+     5  dT  -0.27 F  anomSD  1.07   (ensemble mean:  -0.46 F,  0.98)
+     6  dT  -0.23 F  anomSD  1.08   (ensemble mean:  -0.16 F,  0.92)
+     7  dT  -0.11 F  anomSD  1.05   (ensemble mean:  +0.11 F,  0.82)
+     8  dT  +0.71 F  anomSD  0.92   (ensemble mean:  +0.93 F,  0.67)
+     9  dT  +0.67 F  anomSD  0.99   (ensemble mean:  +0.61 F,  0.65)
+    10  dT  +1.20 F  anomSD  0.92   (ensemble mean:  +0.90 F,  0.56)
+    11  dT  +0.09 F  anomSD  0.97   (ensemble mean:  +0.03 F,  0.50)
+    12  dT  -0.65 F  anomSD  1.03   (ensemble mean:  +0.17 F,  0.49)
+    13  dT  -1.66 F  anomSD  1.12   (ensemble mean:  -0.44 F,  0.55)
+    14  dT  -0.95 F  anomSD  1.06   (ensemble mean:  -0.03 F,  0.52)
+    15  dT  -1.85 F  anomSD  1.08   (ensemble mean:  -0.56 F,  0.49)
+
+  MAPE % by lead
+  Lead         era5    anal_rec    gefs_rec gefs_oracle gefs_snaive     ctl_rec     ens_rec
+     1         0.62        0.62        1.34        1.34        1.34        1.40        1.26
+     2         0.66        0.84        1.33        1.00        3.82        1.42        1.26
+     3         0.62        1.06        1.80        1.30        4.18        1.71        1.70
+     4         0.65        0.93        1.82        1.28        4.00        1.79        1.92
+     5         0.61        1.02        2.31        1.76        4.43        2.64        2.13
+     6         0.63        0.94        2.81        2.04        4.61        2.89        2.78
+     7         0.61        1.12        3.67        2.71        5.29        3.87        3.48
+     8         0.64        0.94        4.49        3.33        5.55        4.08        4.27
+     9         0.61        1.07        4.84        3.01        6.22        4.88        4.77
+    10         0.64        0.96        5.22        3.59        6.36        5.09        5.08
+    11         0.63        1.14        6.51        4.07        7.28        6.74        5.36
+    12         0.59        0.96        6.69        4.00        7.21        7.63        6.05
+    13         0.62        1.15        7.24        4.14        7.56        7.89        5.89
+    14         0.59        0.96        7.48        4.43        7.34        7.68        6.55
+    15         0.63        1.12        7.82        4.31        7.59        8.30        6.60
+
+  Lead 15 bias MW by observed temp anomaly
+  colder than normal   n= 22  dT +8.35 F  era5    -35  anal_rec   -309  gefs_rec  -2889  gefs_oracle   -869  gefs_snaive  -2409  ctl_rec   -456  ens_rec   -876
+  near normal          n= 22  dT -2.91 F  era5   -136  anal_rec   -386  gefs_rec  -2640  gefs_oracle   -777  gefs_snaive  -1091  ctl_rec   -876  ens_rec   -270
+  warmer than normal   n= 22  dT -7.13 F  era5   -109  anal_rec   -127  gefs_rec  -2853  gefs_oracle  -1511  gefs_snaive   -750  ctl_rec   -158  ens_rec   -553
+
+  Lead 15 bias MW by month
+  2026-01 n= 13  dT +3.22 F  era5   -109  anal_rec   -444  gefs_rec  -5522  gefs_oracle  -2090  gefs_snaive  -4728  ctl_rec  -1748  ens_rec  -2403
+  2026-02 n= 14  dT -3.83 F  era5    -42  anal_rec     50  gefs_rec  -2360  gefs_oracle   -636  gefs_snaive   1676  ctl_rec      4  ens_rec    386
+  2026-03 n= 16  dT -3.54 F  era5   -132  anal_rec   -219  gefs_rec  -4403  gefs_oracle  -2048  gefs_snaive  -2428  ctl_rec  -1931  ens_rec  -1413
+  2026-04 n= 15  dT +0.04 F  era5     45  anal_rec   -263  gefs_rec  -1357  gefs_oracle   -663  gefs_snaive  -1292  ctl_rec   -574  ens_rec   -582
+  2026-05 n=  8  dT +3.82 F  era5   -341  anal_rec   -695  gefs_rec   1405  gefs_oracle   1168  gefs_snaive    339  ctl_rec   3674  ens_rec   2473
+
+========================================================================
+MISO  --  test window 2025-12-23 .. 2026-05-17 (146 days, held out from training)
+========================================================================
+  Fetching observed temps for 12 locations (leads 1..15, 73 issue dates) ...
+    [1/12] Chicago IL
+    [2/12] Detroit MI
+    [3/12] Minneapolis MN
+    [4/12] Milwaukee WI
+    [5/12] St. Louis MO
+    [6/12] New Orleans LA
+    [7/12] Memphis TN
+    [8/12] Kansas City MO
+    [9/12] Des Moines IA
+    [10/12] Grand Rapids MI
+    [11/12] Little Rock AR
+    [12/12] Fargo ND
+  Fetching GEFS 00Z ensemble-mean runs (82 points) ...
+    GEFS avg runs 10/73
+    GEFS avg runs 20/73
+    GEFS avg runs 30/73
+    GEFS avg runs 40/73
+    GEFS avg runs 50/73
+    GEFS avg runs 60/73
+    GEFS avg runs 70/73
+    GEFS avg runs 73/73
+  Fetching GEFS member c00 ...
+    GEFS c00 runs 10/73
+    GEFS c00 runs 20/73
+    GEFS c00 runs 30/73
+    GEFS c00 runs 40/73
+    GEFS c00 runs 50/73
+    GEFS c00 runs 60/73
+    GEFS c00 runs 70/73
+    GEFS c00 runs 73/73
+  Fetching GEFS member p01 ...
+    GEFS p01 runs 10/73
+    GEFS p01 runs 20/73
+    GEFS p01 runs 30/73
+    GEFS p01 runs 40/73
+    GEFS p01 runs 50/73
+    GEFS p01 runs 60/73
+    GEFS p01 runs 70/73
+    GEFS p01 runs 73/73
+  Fetching GEFS member p02 ...
+    GEFS p02 runs 10/73
+    GEFS p02 runs 20/73
+    GEFS p02 runs 30/73
+    GEFS p02 runs 40/73
+    GEFS p02 runs 50/73
+    GEFS p02 runs 60/73
+    GEFS p02 runs 70/73
+    GEFS p02 runs 73/73
+  Fetching GEFS member p03 ...
+    GEFS p03 runs 10/73
+    GEFS p03 runs 20/73
+    GEFS p03 runs 30/73
+    GEFS p03 runs 40/73
+    GEFS p03 runs 50/73
+    GEFS p03 runs 60/73
+    GEFS p03 runs 70/73
+    GEFS p03 runs 73/73
+  Fetching GEFS member p04 ...
+    GEFS p04 runs 10/73
+    GEFS p04 runs 20/73
+    GEFS p04 runs 30/73
+    GEFS p04 runs 40/73
+    GEFS p04 runs 50/73
+    GEFS p04 runs 60/73
+    GEFS p04 runs 70/73
+    GEFS p04 runs 73/73
+  Fetching GEFS member p05 ...
+    GEFS p05 runs 10/73
+    GEFS p05 runs 20/73
+    GEFS p05 runs 30/73
+    GEFS p05 runs 40/73
+    GEFS p05 runs 50/73
+    GEFS p05 runs 60/73
+    GEFS p05 runs 70/73
+    GEFS p05 runs 73/73
+  Fetching GEFS member p06 ...
+    GEFS p06 runs 10/73
+    GEFS p06 runs 20/73
+    GEFS p06 runs 30/73
+    GEFS p06 runs 40/73
+    GEFS p06 runs 50/73
+    GEFS p06 runs 60/73
+    GEFS p06 runs 70/73
+    GEFS p06 runs 73/73
+
+==============================================================================
+MISO  mean load 73134 MW
+  training max 101320 MW, test max 94237 MW, 0 of 146 test days above training max
+  test-window load vs the same days a year earlier: +1.1% (146 days)
+
+  Bias MW by lead (forecast minus actual)
+  Lead    N         era5    anal_rec    gefs_rec gefs_oracle gefs_snaive     ctl_rec     ens_rec   dT avg F   |dT| F  anomSD
+     1   66         -134        -134        -142        -142        -142        -164        -131      -0.37     1.43    0.99
+     2   66          -41        -156        -195        -119         311        -222        -155      -0.46     1.44    0.97
+     3   66         -136        -202        -359        -213         178        -419        -353      -0.44     1.84    0.97
+     4   66          -56        -203        -277        -105         230        -280        -214      -1.12     2.01    0.93
+     5   66         -192        -330        -387        -113         149        -404        -299      -1.37     2.44    0.95
+     6   66          -63        -244        -370         -93         169        -264        -201      -1.13     3.32    0.85
+     7   66         -189        -335        -573        -373        -179        -512        -548      -1.05     3.98    0.73
+     8   66          -71        -261        -772        -470        -298        -663        -694      -0.78     5.16    0.62
+     9   66         -185        -362       -1253        -741        -232       -1078        -962      -0.71     5.32    0.59
+    10   66          -75        -311       -1217        -508           5       -1015        -852      -0.94     6.39    0.55
+    11   66         -208        -412       -1692        -763        -261       -1007       -1056      -0.92     6.49    0.52
+    12   66         -128        -464       -1425        -500          -5        -381        -771      -1.44     6.98    0.49
+    13   66         -231        -525       -1702        -659        -293        -405        -858      -1.54     7.11    0.46
+    14   66         -124        -498       -1597        -425           6        -305        -676      -1.80     7.21    0.44
+    15   66         -233        -561       -1775        -685        -259        -197        -752      -1.77     7.10    0.41
+
+  GEFS control run temps: mean error and swing ratio by lead
+     1  dT  -0.26 F  anomSD  0.98   (ensemble mean:  -0.37 F,  0.99)
+     2  dT  -0.22 F  anomSD  0.97   (ensemble mean:  -0.46 F,  0.97)
+     3  dT  -0.19 F  anomSD  0.98   (ensemble mean:  -0.44 F,  0.97)
+     4  dT  -0.88 F  anomSD  0.95   (ensemble mean:  -1.12 F,  0.93)
+     5  dT  -1.35 F  anomSD  0.99   (ensemble mean:  -1.37 F,  0.95)
+     6  dT  -0.84 F  anomSD  0.95   (ensemble mean:  -1.13 F,  0.85)
+     7  dT  -0.88 F  anomSD  0.87   (ensemble mean:  -1.05 F,  0.73)
+     8  dT  -0.48 F  anomSD  0.87   (ensemble mean:  -0.78 F,  0.62)
+     9  dT  -0.10 F  anomSD  0.81   (ensemble mean:  -0.71 F,  0.59)
+    10  dT  +0.22 F  anomSD  0.82   (ensemble mean:  -0.94 F,  0.55)
+    11  dT  -0.46 F  anomSD  0.96   (ensemble mean:  -0.92 F,  0.52)
+    12  dT  -1.98 F  anomSD  1.01   (ensemble mean:  -1.44 F,  0.49)
+    13  dT  -2.17 F  anomSD  0.81   (ensemble mean:  -1.54 F,  0.46)
+    14  dT  -2.16 F  anomSD  0.79   (ensemble mean:  -1.80 F,  0.44)
+    15  dT  -3.02 F  anomSD  0.83   (ensemble mean:  -1.77 F,  0.41)
+
+  MAPE % by lead
+  Lead         era5    anal_rec    gefs_rec gefs_oracle gefs_snaive     ctl_rec     ens_rec
+     1         0.71        0.71        0.79        0.79        0.79        0.80        0.80
+     2         0.61        0.86        0.98        0.74        3.98        1.04        1.01
+     3         0.70        1.03        1.14        0.86        3.96        1.20        1.18
+     4         0.60        0.94        1.23        0.85        3.96        1.35        1.25
+     5         0.65        0.99        1.39        1.00        3.83        1.41        1.45
+     6         0.59        0.88        1.68        1.29        3.92        1.77        1.67
+     7         0.64        0.97        2.06        1.36        3.94        2.25        2.01
+     8         0.60        0.96        2.52        1.85        4.00        2.91        2.52
+     9         0.64        1.04        2.89        1.85        5.03        3.29        2.99
+    10         0.61        1.05        3.18        2.07        5.02        3.47        3.08
+    11         0.64        1.18        3.53        2.13        5.42        4.10        3.55
+    12         0.55        1.04        3.62        2.36        5.39        4.55        3.60
+    13         0.63        1.06        4.12        2.37        5.60        4.90        4.15
+    14         0.55        1.03        4.12        2.38        5.35        4.33        4.19
+    15         0.64        1.06        4.42        2.41        5.43        5.04        4.39
+
+  Lead 15 bias MW by observed temp anomaly
+  colder than normal   n= 22  dT +6.98 F  era5   -311  anal_rec   -627  gefs_rec  -5002  gefs_oracle  -2674  gefs_snaive  -4194  ctl_rec  -3920  ens_rec  -3986
+  near normal          n= 22  dT -1.51 F  era5   -391  anal_rec   -930  gefs_rec  -1382  gefs_oracle      9  gefs_snaive    711  ctl_rec   -133  ens_rec   -751
+  warmer than normal   n= 22  dT -10.78 F  era5      3  anal_rec   -127  gefs_rec   1060  gefs_oracle    611  gefs_snaive   2707  ctl_rec   3463  ens_rec   2482
+
+  Lead 15 bias MW by month
+  2026-01 n= 13  dT +2.58 F  era5   -447  anal_rec   -481  gefs_rec  -3672  gefs_oracle  -2018  gefs_snaive  -5675  ctl_rec   -651  ens_rec  -2837
+  2026-02 n= 14  dT -3.72 F  era5   -360  anal_rec   -566  gefs_rec   -316  gefs_oracle    245  gefs_snaive   3744  ctl_rec   1936  ens_rec   1401
+  2026-03 n= 16  dT -3.16 F  era5   -161  anal_rec   -747  gefs_rec  -1191  gefs_oracle   -538  gefs_snaive    553  ctl_rec   -446  ens_rec   -535
+  2026-04 n= 15  dT -3.08 F  era5      5  anal_rec   -209  gefs_rec  -2063  gefs_oracle   -531  gefs_snaive   -449  ctl_rec  -1372  ens_rec  -1318
+  2026-05 n=  8  dT -0.17 F  era5   -250  anal_rec   -973  gefs_rec  -1869  gefs_oracle   -729  gefs_snaive    272  ctl_rec   -486  ens_rec   -504
+
+========================================================================
+NYISO  --  test window 2025-07-28 .. 2026-07-27 (365 days, held out from training)
+========================================================================
+  Fetching observed temps for 11 locations (leads 1..15, 183 issue dates) ...
+    [1/11] New York City NY
+    [2/11] Long Island NY
+    [3/11] Westchester NY
+    [4/11] Albany NY
+    [5/11] Buffalo NY
+    [6/11] Rochester NY
+    [7/11] Syracuse NY
+    [8/11] Binghamton NY
+    [9/11] Plattsburgh NY
+    [10/11] Utica NY
+    [11/11] Poughkeepsie NY
+  Fetching GEFS 00Z ensemble-mean runs (82 points) ...
+    GEFS avg runs 10/183
+    GEFS avg runs 20/183
+    GEFS avg runs 30/183
+    GEFS avg runs 40/183
+    GEFS avg runs 50/183
+    GEFS avg runs 60/183
+    GEFS avg runs 70/183
+    GEFS avg runs 80/183
+    GEFS avg runs 90/183
+    GEFS avg runs 100/183
+    GEFS avg runs 110/183
+    GEFS avg runs 120/183
+    GEFS avg runs 130/183
+    GEFS avg runs 140/183
+    GEFS avg runs 150/183
+    GEFS avg runs 160/183
+    GEFS avg runs 170/183
+    GEFS avg runs 180/183
+    GEFS avg runs 183/183
+  Fetching GEFS member c00 ...
+    GEFS c00 runs 10/183
+    GEFS c00 runs 20/183
+    GEFS c00 runs 30/183
+    GEFS c00 runs 40/183
+    GEFS c00 runs 50/183
+    GEFS c00 runs 60/183
+    GEFS c00 runs 70/183
+    GEFS c00 runs 80/183
+    GEFS c00 runs 90/183
+    GEFS c00 runs 100/183
+    GEFS c00 runs 110/183
+    GEFS c00 runs 120/183
+    GEFS c00 runs 130/183
+    GEFS c00 runs 140/183
+    GEFS c00 runs 150/183
+    GEFS c00 runs 160/183
+    GEFS c00 runs 170/183
+    GEFS c00 runs 180/183
+    GEFS c00 runs 183/183
+  Fetching GEFS member p01 ...
+    GEFS p01 runs 10/183
+    GEFS p01 runs 20/183
+    GEFS p01 runs 30/183
+    GEFS p01 runs 40/183
+    GEFS p01 runs 50/183
+    GEFS p01 runs 60/183
+    GEFS p01 runs 70/183
+    GEFS p01 runs 80/183
+    GEFS p01 runs 90/183
+    GEFS p01 runs 100/183
+    GEFS p01 runs 110/183
+    GEFS p01 runs 120/183
+    GEFS p01 runs 130/183
+    GEFS p01 runs 140/183
+    GEFS p01 runs 150/183
+    GEFS p01 runs 160/183
+    GEFS p01 runs 170/183
+    GEFS p01 runs 180/183
+    GEFS p01 runs 183/183
+  Fetching GEFS member p02 ...
+    GEFS p02 runs 10/183
+    GEFS p02 runs 20/183
+    GEFS p02 runs 30/183
+    GEFS p02 runs 40/183
+    GEFS p02 runs 50/183
+    GEFS p02 runs 60/183
+    GEFS p02 runs 70/183
+    GEFS p02 runs 80/183
+    GEFS p02 runs 90/183
+    GEFS p02 runs 100/183
+    GEFS p02 runs 110/183
+    GEFS p02 runs 120/183
+    GEFS p02 runs 130/183
+    GEFS p02 runs 140/183
+    GEFS p02 runs 150/183
+    GEFS p02 runs 160/183
+    GEFS p02 runs 170/183
+    GEFS p02 runs 180/183
+    GEFS p02 runs 183/183
+  Fetching GEFS member p03 ...
+    GEFS p03 runs 10/183
+    GEFS p03 runs 20/183
+    GEFS p03 runs 30/183
+    GEFS p03 runs 40/183
+    GEFS p03 runs 50/183
+    GEFS p03 runs 60/183
+    GEFS p03 runs 70/183
+    GEFS p03 runs 80/183
+    GEFS p03 runs 90/183
+    GEFS p03 runs 100/183
+    GEFS p03 runs 110/183
+    GEFS p03 runs 120/183
+    GEFS p03 runs 130/183
+    GEFS p03 runs 140/183
+    GEFS p03 runs 150/183
+    GEFS p03 runs 160/183
+    GEFS p03 runs 170/183
+    GEFS p03 runs 180/183
+    GEFS p03 runs 183/183
+  Fetching GEFS member p04 ...
+    GEFS p04 runs 10/183
+    GEFS p04 runs 20/183
+    GEFS p04 runs 30/183
+    GEFS p04 runs 40/183
+    GEFS p04 runs 50/183
+    GEFS p04 runs 60/183
+    GEFS p04 runs 70/183
+    GEFS p04 runs 80/183
+    GEFS p04 runs 90/183
+    GEFS p04 runs 100/183
+    GEFS p04 runs 110/183
+    GEFS p04 runs 120/183
+    GEFS p04 runs 130/183
+    GEFS p04 runs 140/183
+    GEFS p04 runs 150/183
+    GEFS p04 runs 160/183
+    GEFS p04 runs 170/183
+    GEFS p04 runs 180/183
+    GEFS p04 runs 183/183
+  Fetching GEFS member p05 ...
+    GEFS p05 runs 10/183
+    GEFS p05 runs 20/183
+    GEFS p05 runs 30/183
+    GEFS p05 runs 40/183
+    GEFS p05 runs 50/183
+    GEFS p05 runs 60/183
+    GEFS p05 runs 70/183
+    GEFS p05 runs 80/183
+    GEFS p05 runs 90/183
+    GEFS p05 runs 100/183
+    GEFS p05 runs 110/183
+    GEFS p05 runs 120/183
+    GEFS p05 runs 130/183
+    GEFS p05 runs 140/183
+    GEFS p05 runs 150/183
+    GEFS p05 runs 160/183
+    GEFS p05 runs 170/183
+    GEFS p05 runs 180/183
+    GEFS p05 runs 183/183
+  Fetching GEFS member p06 ...
+    GEFS p06 runs 10/183
+    GEFS p06 runs 20/183
+    GEFS p06 runs 30/183
+    GEFS p06 runs 40/183
+    GEFS p06 runs 50/183
+    GEFS p06 runs 60/183
+    GEFS p06 runs 70/183
+    GEFS p06 runs 80/183
+    GEFS p06 runs 90/183
+    GEFS p06 runs 100/183
+    GEFS p06 runs 110/183
+    GEFS p06 runs 120/183
+    GEFS p06 runs 130/183
+    GEFS p06 runs 140/183
+    GEFS p06 runs 150/183
+    GEFS p06 runs 160/183
+    GEFS p06 runs 170/183
+    GEFS p06 runs 180/183
+    GEFS p06 runs 183/183
+
+==============================================================================
+NYISO  mean load 17117 MW
+  training max 26554 MW, test max 25919 MW, 0 of 365 test days above training max
+  test-window load vs the same days a year earlier: -0.5% (365 days)
+
+  Bias MW by lead (forecast minus actual)
+  Lead    N         era5    anal_rec    gefs_rec gefs_oracle gefs_snaive     ctl_rec     ens_rec   dT avg F   |dT| F  anomSD
+     1  176           57          57          25          25          25          35          38      -0.56     1.37    0.94
+     2  176           97         134         126         103          84         143         141      -0.66     1.59    0.97
+     3  176           57         132         110          57          53         125         128      -0.49     1.76    0.92
+     4  176          105         182         185         112         100         194         201      -0.38     2.12    0.95
+     5  176           67         167         151          65          70         142         159      -0.67     2.46    0.89
+     6  176          111         203         201         119         103         202         227      -0.62     3.00    0.92
+     7  176           72         181         102          14          24         137         133      -0.37     3.43    0.86
+     8  176          110         237         188         105          95         323         255      -0.31     3.83    0.82
+     9  176           70         225         126          17          20         222         189      -0.06     4.34    0.70
+    10  176          112         273         218         111          95         307         289      +0.25     4.34    0.71
+    11  176           74         256         175          33          32         281         237      +0.45     5.02    0.62
+    12  176          113         292         273         132         147         436         360      +0.50     5.12    0.59
+    13  176           73         262         202          43          49         407         301      +0.57     5.42    0.56
+    14  176          115         294         307         139         160         512         397      +0.63     5.48    0.55
+    15  176           69         269         224          37          41         433         316      +0.62     5.74    0.50
+
+  GEFS control run temps: mean error and swing ratio by lead
+     1  dT  -0.43 F  anomSD  0.94   (ensemble mean:  -0.56 F,  0.94)
+     2  dT  -0.48 F  anomSD  0.98   (ensemble mean:  -0.66 F,  0.97)
+     3  dT  -0.32 F  anomSD  0.93   (ensemble mean:  -0.49 F,  0.92)
+     4  dT  -0.22 F  anomSD  0.98   (ensemble mean:  -0.38 F,  0.95)
+     5  dT  -0.76 F  anomSD  0.96   (ensemble mean:  -0.67 F,  0.89)
+     6  dT  -0.47 F  anomSD  1.06   (ensemble mean:  -0.62 F,  0.92)
+     7  dT  -0.23 F  anomSD  1.01   (ensemble mean:  -0.37 F,  0.86)
+     8  dT  +0.23 F  anomSD  1.08   (ensemble mean:  -0.31 F,  0.82)
+     9  dT  +0.08 F  anomSD  0.97   (ensemble mean:  -0.06 F,  0.70)
+    10  dT  +0.65 F  anomSD  1.03   (ensemble mean:  +0.25 F,  0.71)
+    11  dT  +1.51 F  anomSD  1.06   (ensemble mean:  +0.45 F,  0.62)
+    12  dT  +1.16 F  anomSD  1.06   (ensemble mean:  +0.50 F,  0.59)
+    13  dT  +0.92 F  anomSD  1.04   (ensemble mean:  +0.57 F,  0.56)
+    14  dT  +0.83 F  anomSD  1.03   (ensemble mean:  +0.63 F,  0.55)
+    15  dT  +1.23 F  anomSD  1.07   (ensemble mean:  +0.62 F,  0.50)
+
+  MAPE % by lead
+  Lead         era5    anal_rec    gefs_rec gefs_oracle gefs_snaive     ctl_rec     ens_rec
+     1         2.35        2.35        2.60        2.60        2.60        2.62        2.61
+     2         2.57        3.16        3.31        2.71        4.54        3.42        3.38
+     3         2.35        3.10        3.58        2.90        5.01        3.64        3.59
+     4         2.55        3.39        4.01        3.12        4.94        4.03        3.99
+     5         2.33        3.23        4.14        3.07        5.19        4.28        4.10
+     6         2.53        3.46        4.67        3.51        5.09        4.90        4.71
+     7         2.35        3.33        4.61        3.49        5.44        5.14        4.86
+     8         2.52        3.70        5.29        4.08        5.39        5.90        5.54
+     9         2.36        3.67        5.50        4.02        6.62        6.31        5.89
+    10         2.52        3.91        6.13        4.55        6.90        6.81        6.54
+    11         2.36        3.73        6.26        4.63        7.17        7.37        6.64
+    12         2.52        3.97        6.82        4.96        7.33        7.97        7.24
+    13         2.35        3.80        6.94        4.99        7.46        8.08        7.27
+    14         2.52        4.00        7.17        5.14        7.49        8.57        7.53
+    15         2.36        3.83        7.41        5.21        7.80        8.64        7.90
+
+  Lead 15 bias MW by observed temp anomaly
+  colder than normal   n= 58  dT +7.08 F  era5     85  anal_rec    265  gefs_rec    180  gefs_oracle     31  gefs_snaive     19  ctl_rec    163  ens_rec    117
+  near normal          n= 59  dT +1.37 F  era5    103  anal_rec    375  gefs_rec    708  gefs_oracle    346  gefs_snaive    454  ctl_rec    930  ens_rec    891
+  warmer than normal   n= 59  dT -6.48 F  era5     20  anal_rec    166  gefs_rec   -217  gefs_oracle   -265  gefs_snaive   -352  ctl_rec    201  ens_rec    -63
+
+  Lead 15 bias MW by month
+  2025-08 n= 11  dT +2.81 F  era5     45  anal_rec     38  gefs_rec   1541  gefs_oracle    848  gefs_snaive   1511  ctl_rec   2281  ens_rec   1609
+  2025-09 n= 15  dT +0.42 F  era5    218  anal_rec    473  gefs_rec    702  gefs_oracle    418  gefs_snaive    527  ctl_rec   1191  ens_rec   1221
+  2025-10 n= 15  dT +2.27 F  era5    367  anal_rec    735  gefs_rec    572  gefs_oracle    312  gefs_snaive    738  ctl_rec   1053  ens_rec    814
+  2025-11 n= 15  dT +3.47 F  era5     -9  anal_rec    199  gefs_rec    -25  gefs_oracle   -161  gefs_snaive   -487  ctl_rec    120  ens_rec     20
+  2025-12 n= 16  dT +3.33 F  era5   -262  anal_rec   -359  gefs_rec   -860  gefs_oracle   -487  gefs_snaive   -966  ctl_rec  -1393  ens_rec  -1062
+  2026-01 n= 15  dT +3.09 F  era5   -257  anal_rec   -481  gefs_rec   -877  gefs_oracle   -668  gefs_snaive   -881  ctl_rec   -702  ens_rec   -981
+  2026-02 n= 14  dT +1.43 F  era5   -346  anal_rec   -355  gefs_rec   -495  gefs_oracle   -466  gefs_snaive   -438  ctl_rec   -287  ens_rec   -505
+  2026-03 n= 16  dT -2.24 F  era5    156  anal_rec    355  gefs_rec    523  gefs_oracle    232  gefs_snaive    744  ctl_rec    500  ens_rec    537
+  2026-04 n= 15  dT -3.56 F  era5    530  anal_rec   1117  gefs_rec   1040  gefs_oracle    535  gefs_snaive    877  ctl_rec   1135  ens_rec   1136
+  2026-05 n= 15  dT -1.59 F  era5    488  anal_rec   1098  gefs_rec    592  gefs_oracle    227  gefs_snaive     58  ctl_rec    841  ens_rec    802
+  2026-06 n= 15  dT -1.23 F  era5     53  anal_rec    486  gefs_rec    255  gefs_oracle     35  gefs_snaive   -146  ctl_rec    314  ens_rec    248
+  2026-07 n= 14  dT -0.19 F  era5   -190  anal_rec   -180  gefs_rec     61  gefs_oracle   -187  gefs_snaive   -719  ctl_rec    721  ens_rec    323
+
+========================================================================
+ISONE  --  test window 2025-07-28 .. 2026-07-27 (365 days, held out from training)
+========================================================================
+  Fetching observed temps for 12 locations (leads 1..15, 183 issue dates) ...
+    [1/12] Boston MA
+    [2/12] Worcester MA
+    [3/12] Springfield MA
+    [4/12] Hartford CT
+    [5/12] Bridgeport CT
+    [6/12] Providence RI
+    [7/12] Manchester NH
+    [8/12] Burlington VT
+    [9/12] Portland ME
+    [10/12] Bangor ME
+    [11/12] Concord NH
+    [12/12] New Haven CT
+  Fetching GEFS 00Z ensemble-mean runs (82 points) ...
+    GEFS avg runs 10/183
+    GEFS avg runs 20/183
+    GEFS avg runs 30/183
+    GEFS avg runs 40/183
+    GEFS avg runs 50/183
+    GEFS avg runs 60/183
+    GEFS avg runs 70/183
+    GEFS avg runs 80/183
+    GEFS avg runs 90/183
+    GEFS avg runs 100/183
+    GEFS avg runs 110/183
+    GEFS avg runs 120/183
+    GEFS avg runs 130/183
+    GEFS avg runs 140/183
+    GEFS avg runs 150/183
+    GEFS avg runs 160/183
+    GEFS avg runs 170/183
+    GEFS avg runs 180/183
+    GEFS avg runs 183/183
+  Fetching GEFS member c00 ...
+    GEFS c00 runs 10/183
+    GEFS c00 runs 20/183
+    GEFS c00 runs 30/183
+    GEFS c00 runs 40/183
+    GEFS c00 runs 50/183
+    GEFS c00 runs 60/183
+    GEFS c00 runs 70/183
+    GEFS c00 runs 80/183
+    GEFS c00 runs 90/183
+    GEFS c00 runs 100/183
+    GEFS c00 runs 110/183
+    GEFS c00 runs 120/183
+    GEFS c00 runs 130/183
+    GEFS c00 runs 140/183
+    GEFS c00 runs 150/183
+    GEFS c00 runs 160/183
+    GEFS c00 runs 170/183
+    GEFS c00 runs 180/183
+    GEFS c00 runs 183/183
+  Fetching GEFS member p01 ...
+    GEFS p01 runs 10/183
+    GEFS p01 runs 20/183
+    GEFS p01 runs 30/183
+    GEFS p01 runs 40/183
+    GEFS p01 runs 50/183
+    GEFS p01 runs 60/183
+    GEFS p01 runs 70/183
+    GEFS p01 runs 80/183
+    GEFS p01 runs 90/183
+    GEFS p01 runs 100/183
+    GEFS p01 runs 110/183
+    GEFS p01 runs 120/183
+    GEFS p01 runs 130/183
+    GEFS p01 runs 140/183
+    GEFS p01 runs 150/183
+    GEFS p01 runs 160/183
+    GEFS p01 runs 170/183
+    GEFS p01 runs 180/183
+    GEFS p01 runs 183/183
+  Fetching GEFS member p02 ...
+    GEFS p02 runs 10/183
+    GEFS p02 runs 20/183
+    GEFS p02 runs 30/183
+    GEFS p02 runs 40/183
+    GEFS p02 runs 50/183
+    GEFS p02 runs 60/183
+    GEFS p02 runs 70/183
+    GEFS p02 runs 80/183
+    GEFS p02 runs 90/183
+    GEFS p02 runs 100/183
+    GEFS p02 runs 110/183
+    GEFS p02 runs 120/183
+    GEFS p02 runs 130/183
+    GEFS p02 runs 140/183
+    GEFS p02 runs 150/183
+    GEFS p02 runs 160/183
+    GEFS p02 runs 170/183
+    GEFS p02 runs 180/183
+    GEFS p02 runs 183/183
+  Fetching GEFS member p03 ...
+    GEFS p03 runs 10/183
+    GEFS p03 runs 20/183
+    GEFS p03 runs 30/183
+    GEFS p03 runs 40/183
+    GEFS p03 runs 50/183
+    GEFS p03 runs 60/183
+    GEFS p03 runs 70/183
+    GEFS p03 runs 80/183
+    GEFS p03 runs 90/183
+    GEFS p03 runs 100/183
+    GEFS p03 runs 110/183
+    GEFS p03 runs 120/183
+    GEFS p03 runs 130/183
+    GEFS p03 runs 140/183
+    GEFS p03 runs 150/183
+    GEFS p03 runs 160/183
+    GEFS p03 runs 170/183
+    GEFS p03 runs 180/183
+    GEFS p03 runs 183/183
+  Fetching GEFS member p04 ...
+    GEFS p04 runs 10/183
+    GEFS p04 runs 20/183
+    GEFS p04 runs 30/183
+    GEFS p04 runs 40/183
+    GEFS p04 runs 50/183
+    GEFS p04 runs 60/183
+    GEFS p04 runs 70/183
+    GEFS p04 runs 80/183
+    GEFS p04 runs 90/183
+    GEFS p04 runs 100/183
+    GEFS p04 runs 110/183
+    GEFS p04 runs 120/183
+    GEFS p04 runs 130/183
+    GEFS p04 runs 140/183
+    GEFS p04 runs 150/183
+    GEFS p04 runs 160/183
+    GEFS p04 runs 170/183
+    GEFS p04 runs 180/183
+    GEFS p04 runs 183/183
+  Fetching GEFS member p05 ...
+    GEFS p05 runs 10/183
+    GEFS p05 runs 20/183
+    GEFS p05 runs 30/183
+    GEFS p05 runs 40/183
+    GEFS p05 runs 50/183
+    GEFS p05 runs 60/183
+    GEFS p05 runs 70/183
+    GEFS p05 runs 80/183
+    GEFS p05 runs 90/183
+    GEFS p05 runs 100/183
+    GEFS p05 runs 110/183
+    GEFS p05 runs 120/183
+    GEFS p05 runs 130/183
+    GEFS p05 runs 140/183
+    GEFS p05 runs 150/183
+    GEFS p05 runs 160/183
+    GEFS p05 runs 170/183
+    GEFS p05 runs 180/183
+    GEFS p05 runs 183/183
+  Fetching GEFS member p06 ...
+    GEFS p06 runs 10/183
+    GEFS p06 runs 20/183
+    GEFS p06 runs 30/183
+    GEFS p06 runs 40/183
+    GEFS p06 runs 50/183
+    GEFS p06 runs 60/183
+    GEFS p06 runs 70/183
+    GEFS p06 runs 80/183
+    GEFS p06 runs 90/183
+    GEFS p06 runs 100/183
+    GEFS p06 runs 110/183
+    GEFS p06 runs 120/183
+    GEFS p06 runs 130/183
+    GEFS p06 runs 140/183
+    GEFS p06 runs 150/183
+    GEFS p06 runs 160/183
+    GEFS p06 runs 170/183
+    GEFS p06 runs 180/183
+    GEFS p06 runs 183/183
+
+==============================================================================
+ISONE  mean load 13262 MW
+  training max 20920 MW, test max 20434 MW, 0 of 365 test days above training max
+  test-window load vs the same days a year earlier: +1.6% (365 days)
+
+  Bias MW by lead (forecast minus actual)
+  Lead    N         era5    anal_rec    gefs_rec gefs_oracle gefs_snaive     ctl_rec     ens_rec   dT avg F   |dT| F  anomSD
+     1  176          198         198         156         156         156         153         146      -0.95     1.60    1.02
+     2  176          182         191         164         169         147         171         173      -1.17     1.95    1.02
+     3  176          200         203         156         157         136         190         178      -0.88     1.94    0.99
+     4  176          189         208         157         160         146         175         178      -0.88     2.41    1.00
+     5  176          204         227         159         152         153         146         186      -1.05     2.45    0.93
+     6  176          190         224         185         163         160         190         230      -1.22     3.18    0.95
+     7  176          207         241         152         123         137         182         193      -0.85     3.65    0.89
+     8  176          189         271         210         152         131         278         267      -0.95     3.95    0.84
+     9  176          203         282         193         108         104         275         252      -0.63     4.49    0.73
+    10  176          193         276         202         133         123         259         267      -0.37     4.39    0.72
+    11  176          208         299         178         115         104         284         262      -0.08     5.03    0.62
+    12  176          195         282         199         147         152         352         300      -0.09     5.04    0.57
+    13  176          205         302         211         129         136         351         306      +0.08     5.36    0.55
+    14  176          195         284         226         167         175         399         333      +0.10     5.37    0.52
+    15  176          205         303         194         118         114         438         328      +0.18     5.61    0.47
+
+  GEFS control run temps: mean error and swing ratio by lead
+     1  dT  -0.86 F  anomSD  1.02   (ensemble mean:  -0.95 F,  1.02)
+     2  dT  -1.02 F  anomSD  1.03   (ensemble mean:  -1.17 F,  1.02)
+     3  dT  -0.71 F  anomSD  1.03   (ensemble mean:  -0.88 F,  0.99)
+     4  dT  -0.77 F  anomSD  1.04   (ensemble mean:  -0.88 F,  1.00)
+     5  dT  -1.16 F  anomSD  1.04   (ensemble mean:  -1.05 F,  0.93)
+     6  dT  -1.06 F  anomSD  1.11   (ensemble mean:  -1.22 F,  0.95)
+     7  dT  -0.59 F  anomSD  1.04   (ensemble mean:  -0.85 F,  0.89)
+     8  dT  -0.35 F  anomSD  1.13   (ensemble mean:  -0.95 F,  0.84)
+     9  dT  -0.30 F  anomSD  1.07   (ensemble mean:  -0.63 F,  0.73)
+    10  dT  -0.16 F  anomSD  1.10   (ensemble mean:  -0.37 F,  0.72)
+    11  dT  +1.09 F  anomSD  1.23   (ensemble mean:  -0.08 F,  0.62)
+    12  dT  +0.51 F  anomSD  1.10   (ensemble mean:  -0.09 F,  0.57)
+    13  dT  +0.42 F  anomSD  1.12   (ensemble mean:  +0.08 F,  0.55)
+    14  dT  +0.44 F  anomSD  1.12   (ensemble mean:  +0.10 F,  0.52)
+    15  dT  +1.22 F  anomSD  1.15   (ensemble mean:  +0.18 F,  0.47)
+
+  MAPE % by lead
+  Lead         era5    anal_rec    gefs_rec gefs_oracle gefs_snaive     ctl_rec     ens_rec
+     1         3.35        3.35        4.05        4.05        4.05        3.97        4.02
+     2         3.62        3.92        4.72        4.32        6.00        4.71        4.79
+     3         3.34        3.80        4.67        4.17        6.14        4.61        4.70
+     4         3.61        4.01        5.12        4.53        6.21        5.11        5.18
+     5         3.32        3.84        4.96        4.34        6.26        5.18        5.14
+     6         3.62        4.10        5.74        5.11        6.37        6.19        5.82
+     7         3.35        3.96        5.85        4.98        6.70        6.50        6.09
+     8         3.60        4.43        6.66        5.59        6.61        7.12        6.81
+     9         3.37        4.30        6.35        5.30        7.28        7.60        6.81
+    10         3.59        4.45        6.84        5.61        7.46        7.87        7.20
+    11         3.36        4.34        7.03        5.99        7.85        8.58        7.43
+    12         3.59        4.48        7.09        5.90        7.79        9.16        7.75
+    13         3.35        4.36        7.54        6.31        8.16        8.91        8.12
+    14         3.59        4.52        7.68        6.28        8.30        9.28        8.23
+    15         3.35        4.42        8.04        6.66        8.62       10.13        8.63
+
+  Lead 15 bias MW by observed temp anomaly
+  colder than normal   n= 58  dT +6.99 F  era5    303  anal_rec    426  gefs_rec    215  gefs_oracle    142  gefs_snaive    102  ctl_rec    370  ens_rec    319
+  near normal          n= 59  dT +0.53 F  era5    281  anal_rec    419  gefs_rec    513  gefs_oracle    386  gefs_snaive    499  ctl_rec    689  ens_rec    679
+  warmer than normal   n= 59  dT -6.85 F  era5     34  anal_rec     67  gefs_rec   -146  gefs_oracle   -173  gefs_snaive   -259  ctl_rec    252  ens_rec    -13
+
+  Lead 15 bias MW by month
+  2025-08 n= 11  dT +1.57 F  era5    -95  anal_rec   -165  gefs_rec    561  gefs_oracle    270  gefs_snaive    504  ctl_rec   1387  ens_rec    809
+  2025-09 n= 15  dT +0.28 F  era5    206  anal_rec    333  gefs_rec    457  gefs_oracle    321  gefs_snaive    444  ctl_rec    912  ens_rec    904
+  2025-10 n= 15  dT +1.49 F  era5    416  anal_rec    605  gefs_rec    484  gefs_oracle    307  gefs_snaive    387  ctl_rec    882  ens_rec    644
+  2025-11 n= 15  dT +3.53 F  era5    226  anal_rec    441  gefs_rec     49  gefs_oracle    -38  gefs_snaive   -310  ctl_rec    297  ens_rec    252
+  2025-12 n= 16  dT +2.31 F  era5      0  anal_rec    -58  gefs_rec   -381  gefs_oracle   -288  gefs_snaive   -623  ctl_rec   -861  ens_rec   -542
+  2026-01 n= 15  dT +1.90 F  era5     -6  anal_rec     -2  gefs_rec   -478  gefs_oracle   -330  gefs_snaive   -605  ctl_rec   -225  ens_rec   -442
+  2026-02 n= 14  dT +1.07 F  era5    124  anal_rec    147  gefs_rec   -129  gefs_oracle    -19  gefs_snaive    120  ctl_rec    159  ens_rec    -46
+  2026-03 n= 16  dT -2.24 F  era5    259  anal_rec    365  gefs_rec    560  gefs_oracle    456  gefs_snaive    858  ctl_rec    622  ens_rec    550
+  2026-04 n= 15  dT -2.48 F  era5    824  anal_rec   1026  gefs_rec   1055  gefs_oracle    854  gefs_snaive   1052  ctl_rec   1234  ens_rec   1245
+  2026-05 n= 15  dT -2.15 F  era5    513  anal_rec    876  gefs_rec    514  gefs_oracle    277  gefs_snaive    145  ctl_rec    789  ens_rec    669
+  2026-06 n= 15  dT -2.12 F  era5     68  anal_rec    106  gefs_rec   -266  gefs_oracle   -201  gefs_snaive   -266  ctl_rec    -42  ens_rec    -59
+  2026-07 n= 14  dT -0.56 F  era5   -173  anal_rec   -180  gefs_rec    -29  gefs_oracle   -171  gefs_snaive   -257  ctl_rec    404  ens_rec     89
+
+========================================================================
+SPP  --  test window 2025-07-28 .. 2026-07-27 (365 days, held out from training)
+========================================================================
+  Fetching observed temps for 14 locations (leads 1..15, 183 issue dates) ...
+    [1/14] Oklahoma City OK
+    [2/14] Tulsa OK
+    [3/14] Wichita KS
+    [4/14] Kansas City KS
+    [5/14] Omaha NE
+    [6/14] Little Rock AR
+    [7/14] Springfield MO
+    [8/14] Lincoln NE
+    [9/14] Amarillo TX
+    [10/14] Lubbock TX
+    [11/14] Sioux Falls SD
+    [12/14] Fargo ND
+    [13/14] Billings MT
+    [14/14] Albuquerque NM
+  Fetching GEFS 00Z ensemble-mean runs (82 points) ...
+    GEFS avg runs 10/183
+    GEFS avg runs 20/183
+    GEFS avg runs 30/183
+    GEFS avg runs 40/183
+    GEFS avg runs 50/183
+    GEFS avg runs 60/183
+    GEFS avg runs 70/183
+    GEFS avg runs 80/183
+    GEFS avg runs 90/183
+    GEFS avg runs 100/183
+    GEFS avg runs 110/183
+    GEFS avg runs 120/183
+    GEFS avg runs 130/183
+    GEFS avg runs 140/183
+    GEFS avg runs 150/183
+    GEFS avg runs 160/183
+    GEFS avg runs 170/183
+    GEFS avg runs 180/183
+    GEFS avg runs 183/183
+  Fetching GEFS member c00 ...
+    GEFS c00 runs 10/183
+    GEFS c00 runs 20/183
+    GEFS c00 runs 30/183
+    GEFS c00 runs 40/183
+    GEFS c00 runs 50/183
+    GEFS c00 runs 60/183
+    GEFS c00 runs 70/183
+    GEFS c00 runs 80/183
+    GEFS c00 runs 90/183
+    GEFS c00 runs 100/183
+    GEFS c00 runs 110/183
+    GEFS c00 runs 120/183
+    GEFS c00 runs 130/183
+    GEFS c00 runs 140/183
+    GEFS c00 runs 150/183
+    GEFS c00 runs 160/183
+    GEFS c00 runs 170/183
+    GEFS c00 runs 180/183
+    GEFS c00 runs 183/183
+  Fetching GEFS member p01 ...
+    GEFS p01 runs 10/183
+    GEFS p01 runs 20/183
+    GEFS p01 runs 30/183
+    GEFS p01 runs 40/183
+    GEFS p01 runs 50/183
+    GEFS p01 runs 60/183
+    GEFS p01 runs 70/183
+    GEFS p01 runs 80/183
+    GEFS p01 runs 90/183
+    GEFS p01 runs 100/183
+    GEFS p01 runs 110/183
+    GEFS p01 runs 120/183
+    GEFS p01 runs 130/183
+    GEFS p01 runs 140/183
+    GEFS p01 runs 150/183
+    GEFS p01 runs 160/183
+    GEFS p01 runs 170/183
+    GEFS p01 runs 180/183
+    GEFS p01 runs 183/183
+  Fetching GEFS member p02 ...
+    GEFS p02 runs 10/183
+    GEFS p02 runs 20/183
+    GEFS p02 runs 30/183
+    GEFS p02 runs 40/183
+    GEFS p02 runs 50/183
+    GEFS p02 runs 60/183
+    GEFS p02 runs 70/183
+    GEFS p02 runs 80/183
+    GEFS p02 runs 90/183
+    GEFS p02 runs 100/183
+    GEFS p02 runs 110/183
+    GEFS p02 runs 120/183
+    GEFS p02 runs 130/183
+    GEFS p02 runs 140/183
+    GEFS p02 runs 150/183
+    GEFS p02 runs 160/183
+    GEFS p02 runs 170/183
+    GEFS p02 runs 180/183
+    GEFS p02 runs 183/183
+  Fetching GEFS member p03 ...
+    GEFS p03 runs 10/183
+    GEFS p03 runs 20/183
+    GEFS p03 runs 30/183
+    GEFS p03 runs 40/183
+    GEFS p03 runs 50/183
+    GEFS p03 runs 60/183
+    GEFS p03 runs 70/183
+    GEFS p03 runs 80/183
+    GEFS p03 runs 90/183
+    GEFS p03 runs 100/183
+    GEFS p03 runs 110/183
+    GEFS p03 runs 120/183
+    GEFS p03 runs 130/183
+    GEFS p03 runs 140/183
+    GEFS p03 runs 150/183
+    GEFS p03 runs 160/183
+    GEFS p03 runs 170/183
+    GEFS p03 runs 180/183
+    GEFS p03 runs 183/183
+  Fetching GEFS member p04 ...
+    GEFS p04 runs 10/183
+    GEFS p04 runs 20/183
+    GEFS p04 runs 30/183
+    GEFS p04 runs 40/183
+    GEFS p04 runs 50/183
+    GEFS p04 runs 60/183
+    GEFS p04 runs 70/183
+    GEFS p04 runs 80/183
+    GEFS p04 runs 90/183
+    GEFS p04 runs 100/183
+    GEFS p04 runs 110/183
+    GEFS p04 runs 120/183
+    GEFS p04 runs 130/183
+    GEFS p04 runs 140/183
+    GEFS p04 runs 150/183
+    GEFS p04 runs 160/183
+    GEFS p04 runs 170/183
+    GEFS p04 runs 180/183
+    GEFS p04 runs 183/183
+  Fetching GEFS member p05 ...
+    GEFS p05 runs 10/183
+    GEFS p05 runs 20/183
+    GEFS p05 runs 30/183
+    GEFS p05 runs 40/183
+    GEFS p05 runs 50/183
+    GEFS p05 runs 60/183
+    GEFS p05 runs 70/183
+    GEFS p05 runs 80/183
+    GEFS p05 runs 90/183
+    GEFS p05 runs 100/183
+    GEFS p05 runs 110/183
+    GEFS p05 runs 120/183
+    GEFS p05 runs 130/183
+    GEFS p05 runs 140/183
+    GEFS p05 runs 150/183
+    GEFS p05 runs 160/183
+    GEFS p05 runs 170/183
+    GEFS p05 runs 180/183
+    GEFS p05 runs 183/183
+  Fetching GEFS member p06 ...
+    GEFS p06 runs 10/183
+    GEFS p06 runs 20/183
+    GEFS p06 runs 30/183
+    GEFS p06 runs 40/183
+    GEFS p06 runs 50/183
+    GEFS p06 runs 60/183
+    GEFS p06 runs 70/183
+    GEFS p06 runs 80/183
+    GEFS p06 runs 90/183
+    GEFS p06 runs 100/183
+    GEFS p06 runs 110/183
+    GEFS p06 runs 120/183
+    GEFS p06 runs 130/183
+    GEFS p06 runs 140/183
+    GEFS p06 runs 150/183
+    GEFS p06 runs 160/183
+    GEFS p06 runs 170/183
+    GEFS p06 runs 180/183
+    GEFS p06 runs 183/183
+
+==============================================================================
+SPP  mean load 34418 MW
+  training max 48456 MW, test max 48868 MW, 1 of 365 test days above training max
+  test-window load vs the same days a year earlier: +2.7% (365 days)
+
+  Bias MW by lead (forecast minus actual)
+  Lead    N         era5    anal_rec    gefs_rec gefs_oracle gefs_snaive     ctl_rec     ens_rec   dT avg F   |dT| F  anomSD
+     1  176         -361        -361        -286        -286        -286        -248        -268      +0.60     1.31    1.03
+     2  176         -258        -491        -397        -190        -166        -314        -376      +0.73     1.55    1.02
+     3  176         -355        -700        -595        -300        -209        -469        -561      +0.47     1.72    1.01
+     4  176         -253        -732        -615        -215        -163        -506        -563      +0.41     2.11    1.00
+     5  176         -351        -881        -733        -288        -192        -613        -675      +0.23     2.41    0.97
+     6  176         -262        -881        -839        -293        -240        -692        -744      +0.42     3.10    0.85
+     7  176         -360       -1002       -1004        -393        -313        -794        -872      +0.60     3.51    0.78
+     8  176         -259       -1000       -1072        -341        -377        -805        -910      +0.92     4.35    0.69
+     9  176         -368       -1116       -1208        -415        -399        -903       -1023      +0.88     4.56    0.67
+    10  176         -263       -1086       -1200        -289        -305        -869        -972      +0.91     5.19    0.56
+    11  176         -362       -1197       -1271        -361        -383        -867        -999      +0.74     5.18    0.57
+    12  176         -260       -1176       -1260        -275        -317        -696        -955      +0.56     5.77    0.51
+    13  176         -360       -1287       -1342        -362        -400        -899       -1040      +0.30     5.64    0.53
+    14  176         -268       -1252       -1340        -278        -339        -951       -1049      +0.19     6.09    0.48
+    15  176         -373       -1362       -1412        -341        -409        -945       -1140      -0.09     5.79    0.53
+
+  GEFS control run temps: mean error and swing ratio by lead
+     1  dT  +0.79 F  anomSD  1.02   (ensemble mean:  +0.60 F,  1.03)
+     2  dT  +1.06 F  anomSD  1.02   (ensemble mean:  +0.73 F,  1.02)
+     3  dT  +0.79 F  anomSD  1.02   (ensemble mean:  +0.47 F,  1.01)
+     4  dT  +0.64 F  anomSD  1.03   (ensemble mean:  +0.41 F,  1.00)
+     5  dT  +0.36 F  anomSD  1.05   (ensemble mean:  +0.23 F,  0.97)
+     6  dT  +0.38 F  anomSD  0.98   (ensemble mean:  +0.42 F,  0.85)
+     7  dT  +0.90 F  anomSD  0.96   (ensemble mean:  +0.60 F,  0.78)
+     8  dT  +1.40 F  anomSD  0.91   (ensemble mean:  +0.92 F,  0.69)
+     9  dT  +1.86 F  anomSD  0.94   (ensemble mean:  +0.88 F,  0.67)
+    10  dT  +2.06 F  anomSD  0.90   (ensemble mean:  +0.91 F,  0.56)
+    11  dT  +1.08 F  anomSD  1.06   (ensemble mean:  +0.74 F,  0.57)
+    12  dT  +0.57 F  anomSD  1.04   (ensemble mean:  +0.56 F,  0.51)
+    13  dT  +0.39 F  anomSD  0.96   (ensemble mean:  +0.30 F,  0.53)
+    14  dT  +0.51 F  anomSD  0.97   (ensemble mean:  +0.19 F,  0.48)
+    15  dT  -0.21 F  anomSD  1.12   (ensemble mean:  -0.09 F,  0.53)
+
+  MAPE % by lead
+  Lead         era5    anal_rec    gefs_rec gefs_oracle gefs_snaive     ctl_rec     ens_rec
+     1         1.65        1.65        1.66        1.66        1.66        1.65        1.65
+     2         1.46        2.13        2.25        1.57        5.49        2.25        2.26
+     3         1.64        2.56        2.71        1.71        5.61        2.63        2.71
+     4         1.45        2.60        2.77        1.72        5.73        2.68        2.81
+     5         1.63        2.94        3.21        1.87        5.74        3.17        3.16
+     6         1.46        2.92        3.44        2.23        6.06        3.37        3.43
+     7         1.65        3.19        3.97        2.38        6.16        4.07        3.99
+     8         1.46        3.22        4.20        2.46        6.23        4.57        4.24
+     9         1.66        3.50        4.68        2.65        7.18        5.28        4.62
+    10         1.46        3.45        5.05        2.90        7.43        5.45        4.86
+    11         1.65        3.69        5.31        2.88        7.59        5.41        5.09
+    12         1.46        3.63        5.58        3.11        7.72        5.67        5.23
+    13         1.64        3.87        6.02        3.10        7.78        5.63        5.67
+    14         1.47        3.77        6.25        3.23        7.81        6.78        6.00
+    15         1.67        4.08        6.65        3.20        7.66        7.45        6.40
+
+  Lead 15 bias MW by observed temp anomaly
+  colder than normal   n= 58  dT +7.24 F  era5   -344  anal_rec  -1199  gefs_rec  -1244  gefs_oracle   -122  gefs_snaive   -288  ctl_rec   -812  ens_rec   -937
+  near normal          n= 59  dT -0.31 F  era5   -393  anal_rec  -1627  gefs_rec  -1214  gefs_oracle   -265  gefs_snaive   -339  ctl_rec   -551  ens_rec  -1087
+  warmer than normal   n= 59  dT -7.07 F  era5   -381  anal_rec  -1259  gefs_rec  -1776  gefs_oracle   -633  gefs_snaive   -598  ctl_rec  -1471  ens_rec  -1391
+
+  Lead 15 bias MW by month
+  2025-08 n= 11  dT +5.12 F  era5   -546  anal_rec  -2306  gefs_rec    585  gefs_oracle    468  gefs_snaive   1419  ctl_rec    866  ens_rec    216
+  2025-09 n= 15  dT +2.94 F  era5   -337  anal_rec   -940  gefs_rec    546  gefs_oracle    -26  gefs_snaive   1356  ctl_rec    974  ens_rec    902
+  2025-10 n= 15  dT +0.13 F  era5   -284  anal_rec   -590  gefs_rec  -1174  gefs_oracle   -560  gefs_snaive   1054  ctl_rec   -426  ens_rec   -811
+  2025-11 n= 15  dT -1.86 F  era5     14  anal_rec   -104  gefs_rec   -615  gefs_oracle     -6  gefs_snaive   -250  ctl_rec   -385  ens_rec   -314
+  2025-12 n= 16  dT -0.75 F  era5   -388  anal_rec  -2186  gefs_rec  -2952  gefs_oracle   -644  gefs_snaive  -1654  ctl_rec  -3161  ens_rec  -2858
+  2026-01 n= 15  dT +1.18 F  era5   -778  anal_rec  -1740  gefs_rec  -2481  gefs_oracle   -953  gefs_snaive  -2425  ctl_rec  -1800  ens_rec  -2235
+  2026-02 n= 14  dT -4.41 F  era5   -319  anal_rec  -1689  gefs_rec  -1630  gefs_oracle    -27  gefs_snaive   2213  ctl_rec  -1087  ens_rec   -895
+  2026-03 n= 16  dT -3.85 F  era5   -150  anal_rec   -907  gefs_rec  -2206  gefs_oracle   -524  gefs_snaive   -427  ctl_rec  -1395  ens_rec  -1566
+  2026-04 n= 15  dT -1.44 F  era5    108  anal_rec     73  gefs_rec  -1043  gefs_oracle     81  gefs_snaive    238  ctl_rec   -358  ens_rec   -439
+  2026-05 n= 15  dT +0.98 F  era5   -159  anal_rec   -524  gefs_rec   -942  gefs_oracle   -266  gefs_snaive   -985  ctl_rec   -859  ens_rec   -493
+  2026-06 n= 15  dT +1.43 F  era5   -583  anal_rec  -1813  gefs_rec  -1183  gefs_oracle   -393  gefs_snaive  -1665  ctl_rec   -673  ens_rec  -1260
+  2026-07 n= 14  dT +0.91 F  era5  -1158  anal_rec  -4051  gefs_rec  -3305  gefs_oracle  -1019  gefs_snaive  -3222  ctl_rec  -2495  ens_rec  -3563
+
+Wrote results/forecast_skill/diagnosis
