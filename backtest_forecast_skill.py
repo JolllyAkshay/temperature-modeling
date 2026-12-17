@@ -344,8 +344,12 @@ def _gefs_fetch_runs(inits, points, max_lead, refresh, workers, member="avg"):
 # ---------------------------------------------------------------------------
 
 def _replay(issue_dates, wx, locations, wavg, model, actual, max_lead,
-            seed_loads, blend_analysis, records=None):
+            seed_loads, blend_analysis, records=None, extra_inputs=None):
     """Forecast replay: issue date t, horizon t+1 .. t+max_lead.
+
+    extra_inputs, if given, is called with the forecast dates and returns
+    extra predict_with_uncertainty keyword arguments (apparent temperature,
+    dewpoint, wind). Without it those inputs are absent, as before.
 
     wx[label][lead][d] is the forecast for date d issued lead days earlier.
     Returns {lead: [(predicted_mw, actual_mw), ...]}. If records is a list,
@@ -387,6 +391,8 @@ def _replay(issue_dates, wx, locations, wavg, model, actual, max_lead,
             recent_avg_temps_f=recent,
             locations=locations, weighted_avg_fn=wavg,
         )
+        if extra_inputs is not None:
+            kwargs.update(extra_inputs(dates_h))
         # Seed the autoregressive load lags from realized load up to the issue
         # date. The model is trained with them, so starting the recursion from
         # zeros (what precache_forecasts.py currently does) is train/serve skew,
