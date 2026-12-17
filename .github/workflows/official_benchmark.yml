@@ -30,6 +30,7 @@ jobs:
       - name: Score ISO day-ahead forecasts, last 365 days
         env:
           EIA_API_KEY: ${{ secrets.EIA_API_KEY }}
+        shell: bash
         run: |
           END=$(date -u -d '3 days ago' +%F)
           START=$(date -u -d '368 days ago' +%F)

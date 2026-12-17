@@ -150,6 +150,26 @@ def comparison_rows(skill_payload, official):
 # EIA fetch (network)
 # ---------------------------------------------------------------------------
 
+def _get_with_retries(session, url, params, label, attempts=6):
+    """GET that rides out EIA's slow responses, dropped connections and 5xx."""
+    last = None
+    for attempt in range(attempts):
+        try:
+            r = session.get(url, params=params, timeout=(15, 120))
+        except requests.RequestException as exc:
+            last = type(exc).__name__
+            time.sleep(10 * (attempt + 1))
+            continue
+        if r.status_code == 200:
+            return r
+        if r.status_code in (429, 500, 502, 503, 504):
+            last = "HTTP %d" % r.status_code
+            time.sleep(10 * (attempt + 1))
+            continue
+        raise SystemExit("EIA HTTP %d for %s: %s" % (r.status_code, label, r.text[:200]))
+    raise SystemExit("EIA: gave up on %s after %d tries (last: %s)" % (label, attempts, last))
+
+
 def fetch_eia_hourly(respondent, start, end, session, api_key, refresh=False):
     """All hourly D and DF rows for one respondent, paged, cached to disk."""
     _CACHE_DIR.mkdir(parents=True, exist_ok=True)
@@ -172,16 +192,7 @@ def fetch_eia_hourly(respondent, start, end, session, api_key, refresh=False):
             "sort[0][column]": "period",
             "sort[0][direction]": "asc",
         }
-        for attempt in range(5):
-            r = session.get(_EIA_URL, params=params, timeout=60)
-            if r.status_code == 200:
-                break
-            if r.status_code in (429, 500, 502, 503):
-                time.sleep(10 * (attempt + 1))
-                continue
-            raise SystemExit("EIA HTTP %d for %s: %s" % (r.status_code, respondent, r.text[:200]))
-        else:
-            raise SystemExit("EIA: exhausted retries for %s" % respondent)
+        r = _get_with_retries(session, _EIA_URL, params, respondent)
         resp = r.json().get("response", {})
         batch = resp.get("data", [])
         rows.extend(batch)
