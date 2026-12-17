@@ -1,0 +1,56 @@
+name: ERCOT Hourly Model
+
+# Trains the hourly ERCOT load model and scores its daily peak and evening
+# ramp on the last 365 days. Collects the hourly history from EIA-930 with the
+# EIA_API_KEY repo secret and hourly temperatures from the free Open-Meteo
+# archive. Runs when the model changes in a pull request, or on demand.
+on:
+  pull_request:
+    paths:
+      - ercot_hourly_model.py
+      - tests/test_ercot_hourly_model.py
+      - .github/workflows/ercot_hourly_model.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  model:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install requests pytest "numpy==2.4.3" "pandas==3.0.1" "scikit-learn==1.8.0" "xgboost==3.2.0"
+      - name: Unit tests
+        run: python -m pytest -q tests/test_ercot_hourly_model.py tests/test_ercot_hourly.py
+      - name: Cache raw EIA and weather pages
+        uses: actions/cache@v4
+        with:
+          path: |
+            api_cache/ercot_hourly_raw
+            api_cache/ercot_hourly_weather
+          key: ercot-hourly-raw-${{ github.run_id }}
+          restore-keys: ercot-hourly-raw-
+      - name: Collect ERCOT hourly history
+        shell: bash
+        env:
+          EIA_API_KEY: ${{ secrets.EIA_API_KEY }}
+        run: python collect_ercot_hourly.py --years 5 --out api_cache/ercot_hourly.csv | tail -n 15
+      - name: Train and score the hourly model
+        shell: bash
+        run: |
+          python ercot_hourly_model.py --history api_cache/ercot_hourly.csv \
+            --json-out ercot_hourly_model_skill.json --markdown-out skill.md \
+            --model-out ercot_hourly_model.json
+          cat skill.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ercot-hourly-model
+          path: |
+            ercot_hourly_model_skill.json
+            ercot_hourly_model.json
