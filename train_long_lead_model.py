@@ -20,6 +20,10 @@ Variants scored per (issue date, lead):
   hybrid     deployed for days 1 to 7, nolag for days 8 to 15
   hybrid_refit  refit for days 1 to 7, nolag for days 8 to 15
 
+It also reports a fit-window check: each model's one-day-ahead error with
+observed inputs on the training days and on the test days, which shows
+whether the deployed model saw the test days when it was fit.
+
 Each is scored with three weather inputs: the GEFS ensemble mean ("avg"), the
 GEFS control run ("c00"), and observed temperatures ("obs", a perfect
 forecast). Nothing here touches the live forecast: the new model is written
@@ -115,6 +119,28 @@ def train_models(ctx, rows):
     return refit, nolag
 
 
+def fit_window_check(ctx, rows, refit):
+    """One-day-ahead MAPE with observed inputs, on the training days and on the
+    test days, for the deployed model and the 80% refit.
+
+    A model fit only on the training days scores clearly worse on the test
+    days. A model whose test-day error is as small as its training-day error
+    has most likely seen the test days when it was fit.
+    """
+    from temperature_modeling.pjm_load import _obs_to_features
+
+    obs = _observations(rows, True)
+    train, test = set(ctx["train_dates"]), set(ctx["test_dates"])
+    out = {}
+    for name, m in (("deployed", ctx["model"]), ("refit", refit)):
+        for split, days in (("train", train), ("test", test)):
+            sel = [o for o in obs if o.date in days and o.load_lag7_mw is not None]
+            pred = m.predict([_obs_to_features(o) for o in sel])
+            out["%s_%s_mape_pct" % (name, split)] = 100 * statistics.fmean(
+                abs(p - o.actual_load_mw) / o.actual_load_mw for p, o in zip(pred, sel))
+    return out
+
+
 def _weather_sets(ctx, max_lead, refresh, gefs_points, workers):
     """{name: wx} for GEFS mean (already in ctx), GEFS control, observed."""
     wx = ctx["wx"]
@@ -167,11 +193,18 @@ def score_iso(iso, max_lead, refresh, session, issue_stride, gefs_points, worker
     with open(out_dir / ("%s_long_lead_model.pkl" % iso), "wb") as f:
         pickle.dump(nolag, f)
 
+    check = fit_window_check(ctx, rows, refit)
+    print("  Fit-window check (observed inputs, MAPE %%): deployed train %.2f / test %.2f,"
+          " refit train %.2f / test %.2f"
+          % (check["deployed_train_mape_pct"], check["deployed_test_mape_pct"],
+             check["refit_train_mape_pct"], check["refit_test_mape_pct"]), flush=True)
+
     models = {"deployed": ctx["model"], "refit": refit, "nolag": nolag}
     actual = ctx["actual"]
     result = {"iso": iso, "test_start": str(ctx["test_dates"][0]),
               "test_end": str(ctx["test_dates"][-1]),
-              "n_issue_dates": len(ctx["issue_dates"]), "weather": {}}
+              "n_issue_dates": len(ctx["issue_dates"]), "fit_window_check": check,
+              "weather": {}}
 
     for wname, wx in _weather_sets(ctx, max_lead, refresh, gefs_points, workers).items():
         preds = {name: _replay_records(ctx, wx, m, max_lead) for name, m in models.items()}
@@ -209,6 +242,17 @@ def _band(by_lead, variant, leads, key):
 
 
 def print_report(results, max_lead):
+    print("\n" + "=" * 78)
+    print("Fit-window check: one-day-ahead MAPE %, observed inputs")
+    print("(test error close to training error = the model saw the test days)")
+    print("=" * 78)
+    print("%-7s%16s%16s%16s%16s" % ("ISO", "deployed train", "deployed test",
+                                    "refit train", "refit test"))
+    for r in results:
+        c = r["fit_window_check"]
+        print("%-7s%16.2f%16.2f%16.2f%16.2f" % (
+            r["iso"].upper(), c["deployed_train_mape_pct"], c["deployed_test_mape_pct"],
+            c["refit_train_mape_pct"], c["refit_test_mape_pct"]))
     late = list(range(SWITCH_LEAD, max_lead + 1))
     for wname, title in (("avg", "GEFS ensemble mean"), ("c00", "GEFS control run"),
                          ("obs", "observed temps (perfect forecast)")):
