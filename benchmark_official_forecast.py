@@ -98,6 +98,38 @@ def daily_pairs(hourly, min_hours=22):
     }
 
 
+def bias_breakdown(hourly):
+    """Where the official forecast's error sits, from matched hours.
+
+    A forecast that covers a different footprint than the demand it is scored
+    against shows as a steady ratio across months and hours; a real forecast
+    miss swings with season and time of day. Returns coverage (share of demand
+    hours that have a forecast), the median and spread of forecast/actual, and
+    the mean error in percent by calendar month and by UTC hour.
+    """
+    fc = hourly.get("DF", {})
+    ac = {p: a for p, a in hourly.get("D", {}).items() if a > 0}
+    pairs = [(p, fc[p], a) for p, a in ac.items() if p in fc]
+    if not pairs:
+        return None
+    ratios = sorted(f / a for _, f, a in pairs)
+
+    def q(x):
+        return ratios[min(len(ratios) - 1, int(x * len(ratios)))]
+
+    by_month, by_hour = {}, {}
+    for p, f, a in pairs:
+        err = (f - a) / a * 100
+        by_month.setdefault(p[:7], []).append(err)
+        by_hour.setdefault(int(p[11:13]), []).append(err)
+    return {
+        "coverage": len(pairs) / len(ac),
+        "ratio_p10": q(0.10), "ratio_median": q(0.50), "ratio_p90": q(0.90),
+        "bias_pct_by_month": {k: statistics.mean(v) for k, v in sorted(by_month.items())},
+        "bias_pct_by_utc_hour": {k: statistics.mean(v) for k, v in sorted(by_hour.items())},
+    }
+
+
 def metrics(pairs):
     """Same definitions as backtest_forecast_skill._metrics, on (pred, actual) pairs."""
     pairs = list(pairs)
@@ -221,6 +253,8 @@ def main(argv=None):
     ap.add_argument("--min-hours", type=int, default=22)
     ap.add_argument("--refresh", action="store_true")
     ap.add_argument("--json-out")
+    ap.add_argument("--breakdown", action="store_true",
+                    help="also print where the official error sits, by month and hour")
     args = ap.parse_args(argv)
 
     skill = json.loads(Path(args.skill_json).read_text()) if args.skill_json else None
@@ -243,16 +277,29 @@ def main(argv=None):
     session = requests.Session()
     session.headers.update({"User-Agent": "temperature-modeling/1.0"})
 
-    official = {}
+    official, breakdowns = {}, {}
     for iso, (s, e) in windows.items():
         rows = fetch_eia_hourly(EIA_RESPONDENT[iso], s, e, session, api_key, args.refresh)
-        daily = daily_pairs(hourly_by_type(rows), args.min_hours)
+        hourly = hourly_by_type(rows)
+        daily = daily_pairs(hourly, args.min_hours)
         official[iso] = score_window(daily, s, e)
         m = official[iso] or {}
         print("%-6s %s..%s  official day-ahead MAPE %s%%  bias %s MW  (n=%s days)"
               % (iso.upper(), s, e, _fmt(m.get("mape")), _fmt(m.get("bias"), 0), m.get("n", 0)))
+        if args.breakdown:
+            b = bias_breakdown(hourly)
+            if b:
+                breakdowns[iso] = b
+                print("       coverage %.1f%%  forecast/actual p10 %.3f  median %.3f  p90 %.3f"
+                      % (b["coverage"] * 100, b["ratio_p10"], b["ratio_median"], b["ratio_p90"]))
+                print("       bias %% by month: " + "  ".join(
+                    "%s %+.1f" % (k, v) for k, v in b["bias_pct_by_month"].items()))
+                print("       bias %% by UTC hour: " + "  ".join(
+                    "%02d %+.1f" % (k, v) for k, v in b["bias_pct_by_utc_hour"].items()))
 
     out = {"official": official}
+    if breakdowns:
+        out["breakdown"] = breakdowns
     if skill:
         rows = comparison_rows(skill, official)
         out["comparison"] = rows
