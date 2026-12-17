@@ -28,6 +28,7 @@ jobs:
       - name: Unit tests
         run: python -m pytest -q tests/test_ercot_hourly.py
       - name: Collect ERCOT hourly history
+        shell: bash
         env:
           EIA_API_KEY: ${{ secrets.EIA_API_KEY }}
         run: |
