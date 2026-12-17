@@ -77,3 +77,24 @@ def test_cli_end_to_end_with_stubbed_fetch(tmp_path, monkeypatch):
 
 def test_all_seven_isos_have_respondents():
     assert set(b.ALL_ISOS) == {"pjm", "caiso", "ercot", "miso", "nyiso", "isone", "spp"}
+
+
+def test_get_retries_through_timeouts(monkeypatch):
+    import requests
+    import benchmark_official_forecast as b
+
+    class S:
+        calls = 0
+
+        def get(self, url, params=None, timeout=None):
+            S.calls += 1
+            if S.calls <= 2:
+                raise requests.exceptions.ConnectionError("reset")
+
+            class R:
+                status_code = 200
+            return R()
+
+    monkeypatch.setattr(b.time, "sleep", lambda s: None)
+    assert b._get_with_retries(S(), "u", {}, "PJM").status_code == 200
+    assert S.calls == 3
