@@ -37,8 +37,12 @@ Weather sources (--source):
             the same history and differ only in the forecast they feed.
 
             Caveat: production feeds the model Open-Meteo's deterministic GFS,
-            not the GEFS mean, and the mean is smoother at long leads. Rows
-            8-15 are a close proxy, not an exact replay. Running --source gefs
+            not the GEFS mean, and the mean is smoother at long leads: by day
+            10 its swings around normal are about half the observed ones, and
+            fed through a load curve that rises faster on cold days than it
+            falls on mild ones that reads low (see diagnose_forecast_bias.py).
+            --gefs-member c00 scores the GEFS control run instead, a single
+            unsmoothed run like production's. Running --source gefs
             --max-lead 7 on the same window shows how far the two sources sit
             apart where both exist.
 
@@ -216,16 +220,18 @@ def _get_with_retry(session, url, headers=None, tries=4):
     raise RuntimeError("%s: %s" % (url, err))
 
 
-def _gefs_fetch_fields(session, init, fhour, wanted):
-    """GRIB2 bytes of the 2 m fields in *wanted* from one geavg file.
+def _gefs_fetch_fields(session, init, fhour, wanted, member="avg"):
+    """GRIB2 bytes of the 2 m fields in *wanted* from one GEFS file.
+
+    member is "avg" (ensemble mean), "c00" (control) or "p01".."p30".
 
     Reads the .idx once and byte-ranges each field. Returns {var: bytes} for
     the fields present, or None if this forecast hour isn't in the archive.
     """
     from temperature_modeling._era5 import _GEFS_S3_BASE, _GEFS_SUBDIR
 
-    url = "%s/gefs.%s/00/%s/geavg.t00z.pgrb2a.0p50.f%03d" % (
-        _GEFS_S3_BASE, init.strftime("%Y%m%d"), _GEFS_SUBDIR, fhour)
+    url = "%s/gefs.%s/00/%s/ge%s.t00z.pgrb2a.0p50.f%03d" % (
+        _GEFS_S3_BASE, init.strftime("%Y%m%d"), _GEFS_SUBDIR, member, fhour)
     r = _get_with_retry(session, url + ".idx")
     if r is None:
         return None
@@ -262,14 +268,19 @@ def _gefs_daily(samples, max_lead):
     return out
 
 
-def _gefs_fetch_run(init, points, max_lead, refresh):
-    """One 00Z GEFS-mean run -> {(lat, lon): {lead: (mean, max, min)}}, degC."""
+def _gefs_fetch_run(init, points, max_lead, refresh, member="avg"):
+    """One 00Z GEFS run -> {(lat, lon): {lead: (mean, max, min)}}, degC.
+
+    member "avg" is the ensemble mean; "c00" the control; "pNN" a perturbed
+    member. Each member is cached in its own file.
+    """
     from temperature_modeling._era5 import (
         _gefs_extract_points, _gefs_load_eccodes, _loc_key,
     )
 
     _GEFS_CACHE_DIR.mkdir(parents=True, exist_ok=True)
-    cache = _GEFS_CACHE_DIR / ("%s.json" % init.strftime("%Y%m%d"))
+    suffix = "" if member == "avg" else "_" + member
+    cache = _GEFS_CACHE_DIR / ("%s%s.json" % (init.strftime("%Y%m%d"), suffix))
     keys = {_loc_key(lat, lon): (lat, lon) for lat, lon in points}
 
     stored = None
@@ -292,7 +303,7 @@ def _gefs_fetch_run(init, points, max_lead, refresh):
     last = 24 * max_lead + 24
     for fhour in range(24, last + 1, 6):
         wanted = [v for v in _GEFS_VARS if not (v == "TMP" and fhour == last)]
-        fields = _gefs_fetch_fields(session, init, fhour, wanted)
+        fields = _gefs_fetch_fields(session, init, fhour, wanted, member)
         if fields is None:
             continue                      # this hour isn't archived
         for var, raw in fields.items():
@@ -311,11 +322,11 @@ def _gefs_fetch_run(init, points, max_lead, refresh):
     return result
 
 
-def _gefs_fetch_runs(inits, points, max_lead, refresh, workers):
+def _gefs_fetch_runs(inits, points, max_lead, refresh, workers, member="avg"):
     """Fetch many runs in parallel. A run that fails is reported and skipped."""
     runs = {}
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        futs = {pool.submit(_gefs_fetch_run, d, points, max_lead, refresh): d
+        futs = {pool.submit(_gefs_fetch_run, d, points, max_lead, refresh, member): d
                 for d in inits}
         for i, fut in enumerate(as_completed(futs), 1):
             d = futs[fut]
@@ -324,7 +335,7 @@ def _gefs_fetch_runs(inits, points, max_lead, refresh, workers):
             except Exception as exc:
                 print("    GEFS %s failed: %s" % (d, exc), flush=True)
             if i % 10 == 0 or i == len(futs):
-                print("    GEFS runs %d/%d" % (i, len(futs)), flush=True)
+                print("    GEFS %s runs %d/%d" % (member, i, len(futs)), flush=True)
     return runs
 
 
@@ -404,7 +415,7 @@ def _replay(issue_dates, wx, locations, wavg, model, actual, max_lead,
 
 
 def load_inputs(iso, max_lead, refresh, session, source="prevruns",
-                issue_stride=1, gefs_points=None, gefs_workers=4):
+                issue_stride=1, gefs_points=None, gefs_workers=4, gefs_member="avg"):
     """Model, actuals, test window and weather for one ISO's replay.
 
     Shared by run_iso and diagnose_forecast_bias.py so both replay exactly
@@ -454,8 +465,10 @@ def load_inputs(iso, max_lead, refresh, session, source="prevruns",
         # gefs_points covers every ISO in this run, so each GEFS file is read
         # once and the next ISO's overlapping issue dates come from cache.
         points = gefs_points or [(loc["lat"], loc["lon"]) for loc in locations]
-        print("  Fetching GEFS 00Z ensemble-mean runs (%d points) ..." % len(points))
-        runs = _gefs_fetch_runs(issue_dates, points, max_lead, refresh, gefs_workers)
+        print("  Fetching GEFS 00Z %s runs (%d points) ..."
+              % ("ensemble-mean" if gefs_member == "avg" else gefs_member, len(points)))
+        runs = _gefs_fetch_runs(issue_dates, points, max_lead, refresh, gefs_workers,
+                                gefs_member)
         for loc in locations:
             p = (loc["lat"], loc["lon"])
             for lead in range(1, max_lead + 1):
@@ -480,10 +493,11 @@ def load_inputs(iso, max_lead, refresh, session, source="prevruns",
 
 
 def run_iso(iso, max_lead, refresh, session, seed_loads=False,
-            source="prevruns", issue_stride=1, gefs_points=None, gefs_workers=4):
+            source="prevruns", issue_stride=1, gefs_points=None, gefs_workers=4,
+            gefs_member="avg"):
     ctx = load_inputs(iso, max_lead, refresh, session, source=source,
                       issue_stride=issue_stride, gefs_points=gefs_points,
-                      gefs_workers=gefs_workers)
+                      gefs_workers=gefs_workers, gefs_member=gefs_member)
     locations, wavg, model = ctx["locations"], ctx["wavg"], ctx["model"]
     actual, test_dates, wx = ctx["actual"], ctx["test_dates"], ctx["wx"]
     issue_dates, blend_analysis = ctx["issue_dates"], ctx["blend_analysis"]
@@ -593,6 +607,10 @@ def main():
                     help="score every Nth issue date (cuts GEFS download volume)")
     ap.add_argument("--gefs-workers", type=int, default=4,
                     help="GEFS runs fetched in parallel")
+    ap.add_argument("--gefs-member", default="avg",
+                    help="GEFS member for --source gefs: avg (ensemble mean, default), "
+                         "c00 (control, a single unsmoothed run like production's "
+                         "deterministic GFS) or p01..p30")
     ap.add_argument("--refresh", action="store_true", help="ignore cached weather")
     ap.add_argument("--seed-loads", action="store_true",
                     help="seed autoregressive load lags from realized load")
@@ -624,7 +642,8 @@ def main():
     for iso in isos:
         res = run_iso(iso, args.max_lead, args.refresh, session, args.seed_loads,
                       source=source, issue_stride=args.issue_stride,
-                      gefs_points=gefs_points, gefs_workers=args.gefs_workers)
+                      gefs_points=gefs_points, gefs_workers=args.gefs_workers,
+                      gefs_member=args.gefs_member)
         report(res)
         out.append(res)
     report_summary(out)
@@ -634,6 +653,7 @@ def main():
             {"iso": r["iso"],
              "source": r["source"],
              "issue_stride": args.issue_stride,
+             "gefs_member": args.gefs_member if r["source"] == "gefs" else None,
              "window": [str(r["window"][0]), str(r["window"][1])],
              "perfect_foresight": _metrics(r["perfect"]),
              "by_lead": {str(k): _metrics(v) for k, v in r["per_lead"].items()}}
