@@ -44,6 +44,17 @@ from benchmark_official_forecast import (
 
 _HERE = Path(__file__).parent
 ISOS = ["pjm", "caiso", "ercot", "miso", "nyiso", "isone", "spp"]
+# ISOs whose day-ahead forecast in EIA-930 does not cover the same load as the
+# EIA demand it is scored against, so their "ISO's own" numbers are not a fair
+# comparison. Found with benchmark_official_forecast.py --breakdown over the
+# year to 2026-12-14: CAISO's forecast sits 20-26% under demand in daylight
+# hours (16-22 UTC) and within 1% overnight, a solar-shaped gap; SPP's sits a
+# steady 8-10% over demand in every hour and month. Neither looks like a miss.
+NOT_LIKE_FOR_LIKE = {
+    "caiso": "forecast runs 20-26% under demand in daylight hours only",
+    "spp": "forecast runs a steady 8-10% over demand in every hour",
+}
+
 CSV_FIELDS = ["date", "iso", "issue_date", "ours_mw", "official_mw", "actual_mw",
               "ours_err_pct", "official_err_pct"]
 
@@ -184,7 +195,7 @@ def render_markdown(day_rows, history, target):
              "|---|---|---|---|---|---|"]
     for r in day_rows:
         lines.append("| %s | %s | %s | %s | %s | %s |" % (
-            r["iso"].upper(),
+            r["iso"].upper() + ("*" if r["iso"] in NOT_LIKE_FOR_LIKE else ""),
             _cell(r["ours_mw"], "%.0f"),
             _cell(r["official_mw"], "%.0f"),
             _cell(r["actual_mw"], "%.0f"),
@@ -196,7 +207,13 @@ def render_markdown(day_rows, history, target):
         lines += ["", "## Last 30 days, mean absolute error",
                   "", "| ISO | Ours | ISO's own | Days |", "|---|---|---|---|"]
         for iso, (o, f, n) in roll.items():
-            lines.append("| %s | %.2f%% | %.2f%% | %d |" % (iso.upper(), o, f, n))
+            mark = "*" if iso in NOT_LIKE_FOR_LIKE else ""
+            lines.append("| %s%s | %.2f%% | %.2f%% | %d |" % (iso.upper(), mark, o, f, n))
+    flagged = [r["iso"] for r in day_rows if r["iso"] in NOT_LIKE_FOR_LIKE]
+    if flagged:
+        lines += ["", "\\* Not a fair comparison: the ISO's own forecast in EIA's data "
+                  "covers different load than the demand it is scored against."]
+        lines += ["- %s: %s." % (iso.upper(), NOT_LIKE_FOR_LIKE[iso]) for iso in flagged]
     missing = [r["iso"].upper() for r in day_rows if r["ours_mw"] is None]
     if missing:
         lines += ["", "No archived day-ahead forecast for: %s." % ", ".join(missing)]
@@ -210,16 +227,21 @@ def render_markdown(day_rows, history, target):
 def daily_actual_and_official(rows, target, min_hours=22):
     """EIA D and DF rows -> {target: (actual_mw, official_mw)} for one UTC day.
 
-    Actual is the mean of every reported hour of the day; official is the
-    ISO's day-ahead forecast over the hours where both exist. Either is None
-    when fewer than min_hours hours are reported.
+    Actual is the mean of every reported hour of the day, the same target our
+    forecast is scored on. The ISO's forecast is scored on the hours where both
+    series exist, so a missing forecast hour cannot pass for an error: official
+    is the actual scaled by the forecast/actual ratio over those matched hours.
+    Either is None when fewer than min_hours hours are reported.
     """
     hourly = hourly_by_type(rows)
     hrs = [v for p, v in hourly.get("D", {}).items() if p[:10] == target and v > 0]
     actual = sum(hrs) / len(hrs) if len(hrs) >= min_hours else None
     pairs = daily_pairs(hourly, min_hours)
     pair = pairs.get(date.fromisoformat(target))
-    official = pair[0] if pair else None
+    official = None
+    if pair:
+        fc_mean, ac_mean = pair
+        official = actual * fc_mean / ac_mean if actual is not None else fc_mean
     if actual is None and official is None:
         return {}
     return {target: (actual, official)}

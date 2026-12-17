@@ -96,3 +96,28 @@ def test_snapshot_command_appends_once(tmp_path):
     assert len(s.main(args)) == 1
     assert len(s.main(args)) == 0
     assert len(s.read_archive(out / "forecast_archive.jsonl")) == 1
+
+
+def test_missing_forecast_hour_is_not_scored_as_error():
+    rows = []
+    for h in range(24):
+        p = "2026-12-16T%02d" % h
+        load = 200 if h == 23 else 100  # evening peak hour
+        rows.append({"period": p, "type": "D", "value": load})
+        if h != 23:  # the forecast skips the peak hour but is perfect elsewhere
+            rows.append({"period": p, "type": "DF", "value": load})
+    actual, official = s.daily_actual_and_official(rows, "2026-12-16")["2026-12-16"]
+    assert actual == pytest.approx(2500 / 24)
+    assert official == pytest.approx(actual)
+
+
+def test_markdown_flags_isos_that_are_not_like_for_like():
+    arc = [{"issue_date": "2026-12-15", "iso": iso, "forecasts": [{"date": "2026-12-16", "mean_mw": 1000}]}
+           for iso in ("caiso", "ercot")]
+    daily = {"caiso": {"2026-12-16": (1000.0, 920.0)}, "ercot": {"2026-12-16": (1000.0, 1005.0)}}
+    rows = s.score_rows(arc, "2026-12-16", daily)
+    md = s.render_markdown(rows, rows, "2026-12-16")
+    assert "| CAISO* |" in md
+    assert "| ERCOT |" in md
+    assert "Not a fair comparison" in md
+    assert "- CAISO:" in md and "- ERCOT:" not in md
