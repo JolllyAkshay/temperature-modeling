@@ -48,7 +48,7 @@ ISOS = ["pjm", "caiso", "ercot", "miso", "nyiso", "isone", "spp"]
 # EIA demand it is scored against, so their "ISO's own" numbers are not a fair
 # comparison. Found with benchmark_official_forecast.py --breakdown over the
 # year to 2026-12-14: CAISO's forecast sits 20-26% under demand in daylight
-# hours (16-22 UTC) and within 1% overnight, a solar-shaped gap; SPP's sits a
+# hours (16-22 UTC) and 0-4% under overnight, a solar-shaped gap; SPP's sits a
 # steady 8-10% over demand in every hour and month. Neither looks like a miss.
 NOT_LIKE_FOR_LIKE = {
     "caiso": "forecast runs 20-26% under demand in daylight hours only",
