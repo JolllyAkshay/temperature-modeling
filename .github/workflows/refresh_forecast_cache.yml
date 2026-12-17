@@ -97,7 +97,18 @@ jobs:
               "api_cache/isone_forecast_cache.json",
               "api_cache/spp_forecast_cache.json",
           ]
+          missing = [p for p in caches if not os.path.isfile(p)]
+          for path in missing:
+              # The generate step skips an ISO when its weather fetch fails.
+              # Keep the Space's previous cache for that ISO and carry on, so
+              # one ISO's outage doesn't cost the others and the forward curves.
+              print(f"::warning::{path} was not generated this run; "
+                    "keeping the previous copy on the Space", flush=True)
+          if len(missing) == len(caches):
+              raise SystemExit("No forecast caches were generated this run")
           for path in caches:
+              if path in missing:
+                  continue
               print(f"Uploading {path} ...", flush=True)
               retry(
                   upload_file,
