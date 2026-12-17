@@ -1,0 +1,105 @@
+name: Forecast Bias Diagnosis
+
+# Runs diagnose_forecast_bias.py: why the load forecast runs low at long
+# leads. Same inputs as forecast_skill_backtest.yml (trained models and
+# training data from the HuggingFace Space, Open-Meteo observed temps, NOAA
+# GEFS). Writes results/forecast_skill/diagnosis/ and, on a non-default
+# branch, commits it back.
+#
+# Manual, or when the diagnosis changes on its PR branch. Never scheduled,
+# and it only downloads from the Space.
+
+on:
+  workflow_dispatch:
+    inputs:
+      issue_stride:
+        description: "Score every Nth issue date (1 = all)"
+        default: "2"
+  push:
+    branches: [backtest-leads-8-15]
+    paths:
+      - diagnose_forecast_bias.py
+      - .github/workflows/forecast_bias_diagnosis.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: forecast-skill-backtest
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt eccodes eccodeslib
+
+      - name: Download models and training data from HuggingFace Space
+        id: inputs
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          mkdir -p api_cache results/forecast_skill/diagnosis
+          python - <<'PY'
+          import os
+          from huggingface_hub import hf_hub_download
+          from huggingface_hub.utils import EntryNotFoundError
+
+          ok = []
+          for iso in ["caiso", "pjm", "ercot", "miso", "nyiso", "isone", "spp"]:
+              try:
+                  for name in (f"{iso}_load_model.pkl", f"{iso}_load_training.json"):
+                      hf_hub_download(repo_id="JollyAkshay/grid-dashboard",
+                                      repo_type="space", filename="api_cache/" + name,
+                                      local_dir=".", token=os.environ["HF_TOKEN"])
+                  ok.append(iso)
+              except EntryNotFoundError:
+                  print(f"{iso}: model or training file missing on the Space, skipped")
+          if not ok:
+              raise SystemExit("no ISO has both a model and a training file")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write("iso_args=" + " ".join("--iso " + i for i in ok) + "\n")
+          PY
+
+      - name: Diagnose long-lead bias
+        run: |
+          python diagnose_forecast_bias.py ${{ steps.inputs.outputs.iso_args }} \
+            --max-lead 15 \
+            --issue-stride "${{ github.event.inputs.issue_stride || '2' }}" \
+            --gefs-workers 6 \
+            --out-dir results/forecast_skill/diagnosis \
+            | tee results/forecast_skill/diagnosis/report.txt
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: forecast-bias-diagnosis
+          path: results/forecast_skill/diagnosis/
+
+      - name: Commit results to the branch
+        if: always() && github.ref != format('refs/heads/{0}', github.event.repository.default_branch)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results/forecast_skill/diagnosis/
+          git diff --cached --quiet && exit 0
+          git commit -m "Add forecast bias diagnosis results [skip ci]"
+          git pull --rebase
+          git push
