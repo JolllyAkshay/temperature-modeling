@@ -15,6 +15,8 @@ from datetime import date, timedelta
 from pathlib import Path
 
 import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -189,6 +191,17 @@ def generate_cache(iso, cfg):
 
     session = requests.Session()
     session.headers["User-Agent"] = "precache-forecasts/1.0"
+    # Open-Meteo rate-limits (429) and times out on GitHub's shared runner
+    # IPs often enough that one bad minute used to cost an ISO its whole
+    # forecast. Retry with backoff before giving up on a location.
+    _retry = Retry(
+        total=3, connect=3, read=3, status=3,
+        backoff_factor=2,
+        status_forcelist=(429, 500, 502, 503, 504),
+        allowed_methods=("GET",),
+        respect_retry_after_header=False,  # a long Retry-After would stall the run
+    )
+    session.mount("https://", HTTPAdapter(max_retries=_retry))
 
     def _f_to_c(lst):
         return [(v - 32) * 5 / 9 if v is not None else None for v in lst]
