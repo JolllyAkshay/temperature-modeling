@@ -238,8 +238,8 @@ def main(argv=None):
         daily = daily_pairs(hourly_by_type(rows), args.min_hours)
         official[iso] = score_window(daily, s, e)
         m = official[iso] or {}
-        print("%-6s %s..%s  official day-ahead MAPE %s%%  (n=%s days)"
-              % (iso.upper(), s, e, _fmt(m.get("mape")), m.get("n", 0)))
+        print("%-6s %s..%s  official day-ahead MAPE %s%%  bias %s MW  (n=%s days)"
+              % (iso.upper(), s, e, _fmt(m.get("mape")), _fmt(m.get("bias"), 0), m.get("n", 0)))
 
     out = {"official": official}
     if skill:
