@@ -61,3 +61,26 @@ def test_main_end_to_end_with_stubbed_fetch(tmp_path, monkeypatch):
     assert s["complete_hours"] == 24
     assert s["peak_load_mw"] == 83000.0
     assert out.read_text().splitlines()[0] == "utc_hour,load_mw,wind_mw,solar_mw,net_load_mw"
+
+
+class _FlakySession:
+    """Times out twice, then answers."""
+    def __init__(self):
+        self.calls = 0
+
+    def get(self, url, params=None, timeout=None):
+        import requests
+        self.calls += 1
+        if self.calls <= 2:
+            raise requests.exceptions.ReadTimeout("slow")
+
+        class R:
+            status_code = 200
+        return R()
+
+
+def test_get_retries_through_timeouts(monkeypatch):
+    monkeypatch.setattr(c.time, "sleep", lambda s: None)
+    sess = _FlakySession()
+    r = c._get_with_retries(sess, "u", {})
+    assert r.status_code == 200 and sess.calls == 3

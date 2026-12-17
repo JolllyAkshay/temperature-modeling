@@ -128,6 +128,29 @@ def month_chunks(start, end):
 # EIA fetch (network)
 # ---------------------------------------------------------------------------
 
+def _get_with_retries(session, url, params, attempts=6):
+    """GET that rides out EIA's slow responses, dropped connections and 5xx.
+
+    A read timeout used to end the whole multi-year pull partway through.
+    """
+    last = None
+    for attempt in range(attempts):
+        try:
+            r = session.get(url, params=params, timeout=(15, 120))
+        except requests.RequestException as exc:
+            last = "%s" % type(exc).__name__
+            time.sleep(10 * (attempt + 1))
+            continue
+        if r.status_code == 200:
+            return r
+        if r.status_code in (429, 500, 502, 503, 504):
+            last = "HTTP %d" % r.status_code
+            time.sleep(10 * (attempt + 1))
+            continue
+        raise SystemExit("EIA HTTP %d: %s" % (r.status_code, r.text[:200]))
+    raise SystemExit("EIA: gave up after %d tries (last: %s)" % (attempts, last))
+
+
 def _fetch(route, facets, start, end, session, api_key, refresh):
     _CACHE_DIR.mkdir(parents=True, exist_ok=True)
     tag = "_".join("%s-%s" % (k, "+".join(v)) for k, v in sorted(facets.items()))
@@ -144,16 +167,7 @@ def _fetch(route, facets, start, end, session, api_key, refresh):
         }
         for k, v in facets.items():
             params["facets[%s][]" % k] = v
-        for attempt in range(5):
-            r = session.get(_BASE + route + "/data/", params=params, timeout=60)
-            if r.status_code == 200:
-                break
-            if r.status_code in (429, 500, 502, 503):
-                time.sleep(10 * (attempt + 1))
-                continue
-            raise SystemExit("EIA HTTP %d: %s" % (r.status_code, r.text[:200]))
-        else:
-            raise SystemExit("EIA: exhausted retries")
+        r = _get_with_retries(session, _BASE + route + "/data/", params)
         resp = r.json().get("response", {})
         batch = resp.get("data", [])
         rows.extend(batch)
