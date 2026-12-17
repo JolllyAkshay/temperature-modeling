@@ -37,10 +37,12 @@ jobs:
           key: ercot-hourly-raw-${{ github.run_id }}
           restore-keys: ercot-hourly-raw-
       - name: Collect ERCOT hourly history
+        shell: bash
         env:
           EIA_API_KEY: ${{ secrets.EIA_API_KEY }}
         run: python collect_ercot_hourly.py --years 5 --out api_cache/ercot_hourly.csv | tail -n 15
       - name: Train and score the hourly model
+        shell: bash
         run: |
           python ercot_hourly_model.py --history api_cache/ercot_hourly.csv \
             --json-out ercot_hourly_model_skill.json --markdown-out skill.md \

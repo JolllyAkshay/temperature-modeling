@@ -265,16 +265,21 @@ def fetch_temps(start, end, session, refresh=False):
                     "hourly": "temperature_2m", "timezone": "UTC",
                     "start_date": s.isoformat(), "end_date": e.isoformat(),
                 }
-                for attempt in range(5):
-                    r = session.get(_ARCHIVE_URL, params=params, timeout=60)
+                r = None
+                for attempt in range(6):
+                    try:
+                        r = session.get(_ARCHIVE_URL, params=params, timeout=(15, 120))
+                    except requests.RequestException:
+                        time.sleep(15 * (attempt + 1))
+                        continue
                     if r.status_code == 200:
                         break
-                    if r.status_code in (429, 500, 502, 503):
+                    if r.status_code in (429, 500, 502, 503, 504):
                         time.sleep(15 * (attempt + 1))
                         continue
                     raise SystemExit("Open-Meteo HTTP %d: %s" % (r.status_code, r.text[:200]))
-                else:
-                    raise SystemExit("Open-Meteo: exhausted retries")
+                if r is None or r.status_code != 200:
+                    raise SystemExit("Open-Meteo: gave up after 6 tries")
                 data = r.json()["hourly"]
                 cache.write_text(json.dumps(data), encoding="utf-8")
             idx = pd.to_datetime(data["time"], utc=True)
