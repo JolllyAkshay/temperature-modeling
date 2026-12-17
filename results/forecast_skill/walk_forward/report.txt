@@ -31,6 +31,7 @@ CAISO  --  test window 2025-11-01 .. 2026-03-26 (146 days, held out from trainin
   Fitting monthly model on days before 2026-01-01 ...
   Fitting monthly model on days before 2026-02-01 ...
   Fitting monthly model on days before 2026-03-01 ...
+  One-day check, monthly models: MAPE 1.78% / bias -114 MW with apparent temp, dewpoint and wind; 1.78% / -114 MW without
   Fetching GEFS member c00 ...
     GEFS c00 runs 10/73
     GEFS c00 runs 20/73
@@ -74,6 +75,7 @@ PJM  --  test window 2025-10-29 .. 2026-03-23 (146 days, held out from training)
   Fitting monthly model on days before 2026-01-01 ...
   Fitting monthly model on days before 2026-02-01 ...
   Fitting monthly model on days before 2026-03-01 ...
+  One-day check, monthly models: MAPE 2.37% / bias -1406 MW with apparent temp, dewpoint and wind; 2.37% / -1406 MW without
   Fetching GEFS member c00 ...
     GEFS c00 runs 10/73
     GEFS c00 runs 20/73
@@ -116,6 +118,7 @@ ERCOT  --  test window 2025-12-23 .. 2026-05-17 (146 days, held out from trainin
   Fitting monthly model on days before 2026-03-01 ...
   Fitting monthly model on days before 2026-04-01 ...
   Fitting monthly model on days before 2026-05-01 ...
+  One-day check, monthly models: MAPE 2.02% / bias -640 MW with apparent temp, dewpoint and wind; 2.02% / -640 MW without
   Fetching GEFS member c00 ...
     GEFS c00 runs 10/73
     GEFS c00 runs 20/73
@@ -158,6 +161,7 @@ MISO  --  test window 2025-12-23 .. 2026-05-17 (146 days, held out from training
   Fitting monthly model on days before 2026-03-01 ...
   Fitting monthly model on days before 2026-04-01 ...
   Fitting monthly model on days before 2026-05-01 ...
+  One-day check, monthly models: MAPE 1.75% / bias -219 MW with apparent temp, dewpoint and wind; 1.75% / -219 MW without
   Fetching GEFS member c00 ...
     GEFS c00 runs 10/73
     GEFS c00 runs 20/73
@@ -217,6 +221,7 @@ NYISO  --  test window 2025-07-28 .. 2026-07-27 (365 days, held out from trainin
   Fitting monthly model on days before 2026-05-01 ...
   Fitting monthly model on days before 2026-06-01 ...
   Fitting monthly model on days before 2026-07-01 ...
+  One-day check, monthly models: MAPE 2.75% / bias +176 MW with apparent temp, dewpoint and wind; 3.23% / +147 MW without
   Fetching GEFS member c00 ...
     GEFS c00 runs 10/183
     GEFS c00 runs 20/183
@@ -288,6 +293,7 @@ ISONE  --  test window 2025-07-28 .. 2026-07-27 (365 days, held out from trainin
   Fitting monthly model on days before 2026-05-01 ...
   Fitting monthly model on days before 2026-06-01 ...
   Fitting monthly model on days before 2026-07-01 ...
+  One-day check, monthly models: MAPE 2.99% / bias -2 MW with apparent temp, dewpoint and wind; 4.34% / +252 MW without
   Fetching GEFS member c00 ...
     GEFS c00 runs 10/183
     GEFS c00 runs 20/183
@@ -361,6 +367,7 @@ SPP  --  test window 2025-07-28 .. 2026-07-27 (365 days, held out from training)
   Fitting monthly model on days before 2026-05-01 ...
   Fitting monthly model on days before 2026-06-01 ...
   Fitting monthly model on days before 2026-07-01 ...
+  One-day check, monthly models: MAPE 2.43% / bias -564 MW with apparent temp, dewpoint and wind; 2.62% / -626 MW without
   Fetching GEFS member c00 ...
     GEFS c00 runs 10/183
     GEFS c00 runs 20/183
@@ -381,6 +388,18 @@ SPP  --  test window 2025-07-28 .. 2026-07-27 (365 days, held out from training)
     GEFS c00 runs 170/183
     GEFS c00 runs 180/183
     GEFS c00 runs 183/183
+
+==============================================================================
+One-day-ahead check, monthly models, observed inputs: MAPE % (bias GW)
+==============================================================================
+ISO           with app/dew/wind                 without
+CAISO              1.78 (-0.11)            1.78 (-0.11)
+PJM                2.37 (-1.41)            2.37 (-1.41)
+ERCOT              2.02 (-0.64)            2.02 (-0.64)
+MISO               1.75 (-0.22)            1.75 (-0.22)
+NYISO              2.75 (+0.18)            3.23 (+0.15)
+ISONE              2.99 (-0.00)            4.34 (+0.25)
+SPP                2.43 (-0.56)            2.62 (-0.63)
 
 ==============================================================================
 day 1, weather = GEFS ensemble mean: MAPE %  (bias GW)
@@ -489,6 +508,42 @@ MISO        2.57 (-1.60)     2.29 (-1.32)     2.36 (-1.19)     2.24 (-1.03)
 NYISO       4.24 (+0.18)     3.56 (+0.03)     4.43 (+0.19)     3.84 (+0.07)
 ISONE       4.70 (+0.26)     4.73 (+0.28)     4.97 (+0.24)     4.83 (+0.22)
 SPP         5.21 (-1.77)     3.85 (-1.15)     5.23 (-1.72)     4.52 (-1.31)
+
+==============================================================================
+day 1, weather = observed temps plus apparent temp, dewpoint, wind: MAPE %  (bias GW)
+==============================================================================
+ISO               static        static_lc          monthly       monthly_lc
+CAISO       1.90 (-0.19)     1.86 (-0.08)     1.77 (-0.17)     1.58 (-0.04)
+PJM         2.88 (-2.19)     2.34 (-0.59)     2.58 (-1.97)     2.27 (-0.87)
+ERCOT       1.95 (-0.61)     1.72 (-0.03)     1.91 (-0.49)     1.69 (-0.18)
+MISO        1.75 (-0.61)     1.69 (-0.31)     1.66 (-0.40)     1.76 (-0.23)
+NYISO       2.64 (+0.04)     2.19 (-0.10)     2.53 (+0.02)     2.11 (-0.10)
+ISONE       2.98 (-0.14)     2.93 (-0.11)     2.94 (-0.13)     2.93 (-0.14)
+SPP         2.75 (-0.74)     2.18 (-0.10)     2.48 (-0.62)     2.14 (-0.19)
+
+==============================================================================
+days 2-7, weather = observed temps plus apparent temp, dewpoint, wind: MAPE %  (bias GW)
+==============================================================================
+ISO               static        static_lc          monthly       monthly_lc
+CAISO       2.64 (-0.38)     2.60 (-0.28)     2.70 (-0.38)     2.50 (-0.25)
+PJM         3.65 (-3.31)     2.77 (-1.74)     3.30 (-2.79)     2.89 (-1.70)
+ERCOT       2.89 (-1.21)     2.24 (-0.63)     2.57 (-0.92)     2.31 (-0.62)
+MISO        2.44 (-1.23)     2.25 (-0.94)     2.30 (-0.82)     2.28 (-0.65)
+NYISO       3.11 (+0.10)     2.44 (-0.05)     3.07 (+0.09)     2.56 (-0.03)
+ISONE       3.22 (-0.18)     3.02 (-0.16)     3.26 (-0.18)     3.15 (-0.19)
+SPP         4.39 (-1.43)     3.26 (-0.80)     3.97 (-1.18)     3.42 (-0.76)
+
+==============================================================================
+days 8-15, weather = observed temps plus apparent temp, dewpoint, wind: MAPE %  (bias GW)
+==============================================================================
+ISO               static        static_lc          monthly       monthly_lc
+CAISO       3.02 (-0.45)     2.92 (-0.35)     3.16 (-0.45)     3.09 (-0.33)
+PJM         4.19 (-3.94)     3.18 (-2.37)     3.67 (-3.22)     3.16 (-2.15)
+ERCOT       3.44 (-1.63)     2.58 (-1.06)     3.07 (-1.34)     2.74 (-1.05)
+MISO        2.57 (-1.60)     2.29 (-1.32)     2.36 (-1.19)     2.24 (-1.03)
+NYISO       3.25 (+0.12)     2.55 (-0.03)     3.23 (+0.11)     2.70 (-0.01)
+ISONE       3.32 (-0.19)     3.10 (-0.17)     3.39 (-0.19)     3.27 (-0.20)
+SPP         5.70 (-1.96)     4.22 (-1.34)     5.03 (-1.70)     4.20 (-1.29)
 
 CAISO by lead, GEFS control run: MAPE % (bias GW); 6 monthly models; mean level factor static 1.005, monthly 1.005
 lead            static        static_lc          monthly       monthly_lc
