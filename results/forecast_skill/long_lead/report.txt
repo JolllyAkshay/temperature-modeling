@@ -1,0 +1,485 @@
+
+========================================================================
+CAISO  --  test window 2025-11-01 .. 2026-03-26 (146 days, held out from training)
+========================================================================
+  Fetching observed temps for 12 locations (leads 1..15, 73 issue dates) ...
+    [1/12] Los Angeles CA
+    [2/12] Riverside CA
+    [3/12] San Francisco CA
+    [4/12] San Diego CA
+    [5/12] Sacramento CA
+    [6/12] San Jose CA
+    [7/12] Fresno CA
+    [8/12] Bakersfield CA
+    [9/12] Ventura CA
+    [10/12] Stockton CA
+    [11/12] Palm Springs CA
+    [12/12] Santa Barbara CA
+  Fetching GEFS 00Z ensemble-mean runs (82 points) ...
+    GEFS avg runs 10/73
+    GEFS avg runs 20/73
+    GEFS avg runs 30/73
+    GEFS avg runs 40/73
+    GEFS avg runs 50/73
+    GEFS avg runs 60/73
+    GEFS avg runs 70/73
+    GEFS avg runs 73/73
+  Training refit and no-load-lag models on 585 days (2024-03-26 .. 2025-10-31) ...
+  Fetching GEFS member c00 ...
+    GEFS c00 runs 10/73
+    GEFS c00 runs 20/73
+    GEFS c00 runs 30/73
+    GEFS c00 runs 40/73
+    GEFS c00 runs 50/73
+    GEFS c00 runs 60/73
+    GEFS c00 runs 70/73
+    GEFS c00 runs 73/73
+
+========================================================================
+PJM  --  test window 2025-10-29 .. 2026-03-23 (146 days, held out from training)
+========================================================================
+  Fetching observed temps for 13 locations (leads 1..15, 73 issue dates) ...
+    [1/13] Philadelphia PA
+    [2/13] Frederick MD
+    [3/13] NE Pennsylvania
+    [4/13] Shenandoah VA
+    [5/13] Roanoke VA
+    [6/13] SW Virginia
+    [7/13] E Kentucky
+    [8/13] Columbus OH
+    [9/13] Toledo OH
+    [10/13] Indianapolis IN
+    [11/13] Charlotte NC
+    [12/13] Pittsburgh PA
+    [13/13] Chicago IL
+  Fetching GEFS 00Z ensemble-mean runs (82 points) ...
+    GEFS avg runs 10/73
+    GEFS avg runs 20/73
+    GEFS avg runs 30/73
+    GEFS avg runs 40/73
+    GEFS avg runs 50/73
+    GEFS avg runs 60/73
+    GEFS avg runs 70/73
+    GEFS avg runs 73/73
+  Training refit and no-load-lag models on 585 days (2024-03-23 .. 2025-10-28) ...
+  Fetching GEFS member c00 ...
+    GEFS c00 runs 10/73
+    GEFS c00 runs 20/73
+    GEFS c00 runs 30/73
+    GEFS c00 runs 40/73
+    GEFS c00 runs 50/73
+    GEFS c00 runs 60/73
+    GEFS c00 runs 70/73
+    GEFS c00 runs 73/73
+
+========================================================================
+ERCOT  --  test window 2025-12-23 .. 2026-05-17 (146 days, held out from training)
+========================================================================
+  Fetching observed temps for 12 locations (leads 1..15, 73 issue dates) ...
+    [1/12] Houston TX
+    [2/12] Dallas TX
+    [3/12] Austin TX
+    [4/12] San Antonio TX
+    [5/12] Fort Worth TX
+    [6/12] Waco TX
+    [7/12] Corpus Christi TX
+    [8/12] Lubbock TX
+    [9/12] Beaumont TX
+    [10/12] Midland TX
+    [11/12] Amarillo TX
+    [12/12] Laredo TX
+  Fetching GEFS 00Z ensemble-mean runs (82 points) ...
+    GEFS avg runs 10/73
+    GEFS avg runs 20/73
+    GEFS avg runs 30/73
+    GEFS avg runs 40/73
+    GEFS avg runs 50/73
+    GEFS avg runs 60/73
+    GEFS avg runs 70/73
+    GEFS avg runs 73/73
+  Training refit and no-load-lag models on 585 days (2024-05-17 .. 2025-12-22) ...
+  Fetching GEFS member c00 ...
+    GEFS c00 runs 10/73
+    GEFS c00 runs 20/73
+    GEFS c00 runs 30/73
+    GEFS c00 runs 40/73
+    GEFS c00 runs 50/73
+    GEFS c00 runs 60/73
+    GEFS c00 runs 70/73
+    GEFS c00 runs 73/73
+
+========================================================================
+MISO  --  test window 2025-12-23 .. 2026-05-17 (146 days, held out from training)
+========================================================================
+  Fetching observed temps for 12 locations (leads 1..15, 73 issue dates) ...
+    [1/12] Chicago IL
+    [2/12] Detroit MI
+    [3/12] Minneapolis MN
+    [4/12] Milwaukee WI
+    [5/12] St. Louis MO
+    [6/12] New Orleans LA
+    [7/12] Memphis TN
+    [8/12] Kansas City MO
+    [9/12] Des Moines IA
+    [10/12] Grand Rapids MI
+    [11/12] Little Rock AR
+    [12/12] Fargo ND
+  Fetching GEFS 00Z ensemble-mean runs (82 points) ...
+    GEFS avg runs 10/73
+    GEFS avg runs 20/73
+    GEFS avg runs 30/73
+    GEFS avg runs 40/73
+    GEFS avg runs 50/73
+    GEFS avg runs 60/73
+    GEFS avg runs 70/73
+    GEFS avg runs 73/73
+  Training refit and no-load-lag models on 585 days (2024-05-17 .. 2025-12-22) ...
+  Fetching GEFS member c00 ...
+    GEFS c00 runs 10/73
+    GEFS c00 runs 20/73
+    GEFS c00 runs 30/73
+    GEFS c00 runs 40/73
+    GEFS c00 runs 50/73
+    GEFS c00 runs 60/73
+    GEFS c00 runs 70/73
+    GEFS c00 runs 73/73
+
+========================================================================
+NYISO  --  test window 2025-07-28 .. 2026-07-27 (365 days, held out from training)
+========================================================================
+  Fetching observed temps for 11 locations (leads 1..15, 183 issue dates) ...
+    [1/11] New York City NY
+    [2/11] Long Island NY
+    [3/11] Westchester NY
+    [4/11] Albany NY
+    [5/11] Buffalo NY
+    [6/11] Rochester NY
+    [7/11] Syracuse NY
+    [8/11] Binghamton NY
+    [9/11] Plattsburgh NY
+    [10/11] Utica NY
+    [11/11] Poughkeepsie NY
+  Fetching GEFS 00Z ensemble-mean runs (82 points) ...
+    GEFS avg runs 10/183
+    GEFS avg runs 20/183
+    GEFS avg runs 30/183
+    GEFS avg runs 40/183
+    GEFS avg runs 50/183
+    GEFS avg runs 60/183
+    GEFS avg runs 70/183
+    GEFS avg runs 80/183
+    GEFS avg runs 90/183
+    GEFS avg runs 100/183
+    GEFS avg runs 110/183
+    GEFS avg runs 120/183
+    GEFS avg runs 130/183
+    GEFS avg runs 140/183
+    GEFS avg runs 150/183
+    GEFS avg runs 160/183
+    GEFS avg runs 170/183
+    GEFS avg runs 180/183
+    GEFS avg runs 183/183
+  Training refit and no-load-lag models on 1461 days (2021-07-28 .. 2025-07-27) ...
+  Fetching GEFS member c00 ...
+    GEFS c00 runs 10/183
+    GEFS c00 runs 20/183
+    GEFS c00 runs 30/183
+    GEFS c00 runs 40/183
+    GEFS c00 runs 50/183
+    GEFS c00 runs 60/183
+    GEFS c00 runs 70/183
+    GEFS c00 runs 80/183
+    GEFS c00 runs 90/183
+    GEFS c00 runs 100/183
+    GEFS c00 runs 110/183
+    GEFS c00 runs 120/183
+    GEFS c00 runs 130/183
+    GEFS c00 runs 140/183
+    GEFS c00 runs 150/183
+    GEFS c00 runs 160/183
+    GEFS c00 runs 170/183
+    GEFS c00 runs 180/183
+    GEFS c00 runs 183/183
+
+========================================================================
+ISONE  --  test window 2025-07-28 .. 2026-07-27 (365 days, held out from training)
+========================================================================
+  Fetching observed temps for 12 locations (leads 1..15, 183 issue dates) ...
+    [1/12] Boston MA
+    [2/12] Worcester MA
+    [3/12] Springfield MA
+    [4/12] Hartford CT
+    [5/12] Bridgeport CT
+    [6/12] Providence RI
+    [7/12] Manchester NH
+    [8/12] Burlington VT
+    [9/12] Portland ME
+    [10/12] Bangor ME
+    [11/12] Concord NH
+    [12/12] New Haven CT
+  Fetching GEFS 00Z ensemble-mean runs (82 points) ...
+    GEFS avg runs 10/183
+    GEFS avg runs 20/183
+    GEFS avg runs 30/183
+    GEFS avg runs 40/183
+    GEFS avg runs 50/183
+    GEFS avg runs 60/183
+    GEFS avg runs 70/183
+    GEFS avg runs 80/183
+    GEFS avg runs 90/183
+    GEFS avg runs 100/183
+    GEFS avg runs 110/183
+    GEFS avg runs 120/183
+    GEFS avg runs 130/183
+    GEFS avg runs 140/183
+    GEFS avg runs 150/183
+    GEFS avg runs 160/183
+    GEFS avg runs 170/183
+    GEFS avg runs 180/183
+    GEFS avg runs 183/183
+  Training refit and no-load-lag models on 1461 days (2021-07-28 .. 2025-07-27) ...
+  Fetching GEFS member c00 ...
+    GEFS c00 runs 10/183
+    GEFS c00 runs 20/183
+    GEFS c00 runs 30/183
+    GEFS c00 runs 40/183
+    GEFS c00 runs 50/183
+    GEFS c00 runs 60/183
+    GEFS c00 runs 70/183
+    GEFS c00 runs 80/183
+    GEFS c00 runs 90/183
+    GEFS c00 runs 100/183
+    GEFS c00 runs 110/183
+    GEFS c00 runs 120/183
+    GEFS c00 runs 130/183
+    GEFS c00 runs 140/183
+    GEFS c00 runs 150/183
+    GEFS c00 runs 160/183
+    GEFS c00 runs 170/183
+    GEFS c00 runs 180/183
+    GEFS c00 runs 183/183
+
+========================================================================
+SPP  --  test window 2025-07-28 .. 2026-07-27 (365 days, held out from training)
+========================================================================
+  Fetching observed temps for 14 locations (leads 1..15, 183 issue dates) ...
+    [1/14] Oklahoma City OK
+    [2/14] Tulsa OK
+    [3/14] Wichita KS
+    [4/14] Kansas City KS
+    [5/14] Omaha NE
+    [6/14] Little Rock AR
+    [7/14] Springfield MO
+    [8/14] Lincoln NE
+    [9/14] Amarillo TX
+    [10/14] Lubbock TX
+    [11/14] Sioux Falls SD
+    [12/14] Fargo ND
+    [13/14] Billings MT
+    [14/14] Albuquerque NM
+  Fetching GEFS 00Z ensemble-mean runs (82 points) ...
+    GEFS avg runs 10/183
+    GEFS avg runs 20/183
+    GEFS avg runs 30/183
+    GEFS avg runs 40/183
+    GEFS avg runs 50/183
+    GEFS avg runs 60/183
+    GEFS avg runs 70/183
+    GEFS avg runs 80/183
+    GEFS avg runs 90/183
+    GEFS avg runs 100/183
+    GEFS avg runs 110/183
+    GEFS avg runs 120/183
+    GEFS avg runs 130/183
+    GEFS avg runs 140/183
+    GEFS avg runs 150/183
+    GEFS avg runs 160/183
+    GEFS avg runs 170/183
+    GEFS avg runs 180/183
+    GEFS avg runs 183/183
+  Training refit and no-load-lag models on 1461 days (2021-07-28 .. 2025-07-27) ...
+  Fetching GEFS member c00 ...
+    GEFS c00 runs 10/183
+    GEFS c00 runs 20/183
+    GEFS c00 runs 30/183
+    GEFS c00 runs 40/183
+    GEFS c00 runs 50/183
+    GEFS c00 runs 60/183
+    GEFS c00 runs 70/183
+    GEFS c00 runs 80/183
+    GEFS c00 runs 90/183
+    GEFS c00 runs 100/183
+    GEFS c00 runs 110/183
+    GEFS c00 runs 120/183
+    GEFS c00 runs 130/183
+    GEFS c00 runs 140/183
+    GEFS c00 runs 150/183
+    GEFS c00 runs 160/183
+    GEFS c00 runs 170/183
+    GEFS c00 runs 180/183
+    GEFS c00 runs 183/183
+
+==============================================================================
+Days 8-15 average, weather = GEFS ensemble mean
+MAPE %  (bias GW)
+==============================================================================
+ISO             deployed            refit            nolag           hybrid     hybrid_refit
+CAISO       3.16 (-0.19)     3.23 (-0.37)     3.74 (-0.60)     3.74 (-0.60)     3.74 (-0.60)
+PJM         5.71 (-4.16)     6.55 (-5.62)     6.68 (-5.60)     6.68 (-5.60)     6.68 (-5.60)
+ERCOT       6.20 (-2.12)     7.63 (-3.33)     7.47 (-3.28)     7.47 (-3.28)     7.47 (-3.28)
+MISO        3.61 (-1.50)     4.33 (-2.29)     4.38 (-2.25)     4.38 (-2.25)     4.38 (-2.25)
+NYISO       6.45 (+0.22)     6.43 (+0.11)     6.40 (+0.04)     6.40 (+0.04)     6.40 (+0.04)
+ISONE       7.16 (+0.21)     7.25 (+0.18)     7.29 (+0.15)     7.29 (+0.15)     7.29 (+0.15)
+SPP         5.49 (-1.28)     6.80 (-1.91)     7.59 (-2.33)     7.59 (-2.33)     7.59 (-2.33)
+
+==============================================================================
+Days 8-15 average, weather = GEFS control run
+MAPE %  (bias GW)
+==============================================================================
+ISO             deployed            refit            nolag           hybrid     hybrid_refit
+CAISO       3.23 (-0.12)     3.39 (-0.29)     3.84 (-0.55)     3.84 (-0.55)     3.84 (-0.55)
+PJM         6.78 (-2.92)     7.75 (-4.96)     7.88 (-4.98)     7.88 (-4.98)     7.88 (-4.98)
+ERCOT       6.54 (-0.45)     7.30 (-1.60)     7.45 (-1.89)     7.45 (-1.89)     7.45 (-1.89)
+MISO        4.08 (-0.69)     4.66 (-1.53)     4.88 (-1.66)     4.88 (-1.66)     4.88 (-1.66)
+NYISO       7.47 (+0.37)     7.49 (+0.26)     7.46 (+0.16)     7.46 (+0.16)     7.46 (+0.16)
+ISONE       8.59 (+0.33)     8.75 (+0.31)     8.62 (+0.27)     8.62 (+0.27)     8.62 (+0.27)
+SPP         5.82 (-0.89)     6.66 (-1.47)     7.69 (-2.04)     7.69 (-2.04)     7.69 (-2.04)
+
+==============================================================================
+Days 8-15 average, weather = observed temps (perfect forecast)
+MAPE %  (bias GW)
+==============================================================================
+ISO             deployed            refit            nolag           hybrid     hybrid_refit
+CAISO       2.00 (-0.20)     2.97 (-0.42)     3.38 (-0.55)     3.38 (-0.55)     3.38 (-0.55)
+PJM         1.49 (-0.88)     4.16 (-3.83)     4.43 (-4.07)     4.43 (-4.07)     4.43 (-4.07)
+ERCOT       1.04 (-0.18)     3.39 (-1.60)     3.88 (-1.95)     3.88 (-1.95)     3.88 (-1.95)
+MISO        1.05 (-0.42)     2.43 (-1.42)     2.84 (-1.69)     2.84 (-1.69)     2.84 (-1.69)
+NYISO       3.83 (+0.26)     4.25 (+0.18)     3.98 (+0.08)     3.98 (+0.08)     3.98 (+0.08)
+ISONE       4.41 (+0.29)     4.79 (+0.25)     4.36 (+0.19)     4.36 (+0.19)     4.36 (+0.19)
+SPP         3.65 (-1.18)     5.48 (-1.91)     7.28 (-2.54)     7.28 (-2.54)     7.28 (-2.54)
+
+CAISO by lead, GEFS ensemble mean: MAPE % (bias GW)
+lead          deployed            refit            nolag
+1         1.67 (+0.16)     2.06 (+0.06)     2.90 (-0.12)
+2         2.18 (+0.25)     2.64 (+0.08)     3.09 (-0.03)
+3         2.27 (+0.16)     2.77 (-0.02)     3.00 (-0.14)
+4         2.49 (+0.17)     2.79 (-0.03)     3.06 (-0.16)
+5         2.35 (+0.10)     2.78 (-0.08)     3.01 (-0.19)
+6         2.36 (+0.11)     2.56 (-0.08)     2.98 (-0.27)
+7         2.38 (+0.00)     2.61 (-0.21)     2.97 (-0.37)
+8         2.73 (-0.04)     2.92 (-0.24)     3.17 (-0.43)
+9         2.86 (-0.15)     2.91 (-0.30)     3.45 (-0.56)
+10        3.19 (-0.18)     3.19 (-0.36)     3.81 (-0.61)
+11        3.10 (-0.24)     3.26 (-0.40)     3.84 (-0.63)
+12        3.32 (-0.22)     3.36 (-0.40)     3.98 (-0.63)
+13        3.30 (-0.25)     3.39 (-0.44)     3.93 (-0.66)
+14        3.49 (-0.20)     3.35 (-0.41)     3.90 (-0.62)
+15        3.33 (-0.22)     3.43 (-0.43)     3.84 (-0.63)
+
+PJM by lead, GEFS ensemble mean: MAPE % (bias GW)
+lead          deployed            refit            nolag
+1         1.17 (-0.28)     2.77 (-1.96)     4.10 (-3.83)
+2         1.55 (-0.52)     3.41 (-2.56)     3.95 (-3.30)
+3         1.56 (-0.71)     3.41 (-3.01)     3.93 (-3.60)
+4         1.77 (-0.89)     3.77 (-3.08)     4.02 (-3.32)
+5         2.10 (-1.24)     3.85 (-3.56)     4.19 (-3.74)
+6         2.77 (-1.45)     4.18 (-3.29)     4.40 (-3.20)
+7         3.34 (-1.77)     4.65 (-3.84)     4.61 (-3.62)
+8         4.03 (-2.49)     5.25 (-4.12)     5.29 (-4.09)
+9         4.46 (-3.61)     5.73 (-5.42)     5.72 (-5.18)
+10        5.34 (-4.03)     6.44 (-5.57)     6.59 (-5.27)
+11        5.70 (-4.39)     6.53 (-5.79)     6.65 (-5.73)
+12        6.07 (-4.43)     6.97 (-5.89)     7.31 (-6.18)
+13        6.09 (-4.72)     6.70 (-6.14)     7.11 (-6.36)
+14        6.80 (-4.82)     7.25 (-6.00)     7.54 (-6.11)
+15        7.15 (-4.78)     7.51 (-5.99)     7.23 (-5.91)
+
+ERCOT by lead, GEFS ensemble mean: MAPE % (bias GW)
+lead          deployed            refit            nolag
+1         1.37 (-0.10)     2.21 (-0.69)     3.76 (-1.90)
+2         1.41 (-0.17)     2.64 (-1.01)     4.02 (-1.91)
+3         1.81 (-0.27)     3.29 (-1.30)     4.15 (-1.98)
+4         1.90 (-0.25)     3.29 (-1.27)     4.22 (-1.82)
+5         2.29 (-0.46)     3.70 (-1.68)     4.56 (-2.13)
+6         2.76 (-0.61)     4.25 (-1.69)     4.89 (-2.04)
+7         3.60 (-0.88)     5.11 (-2.09)     5.65 (-2.46)
+8         4.41 (-1.27)     5.86 (-2.42)     6.20 (-2.63)
+9         4.67 (-1.63)     6.35 (-2.82)     6.41 (-2.93)
+10        5.07 (-1.66)     6.63 (-2.91)     6.62 (-2.86)
+11        6.40 (-2.10)     7.92 (-3.42)     7.80 (-3.34)
+12        6.60 (-2.41)     8.24 (-3.67)     7.97 (-3.62)
+13        7.19 (-2.55)     8.60 (-3.78)     8.21 (-3.66)
+14        7.42 (-2.59)     8.66 (-3.76)     8.18 (-3.57)
+15        7.82 (-2.79)     8.81 (-3.83)     8.35 (-3.59)
+
+MISO by lead, GEFS ensemble mean: MAPE % (bias GW)
+lead          deployed            refit            nolag
+1         0.79 (-0.18)     1.83 (-0.60)     3.00 (-1.60)
+2         1.01 (-0.27)     2.33 (-0.73)     2.82 (-1.53)
+3         1.21 (-0.44)     2.69 (-1.08)     2.99 (-1.51)
+4         1.34 (-0.40)     2.66 (-1.05)     2.90 (-1.40)
+5         1.50 (-0.51)     2.75 (-1.31)     3.05 (-1.39)
+6         1.79 (-0.51)     2.64 (-1.20)     2.81 (-1.26)
+7         2.16 (-0.69)     3.28 (-1.42)     3.50 (-1.56)
+8         2.58 (-0.87)     3.37 (-1.61)     3.46 (-1.78)
+9         2.95 (-1.33)     3.88 (-2.08)     4.16 (-2.27)
+10        3.22 (-1.29)     3.97 (-2.15)     4.12 (-2.17)
+11        3.60 (-1.76)     4.46 (-2.57)     4.48 (-2.52)
+12        3.70 (-1.52)     4.37 (-2.43)     4.34 (-2.30)
+13        4.20 (-1.78)     4.85 (-2.54)     4.82 (-2.46)
+14        4.20 (-1.67)     4.69 (-2.39)     4.74 (-2.24)
+15        4.42 (-1.77)     5.03 (-2.52)     4.90 (-2.28)
+
+NYISO by lead, GEFS ensemble mean: MAPE % (bias GW)
+lead          deployed            refit            nolag
+1         2.60 (+0.02)     3.28 (-0.01)     3.90 (-0.00)
+2         3.29 (+0.14)     3.82 (+0.12)     3.95 (+0.08)
+3         3.59 (+0.12)     4.30 (+0.07)     4.31 (+0.01)
+4         4.02 (+0.20)     4.39 (+0.14)     4.42 (+0.07)
+5         4.16 (+0.17)     4.61 (+0.11)     4.55 (+0.04)
+6         4.77 (+0.23)     4.95 (+0.15)     4.94 (+0.08)
+7         4.68 (+0.13)     4.91 (+0.05)     4.89 (-0.01)
+8         5.33 (+0.21)     5.44 (+0.11)     5.37 (+0.05)
+9         5.52 (+0.14)     5.62 (+0.05)     5.57 (-0.01)
+10        6.18 (+0.24)     6.22 (+0.12)     6.11 (+0.06)
+11        6.26 (+0.18)     6.34 (+0.06)     6.41 (+0.00)
+12        6.84 (+0.28)     6.73 (+0.17)     6.69 (+0.08)
+13        6.91 (+0.20)     6.83 (+0.10)     6.84 (+0.03)
+14        7.17 (+0.31)     6.97 (+0.19)     6.96 (+0.12)
+15        7.41 (+0.22)     7.27 (+0.10)     7.23 (+0.02)
+
+ISONE by lead, GEFS ensemble mean: MAPE % (bias GW)
+lead          deployed            refit            nolag
+1         4.00 (+0.14)     4.38 (+0.09)     4.65 (+0.15)
+2         4.68 (+0.15)     5.11 (+0.11)     5.09 (+0.15)
+3         4.61 (+0.15)     4.88 (+0.12)     4.88 (+0.17)
+4         5.10 (+0.14)     5.40 (+0.10)     5.50 (+0.13)
+5         4.93 (+0.17)     5.13 (+0.12)     5.26 (+0.16)
+6         5.81 (+0.19)     5.94 (+0.15)     6.13 (+0.17)
+7         5.89 (+0.17)     5.82 (+0.13)     5.92 (+0.15)
+8         6.72 (+0.21)     6.79 (+0.17)     6.68 (+0.13)
+9         6.32 (+0.20)     6.41 (+0.18)     6.46 (+0.12)
+10        6.86 (+0.21)     6.88 (+0.16)     6.95 (+0.13)
+11        7.02 (+0.19)     7.08 (+0.16)     7.18 (+0.14)
+12        7.13 (+0.21)     7.24 (+0.19)     7.30 (+0.16)
+13        7.53 (+0.21)     7.78 (+0.18)     7.79 (+0.17)
+14        7.68 (+0.23)     7.66 (+0.20)     7.69 (+0.18)
+15        8.04 (+0.19)     8.18 (+0.18)     8.24 (+0.17)
+
+SPP by lead, GEFS ensemble mean: MAPE % (bias GW)
+lead          deployed            refit            nolag
+1         1.69 (-0.31)     2.72 (-0.69)     7.00 (-2.45)
+2         2.25 (-0.41)     3.41 (-0.93)     6.77 (-2.34)
+3         2.72 (-0.62)     3.87 (-1.21)     6.89 (-2.40)
+4         2.77 (-0.63)     4.06 (-1.23)     6.63 (-2.25)
+5         3.22 (-0.76)     4.50 (-1.41)     6.72 (-2.31)
+6         3.44 (-0.86)     4.87 (-1.50)     6.82 (-2.29)
+7         4.00 (-1.03)     5.37 (-1.69)     7.02 (-2.39)
+8         4.23 (-1.09)     5.56 (-1.76)     7.03 (-2.38)
+9         4.70 (-1.23)     6.11 (-1.94)     7.20 (-2.42)
+10        5.05 (-1.21)     6.31 (-1.89)     7.19 (-2.36)
+11        5.37 (-1.31)     6.76 (-1.97)     7.46 (-2.41)
+12        5.62 (-1.29)     7.03 (-1.93)     7.67 (-2.32)
+13        6.07 (-1.38)     7.34 (-1.99)     7.92 (-2.32)
+14        6.25 (-1.34)     7.45 (-1.89)     8.05 (-2.21)
+15        6.65 (-1.41)     7.82 (-1.92)     8.23 (-2.19)
