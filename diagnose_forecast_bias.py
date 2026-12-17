@@ -13,6 +13,13 @@ in one input at a time:
   gefs_snaive  GEFS temps, load lags from the same weekday of the last
                observed week (a lag scheme production could actually use)
 
+With --members c00,p01,... it also scores, with recursive lags:
+
+  ctl_rec      the GEFS control run (one unsmoothed run, like the single
+               deterministic GFS run production uses)
+  ens_rec      the load forecast averaged over those members, instead of
+               one load forecast from the ensemble-mean temperature
+
 So for each lead:
   anal_rec  - era5        = cost of the recursion with perfect weather
   gefs_rec  - anal_rec    = cost of the weather forecast, recursion kept
@@ -29,7 +36,6 @@ from __future__ import annotations
 
 import argparse
 import csv
-import gzip
 import json
 import math
 import statistics
@@ -40,7 +46,12 @@ import requests
 
 import backtest_forecast_skill as bt
 
-VARIANTS = ["era5", "anal_rec", "gefs_rec", "gefs_oracle", "gefs_snaive"]
+BASE_VARIANTS = ["era5", "anal_rec", "gefs_rec", "gefs_oracle", "gefs_snaive"]
+
+
+def _variants(rows):
+    extra = [v for v in ("ctl_rec", "ens_rec") if rows and v in rows[0]]
+    return BASE_VARIANTS + extra
 
 
 def _wavg_day(ctx, temps_by_label, idx):
@@ -64,7 +75,8 @@ def _one_day(ctx, target, day_temps, temp_hist_f, load_hist):
     return fcs[0].mean_load_mw if fcs else None
 
 
-def diagnose_iso(iso, max_lead, refresh, session, issue_stride, gefs_points, workers):
+def diagnose_iso(iso, max_lead, refresh, session, issue_stride, gefs_points, workers,
+                 members=()):
     ctx = bt.load_inputs(iso, max_lead, refresh, session, source="gefs",
                          issue_stride=issue_stride, gefs_points=gefs_points,
                          gefs_workers=workers)
@@ -85,6 +97,25 @@ def diagnose_iso(iso, max_lead, refresh, session, issue_stride, gefs_points, wor
                max_lead, True, blend, records=rec_anal)
     g = {(t, L): p for t, L, p in rec_gefs}
     a = {(t, L): p for t, L, p in rec_anal}
+
+    # 2. Individual members, each replayed with its own recursion.
+    mem_pred, mem_wx = {}, {}
+    for m in members:
+        print("  Fetching GEFS member %s ..." % m, flush=True)
+        runs = bt._gefs_fetch_runs(ctx["issue_dates"], gefs_points, max_lead,
+                                   refresh, workers, m)
+        wx_m = {}
+        for loc in locs:
+            l, pt = loc["label"], (loc["lat"], loc["lon"])
+            wx_m[l] = {"analysis": an[l]}
+            for lead in range(1, max_lead + 1):
+                wx_m[l][lead] = {init + timedelta(days=lead): run[pt][lead]
+                                 for init, run in runs.items() if lead in run.get(pt, {})}
+        rec = []
+        bt._replay(ctx["issue_dates"], wx_m, locs, ctx["wavg"], ctx["model"], actual,
+                   max_lead, True, blend, records=rec)
+        mem_pred[m] = {(t, L): p for t, L, p in rec}
+        mem_wx[m] = wx_m
 
     rows = []
     for (t, L), p_gefs in sorted(g.items()):
@@ -108,6 +139,8 @@ def diagnose_iso(iso, max_lead, refresh, session, issue_stride, gefs_points, wor
             fc[d] = day
         an_day = {l: an[l].get(target) for l in labels}
         if not ok or any(v is None for v in an_day.values()):
+            continue
+        if any((t, L) not in mem_pred[m] for m in members):
             continue
 
         days_back = [target - timedelta(days=k) for k in range(7, 0, -1)]
@@ -133,7 +166,7 @@ def diagnose_iso(iso, max_lead, refresh, session, issue_stride, gefs_points, wor
             print("    %s %s L%d: %s" % (iso, t, L, exc))
             continue
 
-        rows.append({
+        row = {
             "iso": iso, "issue": t.isoformat(), "lead": L,
             "target": target.isoformat(), "actual": actual[target],
             "era5": p_era5, "anal_rec": a[(t, L)], "gefs_rec": p_gefs,
@@ -141,7 +174,14 @@ def diagnose_iso(iso, max_lead, refresh, session, issue_stride, gefs_points, wor
             "fc_avg_f": _wavg_day(ctx, fc[target], 0), "an_avg_f": blend(target, 0),
             "fc_hi_f": _wavg_day(ctx, fc[target], 1), "an_hi_f": blend(target, 1),
             "fc_lo_f": _wavg_day(ctx, fc[target], 2), "an_lo_f": blend(target, 2),
-        })
+        }
+        if members:
+            row["ens_rec"] = statistics.mean(mem_pred[m][(t, L)] for m in members)
+            if "c00" in members:
+                row["ctl_rec"] = mem_pred["c00"][(t, L)]
+                row["ctl_avg_f"] = _wavg_day(
+                    ctx, {l: mem_wx["c00"][l][L][target] for l in labels}, 0)
+        rows.append(row)
 
     train_loads = [actual[d] for d in ctx["train_dates"]]
     test_loads = [actual[d] for d in ctx["test_dates"]]
@@ -165,7 +205,9 @@ def _slope(xs, ys):
 
 
 def summarize(iso, rows, level, max_lead):
-    out = {"iso": iso, "level": level, "by_lead": {}, "by_temp_l15": {}, "by_month_l15": {}}
+    VARIANTS = _variants(rows)
+    out = {"iso": iso, "level": level, "variants": VARIANTS,
+           "by_lead": {}, "by_temp_l15": {}, "by_month_l15": {}}
     if not rows:
         return out
     mean_load = statistics.mean(r["actual"] for r in rows)
@@ -202,6 +244,13 @@ def summarize(iso, rows, level, max_lead):
         e["anomaly_slope"] = _slope(an_anom, fc_anom)   # 1 = keeps the swings
         e["anomaly_sd_ratio"] = (statistics.pstdev(fc_anom) / statistics.pstdev(an_anom)
                                  if statistics.pstdev(an_anom) else float("nan"))
+        if "ctl_avg_f" in rs[0]:
+            ctl_anom = [r["ctl_avg_f"] - normal[r["target"]] for r in rs]
+            e["ctl_temp_err_avg_f"] = statistics.mean(r["ctl_avg_f"] - r["an_avg_f"]
+                                                      for r in rs)
+            e["ctl_anomaly_sd_ratio"] = (statistics.pstdev(ctl_anom)
+                                         / statistics.pstdev(an_anom)
+                                         if statistics.pstdev(an_anom) else float("nan"))
         out["by_lead"][str(L)] = e
 
     rs = [r for r in rows if r["lead"] == max_lead]
@@ -235,6 +284,7 @@ def summarize(iso, rows, level, max_lead):
 
 
 def print_report(s, max_lead):
+    VARIANTS = s["variants"]
     iso = s["iso"].upper()
     lv = s["level"]
     print("\n" + "=" * 78)
@@ -256,6 +306,14 @@ def print_report(s, max_lead):
               + "".join("%12.0f" % e[v + "_bias_mw"] for v in VARIANTS)
               + "   %+8.2f %8.2f %7.2f" % (e["temp_err_avg_f"], e["temp_mae_avg_f"],
                                            e["anomaly_sd_ratio"]))
+    if any("ctl_anomaly_sd_ratio" in e for e in s["by_lead"].values()):
+        print("\n  GEFS control run temps: mean error and swing ratio by lead")
+        for L in range(1, max_lead + 1):
+            e = s["by_lead"].get(str(L))
+            if e and "ctl_anomaly_sd_ratio" in e:
+                print("  %4d  dT %+6.2f F  anomSD %5.2f   (ensemble mean: %+6.2f F, %5.2f)"
+                      % (L, e["ctl_temp_err_avg_f"], e["ctl_anomaly_sd_ratio"],
+                         e["temp_err_avg_f"], e["anomaly_sd_ratio"]))
     print("\n  MAPE % by lead")
     print("  %4s " % "Lead" + "".join("%12s" % v for v in VARIANTS))
     for L in range(1, max_lead + 1):
@@ -280,6 +338,9 @@ def main():
     ap.add_argument("--max-lead", type=int, default=15)
     ap.add_argument("--issue-stride", type=int, default=2)
     ap.add_argument("--gefs-workers", type=int, default=6)
+    ap.add_argument("--members", default="",
+                    help="comma-separated GEFS members to also score, e.g. "
+                         "c00,p01,p02,p03,p04 (control first)")
     ap.add_argument("--refresh", action="store_true")
     ap.add_argument("--out-dir", default="results/forecast_skill/diagnosis")
     args = ap.parse_args()
@@ -292,25 +353,29 @@ def main():
     gefs_points = sorted({(loc["lat"], loc["lon"])
                           for iso in isos for loc in bt._iso_locations(iso)})
 
+    members = [m.strip() for m in args.members.split(",") if m.strip()]
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     summaries, all_rows = [], []
     for iso in isos:
         rows, level = diagnose_iso(iso, args.max_lead, args.refresh, session,
-                                   args.issue_stride, gefs_points, args.gefs_workers)
+                                   args.issue_stride, gefs_points, args.gefs_workers,
+                                   members)
         s = summarize(iso, rows, level, args.max_lead)
         print_report(s, args.max_lead)
         summaries.append(s)
         all_rows += rows
 
     if all_rows:
-        with gzip.open(out_dir / "rows.csv.gz", "wt", newline="") as f:
+        # Plain CSV: the repo's .gitattributes sends *.gz to Git LFS.
+        with open(out_dir / "rows.csv", "w", newline="") as f:
             w = csv.DictWriter(f, fieldnames=list(all_rows[0]))
             w.writeheader()
             w.writerows({k: round(v, 2) if isinstance(v, float) else v
                          for k, v in r.items()} for r in all_rows)
     (out_dir / "summary.json").write_text(json.dumps(
-        {"issue_stride": args.issue_stride, "isos": summaries}, indent=2))
+        {"issue_stride": args.issue_stride, "members": members, "isos": summaries},
+        indent=2))
     print("\nWrote %s" % out_dir)
 
 
