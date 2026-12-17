@@ -35,7 +35,7 @@ jobs:
           END=$(date -u -d '3 days ago' +%F)
           START=$(date -u -d '368 days ago' +%F)
           python benchmark_official_forecast.py --iso all --start "$START" --end "$END" \
-            --json-out official_benchmark.json | tee benchmark.txt
+            --breakdown --json-out official_benchmark.json | tee benchmark.txt
           { echo '```'; cat benchmark.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:

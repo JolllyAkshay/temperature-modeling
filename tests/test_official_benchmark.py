@@ -98,3 +98,27 @@ def test_get_retries_through_timeouts(monkeypatch):
     monkeypatch.setattr(b.time, "sleep", lambda s: None)
     assert b._get_with_retries(S(), "u", {}, "PJM").status_code == 200
     assert S.calls == 3
+
+
+def test_bias_breakdown_spots_a_steady_footprint_offset():
+    from benchmark_official_forecast import bias_breakdown
+    hourly = {"D": {}, "DF": {}}
+    for day in ("2026-01-05", "2026-07-05"):
+        for h in range(24):
+            p = "%sT%02d" % (day, h)
+            a = 1000.0 + 10 * h
+            hourly["D"][p] = a
+            hourly["DF"][p] = a * 1.1
+    hourly["D"]["2026-07-06T00"] = 900.0  # a demand hour with no forecast
+    b = bias_breakdown(hourly)
+    assert round(b["ratio_median"], 6) == 1.1
+    assert round(b["ratio_p10"], 6) == 1.1
+    assert abs(b["coverage"] - 48 / 49) < 1e-9
+    assert set(b["bias_pct_by_month"]) == {"2026-01", "2026-07"}
+    assert all(abs(v - 10.0) < 1e-9 for v in b["bias_pct_by_month"].values())
+    assert len(b["bias_pct_by_utc_hour"]) == 24
+
+
+def test_bias_breakdown_empty_without_matches():
+    from benchmark_official_forecast import bias_breakdown
+    assert bias_breakdown({"D": {"2026-01-01T00": 5.0}}) is None
