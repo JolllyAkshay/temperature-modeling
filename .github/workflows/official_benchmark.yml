@@ -1,0 +1,42 @@
+name: Official Forecast Benchmark
+
+# Scores each ISO's own day-ahead forecast (EIA-930) over the last year, using
+# the EIA_API_KEY repo secret the refresh workflow already uses. Runs when the
+# benchmark script changes in a pull request, or on demand.
+on:
+  pull_request:
+    paths:
+      - benchmark_official_forecast.py
+      - tests/test_official_benchmark.py
+      - .github/workflows/official_benchmark.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install requests pytest
+      - name: Unit tests
+        run: python -m pytest -q tests/test_official_benchmark.py
+      - name: Score ISO day-ahead forecasts, last 365 days
+        env:
+          EIA_API_KEY: ${{ secrets.EIA_API_KEY }}
+        run: |
+          END=$(date -u -d '3 days ago' +%F)
+          START=$(date -u -d '368 days ago' +%F)
+          python benchmark_official_forecast.py --iso all --start "$START" --end "$END" \
+            --json-out official_benchmark.json | tee benchmark.txt
+          { echo '```'; cat benchmark.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: official-benchmark
+          path: official_benchmark.json
