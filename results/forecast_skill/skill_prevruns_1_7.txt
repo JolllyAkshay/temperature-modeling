@@ -1,0 +1,247 @@
+
+========================================================================
+CAISO  --  test window 2025-11-01 .. 2026-03-26 (146 days, held out from training)
+========================================================================
+  Fetching archived runs for 12 locations (leads 1..7, 146 issue dates) ...
+    [1/12] Los Angeles CA
+    [2/12] Riverside CA
+    [3/12] San Francisco CA
+    [4/12] San Diego CA
+    [5/12] Sacramento CA
+    [6/12] San Jose CA
+    [7/12] Fresno CA
+    [8/12] Bakersfield CA
+    [9/12] Ventura CA
+    [10/12] Stockton CA
+    [11/12] Palm Springs CA
+    [12/12] Santa Barbara CA
+
+  CAISO  skill by lead time  (forecast: prevruns, 146 issue dates)
+    Lead      N    MAPE %     MAE MW    RMSE MW    Bias MW
+  ----------------------------------------------------------
+   ERA5*    146      1.00        247        349        -74
+       1    140      1.09        270        423        -65
+       2    140      2.49        603        855        341
+       3    140      3.32        808       1114        479
+       4    140      3.65        892       1180        496
+       5    140      3.76        921       1215        461
+       6    140      3.72        914       1218        416
+       7    140      3.48        856       1138        360
+
+  * ERA5 = perfect weather foresight (what the whitepaper reports).
+    Rows 1..N = operational skill using only the forecast that was
+    actually available that many days ahead.
+
+========================================================================
+PJM  --  test window 2025-10-29 .. 2026-03-23 (146 days, held out from training)
+========================================================================
+  Fetching archived runs for 13 locations (leads 1..7, 146 issue dates) ...
+    [1/13] Philadelphia PA
+    [2/13] Frederick MD
+    [3/13] NE Pennsylvania
+    [4/13] Shenandoah VA
+    [5/13] Roanoke VA
+    [6/13] SW Virginia
+    [7/13] E Kentucky
+    [8/13] Columbus OH
+    [9/13] Toledo OH
+    [10/13] Indianapolis IN
+    [11/13] Charlotte NC
+    [12/13] Pittsburgh PA
+    [13/13] Chicago IL
+
+  PJM  skill by lead time  (forecast: prevruns, 146 issue dates)
+    Lead      N    MAPE %     MAE MW    RMSE MW    Bias MW
+  ----------------------------------------------------------
+   ERA5*    146      0.95        967       1418       -314
+       1    140      1.28       1295       1925        282
+       2    140      1.43       1470       2034        -36
+       3    140      1.61       1647       2389       -275
+       4    140      1.75       1795       2470       -490
+       5    140      1.98       2038       2754       -579
+       6    140      2.28       2324       3155       -283
+       7    140      2.85       2915       4104       -394
+
+  * ERA5 = perfect weather foresight (what the whitepaper reports).
+    Rows 1..N = operational skill using only the forecast that was
+    actually available that many days ahead.
+
+========================================================================
+ERCOT  --  test window 2025-12-23 .. 2026-05-17 (146 days, held out from training)
+========================================================================
+  Fetching archived runs for 12 locations (leads 1..7, 146 issue dates) ...
+    [1/12] Houston TX
+    [2/12] Dallas TX
+    [3/12] Austin TX
+    [4/12] San Antonio TX
+    [5/12] Fort Worth TX
+    [6/12] Waco TX
+    [7/12] Corpus Christi TX
+    [8/12] Lubbock TX
+    [9/12] Beaumont TX
+    [10/12] Midland TX
+    [11/12] Amarillo TX
+    [12/12] Laredo TX
+
+  ERCOT  skill by lead time  (forecast: prevruns, 146 issue dates)
+    Lead      N    MAPE %     MAE MW    RMSE MW    Bias MW
+  ----------------------------------------------------------
+   ERA5*    146      0.67        345        474        -41
+       1    140      1.29        676        906       -289
+       2    140      1.93       1015       1408       -372
+       3    140      2.08       1089       1576       -266
+       4    140      2.24       1176       1536       -345
+       5    140      2.24       1170       1627       -473
+       6    140      2.58       1361       1942       -615
+       7    140      3.25       1746       2510       -743
+
+  * ERA5 = perfect weather foresight (what the whitepaper reports).
+    Rows 1..N = operational skill using only the forecast that was
+    actually available that many days ahead.
+
+========================================================================
+MISO  --  test window 2025-12-23 .. 2026-05-17 (146 days, held out from training)
+========================================================================
+  Fetching archived runs for 12 locations (leads 1..7, 146 issue dates) ...
+    [1/12] Chicago IL
+    [2/12] Detroit MI
+    [3/12] Minneapolis MN
+    [4/12] Milwaukee WI
+    [5/12] St. Louis MO
+    [6/12] New Orleans LA
+    [7/12] Memphis TN
+    [8/12] Kansas City MO
+    [9/12] Des Moines IA
+    [10/12] Grand Rapids MI
+    [11/12] Little Rock AR
+    [12/12] Fargo ND
+
+  MISO  skill by lead time  (forecast: prevruns, 146 issue dates)
+    Lead      N    MAPE %     MAE MW    RMSE MW    Bias MW
+  ----------------------------------------------------------
+   ERA5*    146      0.65        479        710       -100
+       1    140      0.67        492        747          1
+       2    140      0.99        729       1019       -225
+       3    140      1.18        873       1210       -397
+       4    140      1.25        940       1352       -514
+       5    140      1.35       1013       1554       -518
+       6    140      1.60       1201       1786       -368
+       7    140      1.99       1507       2214       -401
+
+  * ERA5 = perfect weather foresight (what the whitepaper reports).
+    Rows 1..N = operational skill using only the forecast that was
+    actually available that many days ahead.
+
+========================================================================
+NYISO  --  test window 2025-07-28 .. 2026-07-27 (365 days, held out from training)
+========================================================================
+  Fetching archived runs for 11 locations (leads 1..7, 365 issue dates) ...
+    [1/11] New York City NY
+    [2/11] Long Island NY
+    [3/11] Westchester NY
+    [4/11] Albany NY
+    [5/11] Buffalo NY
+    [6/11] Rochester NY
+    [7/11] Syracuse NY
+    [8/11] Binghamton NY
+    [9/11] Plattsburgh NY
+    [10/11] Utica NY
+    [11/11] Poughkeepsie NY
+
+  NYISO  skill by lead time  (forecast: prevruns, 365 issue dates)
+    Lead      N    MAPE %     MAE MW    RMSE MW    Bias MW
+  ----------------------------------------------------------
+   ERA5*    365      2.44        408        524         73
+       1    359      2.48        410        528        134
+       2    359      3.39        564        700        196
+       3    359      3.74        622        767        247
+       4    359      4.04        672        837        277
+       5    359      4.36        727        942        295
+       6    359      4.87        823       1064        283
+       7    359      5.09        868       1159        237
+
+  * ERA5 = perfect weather foresight (what the whitepaper reports).
+    Rows 1..N = operational skill using only the forecast that was
+    actually available that many days ahead.
+
+========================================================================
+ISONE  --  test window 2025-07-28 .. 2026-07-27 (365 days, held out from training)
+========================================================================
+  Fetching archived runs for 12 locations (leads 1..7, 365 issue dates) ...
+    [1/12] Boston MA
+    [2/12] Worcester MA
+    [3/12] Springfield MA
+    [4/12] Hartford CT
+    [5/12] Bridgeport CT
+    [6/12] Providence RI
+    [7/12] Manchester NH
+    [8/12] Burlington VT
+    [9/12] Portland ME
+    [10/12] Bangor ME
+    [11/12] Concord NH
+    [12/12] New Haven CT
+
+  ISONE  skill by lead time  (forecast: prevruns, 365 issue dates)
+    Lead      N    MAPE %     MAE MW    RMSE MW    Bias MW
+  ----------------------------------------------------------
+   ERA5*    365      3.46        424        555        182
+       1    359      3.69        454        580        243
+       2    359      4.44        562        733        169
+       3    359      4.71        598        782        143
+       4    359      4.84        616        823        132
+       5    359      5.22        667        898        129
+       6    359      5.82        750       1004        142
+       7    359      6.10        800       1119        108
+
+  * ERA5 = perfect weather foresight (what the whitepaper reports).
+    Rows 1..N = operational skill using only the forecast that was
+    actually available that many days ahead.
+
+========================================================================
+SPP  --  test window 2025-07-28 .. 2026-07-27 (365 days, held out from training)
+========================================================================
+  Fetching archived runs for 14 locations (leads 1..7, 365 issue dates) ...
+    [1/14] Oklahoma City OK
+    [2/14] Tulsa OK
+    [3/14] Wichita KS
+    [4/14] Kansas City KS
+    [5/14] Omaha NE
+    [6/14] Little Rock AR
+    [7/14] Springfield MO
+    [8/14] Lincoln NE
+    [9/14] Amarillo TX
+    [10/14] Lubbock TX
+    [11/14] Sioux Falls SD
+    [12/14] Fargo ND
+    [13/14] Billings MT
+    [14/14] Albuquerque NM
+
+  SPP  skill by lead time  (forecast: prevruns, 365 issue dates)
+    Lead      N    MAPE %     MAE MW    RMSE MW    Bias MW
+  ----------------------------------------------------------
+   ERA5*    365      1.59        577        774       -339
+       1    359      1.42        502        678       -176
+       2    359      2.20        779       1048       -357
+       3    359      2.70        957       1288       -507
+       4    359      2.88       1026       1405       -578
+       5    359      3.15       1127       1535       -681
+       6    359      3.55       1275       1753       -819
+       7    359      4.03       1449       2064       -988
+
+  * ERA5 = perfect weather foresight (what the whitepaper reports).
+    Rows 1..N = operational skill using only the forecast that was
+    actually available that many days ahead.
+
+  MAPE % by lead time and ISO  (forecast: prevruns)
+    Lead    CAISO      PJM    ERCOT     MISO    NYISO    ISONE      SPP
+  ---------------------------------------------------------------------
+   ERA5*     1.00     0.95     0.67     0.65     2.44     3.46     1.59
+       1     1.09     1.28     1.29     0.67     2.48     3.69     1.42
+       2     2.49     1.43     1.93     0.99     3.39     4.44     2.20
+       3     3.32     1.61     2.08     1.18     3.74     4.71     2.70
+       4     3.65     1.75     2.24     1.25     4.04     4.84     2.88
+       5     3.76     1.98     2.24     1.35     4.36     5.22     3.15
+       6     3.72     2.28     2.58     1.60     4.87     5.82     3.55
+       7     3.48     2.85     3.25     1.99     5.09     6.10     4.03
+
+Wrote results/forecast_skill/skill_prevruns_1_7.json
