@@ -292,9 +292,9 @@ def main(argv=None):
                 breakdowns[iso] = b
                 print("       coverage %.1f%%  forecast/actual p10 %.3f  median %.3f  p90 %.3f"
                       % (b["coverage"] * 100, b["ratio_p10"], b["ratio_median"], b["ratio_p90"]))
-                print("       bias %% by month: " + "  ".join(
+                print("       bias % by month: " + "  ".join(
                     "%s %+.1f" % (k, v) for k, v in b["bias_pct_by_month"].items()))
-                print("       bias %% by UTC hour: " + "  ".join(
+                print("       bias % by UTC hour: " + "  ".join(
                     "%02d %+.1f" % (k, v) for k, v in b["bias_pct_by_utc_hour"].items()))
 
     out = {"official": official}
