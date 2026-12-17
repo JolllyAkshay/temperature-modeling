@@ -41,6 +41,7 @@ from temperature_modeling.pjm_load import (
     weighted_avg_temp_f as weighted_avg_temp_f_pjm,
     _MODEL_PATH as _PJM_MODEL_PATH,
 )
+from temperature_modeling import level_correction
 from temperature_modeling.net_load import fetch_net_load_forecast
 from temperature_modeling.price_forecast import forecast_prices
 
@@ -148,34 +149,76 @@ _ISOS = {
 }
 
 
-def _fetch_one(label, lat, lon, session, forecast_days=15):
+def _fetch_one(label, lat, lon, session, forecast_days=15, past_days=0):
+    """GFS daily weather for one location.
+
+    With past_days > 0 the same request also returns that many days before
+    today (Open-Meteo's archived analyses), under "past"; the forecast fields
+    stay exactly as they are without it.
+    """
     try:
-        r = session.get(
-            "https://api.open-meteo.com/v1/forecast",
-            params={
-                "latitude": lat, "longitude": lon,
-                "daily": ("temperature_2m_max,temperature_2m_min,"
-                          "apparent_temperature_max,"
-                          "dew_point_2m_max,"
-                          "wind_speed_10m_max"),
-                "forecast_days": forecast_days,
-                "temperature_unit": "fahrenheit",
-                "timezone": "auto",
-            },
-            timeout=30,
-        )
+        params = {
+            "latitude": lat, "longitude": lon,
+            "daily": ("temperature_2m_max,temperature_2m_min,"
+                      "apparent_temperature_max,"
+                      "dew_point_2m_max,"
+                      "wind_speed_10m_max"),
+            "forecast_days": forecast_days,
+            "temperature_unit": "fahrenheit",
+            "timezone": "auto",
+        }
+        if past_days:
+            params["past_days"] = past_days
+        r = session.get("https://api.open-meteo.com/v1/forecast", params=params, timeout=30)
         r.raise_for_status()
         d = r.json()["daily"]
-        return {
-            "label": label, "dates": d["time"],
-            "hi": d["temperature_2m_max"], "lo": d["temperature_2m_min"],
-            "apparent_hi":  d.get("apparent_temperature_max"),
-            "dewpoint_hi":  d.get("dew_point_2m_max"),   # °F (temperature_unit=fahrenheit)
-            "wind_kph":     d.get("wind_speed_10m_max"),  # km/h (independent of temp unit)
+
+        def part(key, lo, hi):
+            v = d.get(key)
+            return v[lo:hi] if v is not None else None
+
+        n = len(d["time"])
+        cut = min(past_days, n)
+        out = {
+            "label": label, "dates": d["time"][cut:],
+            "hi": part("temperature_2m_max", cut, n), "lo": part("temperature_2m_min", cut, n),
+            "apparent_hi":  part("apparent_temperature_max", cut, n),
+            "dewpoint_hi":  part("dew_point_2m_max", cut, n),   # °F (temperature_unit=fahrenheit)
+            "wind_kph":     part("wind_speed_10m_max", cut, n),  # km/h (independent of temp unit)
         }
+        if past_days:
+            out["past"] = {
+                "dates": d["time"][:cut],
+                "hi": part("temperature_2m_max", 0, cut), "lo": part("temperature_2m_min", 0, cut),
+                "apparent_hi": part("apparent_temperature_max", 0, cut),
+                "dewpoint_hi": part("dew_point_2m_max", 0, cut),
+                "wind_kph": part("wind_speed_10m_max", 0, cut),
+            }
+        return out
     except Exception as exc:
         log.warning("Open-Meteo error for %s: %s", label, exc)
         return None
+
+
+def _past_weather(past: dict) -> dict:
+    """{date: {"hi_c", "lo_c", "apparent_hi_c", "dewpoint_c", "wind_kph"}}
+    from the "past" part of a _fetch_one result."""
+    def f_to_c(v):
+        return (v - 32) * 5 / 9 if v is not None else None
+
+    def at(key, i):
+        v = past.get(key)
+        return v[i] if v is not None and i < len(v) else None
+
+    out = {}
+    for i, ds in enumerate(past.get("dates") or []):
+        out[date.fromisoformat(ds)] = {
+            "hi_c": f_to_c(at("hi", i)), "lo_c": f_to_c(at("lo", i)),
+            "apparent_hi_c": f_to_c(at("apparent_hi", i)),
+            "dewpoint_c": f_to_c(at("dewpoint_hi", i)),
+            "wind_kph": at("wind_kph", i),
+        }
+    return out
 
 
 def generate_cache(iso, cfg):
@@ -206,13 +249,22 @@ def generate_cache(iso, cfg):
     def _f_to_c(lst):
         return [(v - 32) * 5 / 9 if v is not None else None for v in lst]
 
+    # Load-level correction (see temperature_modeling/level_correction.py):
+    # only for the ISOs the walk-forward backtest showed it helps, and
+    # LOAD_LEVEL_CORRECTION=0 turns it off everywhere.
+    lc_enabled = (iso in level_correction.ENABLED_ISOS
+                  and os.environ.get("LOAD_LEVEL_CORRECTION", "1") != "0")
+    past_days = level_correction.LOOKBACK_DAYS if lc_enabled else 0
+    past_weather: dict = {}
+
     # GFS temperature fetch
     avg_c, hi_c, lo_c, apparent_hi_c, dewpoint_c, wind_kph = {}, {}, {}, {}, {}, {}
     forecast_dates_strs = None
 
     log.info("%s: fetching GFS for %d locations ...", iso.upper(), len(locations))
     with ThreadPoolExecutor(max_workers=6) as pool:
-        futs = {pool.submit(_fetch_one, loc["label"], loc["lat"], loc["lon"], session): loc
+        futs = {pool.submit(_fetch_one, loc["label"], loc["lat"], loc["lon"], session,
+                            past_days=past_days): loc
                 for loc in locations}
         for fut in as_completed(futs):
             res = fut.result()
@@ -231,6 +283,8 @@ def generate_cache(iso, cfg):
                 dewpoint_c[label] = _f_to_c(res["dewpoint_hi"])  # °F → °C
             if res.get("wind_kph"):
                 wind_kph[label] = res["wind_kph"]  # already km/h
+            if res.get("past"):
+                past_weather[label] = _past_weather(res["past"])
             if forecast_dates_strs is None:
                 forecast_dates_strs = res["dates"][:15]
 
@@ -255,7 +309,12 @@ def generate_cache(iso, cfg):
     # features are seeded from these actuals.
     comparison: dict = {"actual": {}, "da_fcst": {}}
     try:
-        comparison = cfg["comparison_fn"](session)
+        if lc_enabled:
+            # A longer history of actuals for the level factor; trimmed back
+            # to the usual 14 days before it goes in the cache.
+            comparison = cfg["comparison_fn"](session, lookback_days=level_correction.LOOKBACK_DAYS)
+        else:
+            comparison = cfg["comparison_fn"](session)
         log.info("%s: comparison fetched — %d actual, %d da_fcst days",
                  iso.upper(), len(comparison.get("actual", {})), len(comparison.get("da_fcst", {})))
     except Exception:
@@ -365,6 +424,25 @@ def generate_cache(iso, cfg):
         forecast_wind_kph=wind_kph if wind_kph else None,
         recent_actual_loads_mw=recent_actual_loads_mw,
     )
+
+    level_info = None
+    if lc_enabled:
+        try:
+            level_info = level_correction.compute_factor(
+                model, past_weather, comparison.get("actual", {}),
+                locations, weighted_avg_fn, today,
+            )
+            level_correction.apply_factor(load_forecasts, level_info["factor"])
+            log.info("%s: level correction x%.4f from %d days (%s to %s)%s",
+                     iso.upper(), level_info["factor"], level_info["days"],
+                     level_info["window_start"], level_info["window_end"],
+                     " (clamped from %.4f)" % level_info["raw_factor"]
+                     if level_info["clamped"] else "")
+        except Exception:
+            log.exception("%s: level correction failed — forecast left uncorrected", iso.upper())
+            level_info = None
+        comparison = level_correction.trim_actuals(comparison, today)
+
     load_data = [{"date": lf.valid_date.isoformat(),
                   "mean_load_gw": round(lf.mean_load_mw / 1000, 2),
                   "low_load_gw":  round(lf.low_load_mw  / 1000, 2),
@@ -407,6 +485,8 @@ def generate_cache(iso, cfg):
         "net_load":          net_load,
         "price_forecast":    prices,
     }
+    if level_info is not None:
+        result["level_correction"] = level_info
 
     cfg["cache_file"].parent.mkdir(parents=True, exist_ok=True)
     cfg["cache_file"].write_text(json.dumps(result))
