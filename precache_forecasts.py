@@ -350,6 +350,17 @@ def generate_cache(iso, cfg):
     # ERA5 hindcast
     era5_session = requests.Session()
     era5_session.headers["User-Agent"] = "precache-forecasts/1.0"
+    # get_json only retries 429s, so one TLS handshake or read timeout on
+    # archive-api.open-meteo.com dropped the whole ISO to the GFS lag
+    # fallback (1-2 ISOs in most runs). Retry timeouts and 5xx briefly;
+    # 429 stays with get_json's own policy.
+    era5_session.mount("https://", HTTPAdapter(max_retries=Retry(
+        total=2, connect=2, read=2, status=2,
+        backoff_factor=1,
+        status_forcelist=(500, 502, 503, 504),
+        allowed_methods=("GET",),
+        raise_on_status=False,  # let get_json report the final status
+    )))
     today = date.today()
     era5_avg_hist, recent_avg_f = {}, []
 
