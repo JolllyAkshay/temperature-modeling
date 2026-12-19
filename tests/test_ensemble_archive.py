@@ -117,3 +117,29 @@ def test_write_parquet_roundtrip(tmp_path):
     df = pd.read_parquet(path)
     assert set(aem.VARIABLES) <= set(df.columns)
     assert df["member"].nunique() == 3
+
+
+def test_daily_limit_raises_quota_exhausted(monkeypatch):
+    monkeypatch.setattr(aem.time, "sleep", lambda s: None)
+
+    class S:
+        def get(self, url, params, timeout):
+            return _Resp(429, text='{"reason":"Daily API request limit exceeded."}')
+
+    with pytest.raises(aem.QuotaExhausted):
+        aem.get_with_retry(S(), {"models": "x"})
+
+
+def test_hourly_limit_waits_once_then_continues(monkeypatch):
+    waits = []
+    monkeypatch.setattr(aem.time, "sleep", lambda s: waits.append(s))
+    monkeypatch.setitem(aem._HOUR_WAITS, "left", 1)
+    seq = [_Resp(429, text='{"reason":"Hourly API request limit exceeded."}'),
+           _Resp(200, {"ok": 2})]
+
+    class S:
+        def get(self, url, params, timeout):
+            return seq.pop(0)
+
+    assert aem.get_with_retry(S(), {"models": "x"}) == {"ok": 2}
+    assert waits and waits[0] >= 60

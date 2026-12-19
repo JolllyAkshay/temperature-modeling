@@ -44,10 +44,9 @@ ISOS = ["pjm", "caiso", "ercot", "miso", "nyiso", "isone", "spp"]
 MODELS = {
     "ecmwf_ifs": ["ecmwf_ifs025"],
     "ecmwf_aifs": ["ecmwf_aifs025"],
-    "weathernext2": ["google_weathernext2", "google_weathernext_2", "weathernext_2",
-                     "weathernext2"],
-    "noaa_aigefs": ["ncep_aigefs025", "aigefs025", "ncep_aigfs025", "aigfs025"],
-    "gfs_ens": ["gfs025", "gfs_seamless"],
+    "weathernext2": ["google_weathernext2_ensemble"],
+    "noaa_aigefs": ["ncep_aigefs025"],
+    "gfs_ens": ["gfs025"],
 }
 
 VARIABLES = ["temperature_2m", "dew_point_2m", "wind_speed_10m", "cloud_cover",
@@ -124,8 +123,23 @@ def count_members(rows):
     return len({r["member"] for r in rows})
 
 
+class QuotaExhausted(RuntimeError):
+    """Open-Meteo's daily request allowance is used up; stop asking today."""
+
+
+# Open-Meteo's free tier limits weighted requests per minute, hour and day, and
+# member forecasts weigh a lot. A minute limit is waited out; an hour limit is
+# waited out once (the job has time); a day limit stops the run.
+_HOUR_WAITS = {"left": 1}
+
+
+def _seconds_to_next_hour():
+    now = datetime.now(timezone.utc)
+    return 3600 - (now.minute * 60 + now.second) + 60
+
+
 def get_with_retry(session, params, tries=4, pause=5.0):
-    """GET the ensemble API, retrying rate limits, server errors and timeouts."""
+    """GET the ensemble API, waiting out rate limits and retrying server errors."""
     last = None
     for attempt in range(tries):
         t0 = time.time()
@@ -135,17 +149,32 @@ def get_with_retry(session, params, tries=4, pause=5.0):
             last = exc
             print(f"    {params.get('models')}: {type(exc).__name__} after "
                   f"{time.time() - t0:.0f}s (try {attempt + 1})", flush=True)
-        else:
-            print(f"    {params.get('models')}: HTTP {r.status_code} in {time.time() - t0:.1f}s "
-                  f"(try {attempt + 1})", flush=True)
-            if r.status_code == 200:
-                return r.json()
-            if r.status_code == 400:
-                # Bad request (for example an unknown model id): not worth retrying.
-                raise ValueError(f"HTTP 400: {r.text[:200]}")
-            last = RuntimeError(f"HTTP {r.status_code}: {r.text[:200]}")
-            if r.status_code not in (429, 500, 502, 503, 504):
-                raise last
+            time.sleep(pause * (2 ** attempt))
+            continue
+        print(f"    {params.get('models')}: HTTP {r.status_code} in {time.time() - t0:.1f}s "
+              f"(try {attempt + 1})", flush=True)
+        if r.status_code == 200:
+            return r.json()
+        if r.status_code == 400:
+            # Bad request (for example an unknown model id): not worth retrying.
+            raise ValueError(f"HTTP 400: {r.text[:200]}")
+        last = RuntimeError(f"HTTP {r.status_code}: {r.text[:200]}")
+        if r.status_code == 429:
+            reason = r.text.lower()
+            if "daily" in reason:
+                raise QuotaExhausted(r.text[:200])
+            if "hourly" in reason:
+                if _HOUR_WAITS["left"] <= 0:
+                    raise QuotaExhausted(r.text[:200])
+                _HOUR_WAITS["left"] -= 1
+                wait = _seconds_to_next_hour()
+                print(f"    hourly limit reached; waiting {wait}s for the next hour", flush=True)
+                time.sleep(wait)
+                continue
+            time.sleep(65)  # minutely limit
+            continue
+        if r.status_code not in (500, 502, 503, 504):
+            raise last
         time.sleep(pause * (2 ** attempt))
     raise last
 
@@ -190,6 +219,8 @@ def archive_model(session, key, candidates, locations, isos, forecast_days, step
             try:
                 rows = fetch_iso_model(session, cand, locations[first], first,
                                        forecast_days, step_hours, run=r)
+            except QuotaExhausted:
+                raise
             except Exception as exc:  # noqa: BLE001 - record and try the next option
                 info["errors"].append(f"{cand} run={r}: {exc}"[:300])
                 time.sleep(pause)
@@ -214,6 +245,10 @@ def archive_model(session, key, candidates, locations, isos, forecast_days, step
         try:
             rows = fetch_iso_model(session, model_id, locations[iso], iso,
                                    forecast_days, step_hours, run=run_used)
+        except QuotaExhausted as exc:
+            info["errors"].append(f"{iso}: stopped, daily request allowance used up")
+            info["quota_exhausted"] = True
+            break
         except Exception as exc:  # noqa: BLE001
             info["errors"].append(f"{iso}: {exc}"[:300])
             continue
@@ -246,9 +281,9 @@ def main(argv=None):
     ap.add_argument("--step-hours", type=int, default=3)
     ap.add_argument("--run-hour", type=int, default=-1,
                     help="UTC hour of today's run to ask for first (default: latest run only)")
-    ap.add_argument("--model-budget", type=float, default=600.0,
+    ap.add_argument("--model-budget", type=float, default=4800.0,
                     help="seconds allowed per model before remaining grids are skipped")
-    ap.add_argument("--pause", type=float, default=3.0, help="seconds between requests")
+    ap.add_argument("--pause", type=float, default=20.0, help="seconds between requests")
     args = ap.parse_args(argv)
 
     repo_root = os.path.dirname(os.path.abspath(__file__))
@@ -266,11 +301,20 @@ def main(argv=None):
                 "step_hours": args.step_hours, "forecast_days": args.forecast_days,
                 "models": []}
     saved = 0
+    quota_gone = False
     for key in keys:
         print(f"{key}: fetching", flush=True)
-        rows, info = archive_model(session, key, MODELS[key], locations, isos,
-                                   args.forecast_days, args.step_hours, run, args.pause,
-                                   args.model_budget)
+        if quota_gone:
+            manifest["models"].append({"model": key, "errors": ["not tried: daily allowance used up"]})
+            continue
+        try:
+            rows, info = archive_model(session, key, MODELS[key], locations, isos,
+                                       args.forecast_days, args.step_hours, run, args.pause,
+                                       args.model_budget)
+        except QuotaExhausted:
+            rows, info = [], {"model": key, "errors": ["daily request allowance used up"],
+                              "quota_exhausted": True}
+        quota_gone = quota_gone or bool(info.get("quota_exhausted"))
         if rows:
             path = os.path.join(day_dir, f"ens_{now:%Y%m%d}_{key}.parquet")
             info["file"] = os.path.basename(path)
