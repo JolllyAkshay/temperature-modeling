@@ -43,11 +43,11 @@ ISOS = ["pjm", "caiso", "ercot", "miso", "nyiso", "isone", "spp"]
 # and the manifest records which one.
 MODELS = {
     "ecmwf_ifs": ["ecmwf_ifs025"],
-    "ecmwf_aifs": ["ecmwf_aifs025", "ecmwf_aifs025_ensemble"],
-    "gfs_ens": ["gfs025", "gfs_seamless"],
-    "noaa_aigefs": ["ncep_aigefs025", "aigefs025", "ncep_aigfs025", "aigfs025"],
+    "ecmwf_aifs": ["ecmwf_aifs025"],
     "weathernext2": ["google_weathernext2", "google_weathernext_2", "weathernext_2",
                      "weathernext2"],
+    "noaa_aigefs": ["ncep_aigefs025", "aigefs025", "ncep_aigfs025", "aigfs025"],
+    "gfs_ens": ["gfs025", "gfs_seamless"],
 }
 
 VARIABLES = ["temperature_2m", "dew_point_2m", "wind_speed_10m", "cloud_cover",
@@ -124,15 +124,20 @@ def count_members(rows):
     return len({r["member"] for r in rows})
 
 
-def get_with_retry(session, params, tries=5, pause=10.0):
+def get_with_retry(session, params, tries=4, pause=5.0):
     """GET the ensemble API, retrying rate limits, server errors and timeouts."""
     last = None
     for attempt in range(tries):
+        t0 = time.time()
         try:
-            r = session.get(ENSEMBLE_URL, params=params, timeout=90)
+            r = session.get(ENSEMBLE_URL, params=params, timeout=60)
         except (requests.Timeout, requests.ConnectionError) as exc:
             last = exc
+            print(f"    {params.get('models')}: {type(exc).__name__} after "
+                  f"{time.time() - t0:.0f}s (try {attempt + 1})", flush=True)
         else:
+            print(f"    {params.get('models')}: HTTP {r.status_code} in {time.time() - t0:.1f}s "
+                  f"(try {attempt + 1})", flush=True)
             if r.status_code == 200:
                 return r.json()
             if r.status_code == 400:
@@ -168,8 +173,9 @@ def fetch_iso_model(session, model_id, locs, iso, forecast_days, step_hours, run
 
 
 def archive_model(session, key, candidates, locations, isos, forecast_days, step_hours,
-                  run, pause):
-    """Fetch one model for all ISOs. Returns (rows, info dict)."""
+                  run, pause, budget_s=600.0):
+    """Fetch one model for all ISOs within budget_s seconds. Returns (rows, info dict)."""
+    started = time.time()
     info = {"model": key, "model_id": None, "run_requested": run, "run_used": None,
             "isos": {}, "errors": []}
     model_id = None
@@ -177,6 +183,9 @@ def archive_model(session, key, candidates, locations, isos, forecast_days, step
     # Find a working id (and whether the API takes the run parameter) on the first ISO.
     first = isos[0]
     for cand in candidates:
+        if time.time() - started > budget_s:
+            info["errors"].append(f"{cand}: not tried, {key} passed its {budget_s:.0f}s budget")
+            break
         for r in ([run, None] if run else [None]):
             try:
                 rows = fetch_iso_model(session, cand, locations[first], first,
@@ -198,6 +207,9 @@ def archive_model(session, key, candidates, locations, isos, forecast_days, step
     all_rows = list(rows)
     info["isos"][first] = {"members": count_members(rows), "rows": len(rows)}
     for iso in isos[1:]:
+        if time.time() - started > budget_s:
+            info["errors"].append(f"{iso}: skipped, {key} passed its {budget_s:.0f}s budget")
+            continue
         time.sleep(pause)
         try:
             rows = fetch_iso_model(session, model_id, locations[iso], iso,
@@ -207,6 +219,7 @@ def archive_model(session, key, candidates, locations, isos, forecast_days, step
             continue
         all_rows.extend(rows)
         info["isos"][iso] = {"members": count_members(rows), "rows": len(rows)}
+    info["seconds"] = round(time.time() - started)
     return all_rows, info
 
 
@@ -231,8 +244,10 @@ def main(argv=None):
     ap.add_argument("--isos", default=",".join(ISOS))
     ap.add_argument("--forecast-days", type=int, default=15)
     ap.add_argument("--step-hours", type=int, default=3)
-    ap.add_argument("--run-hour", type=int, default=0,
-                    help="UTC hour of the run to ask for (falls back to the latest run)")
+    ap.add_argument("--run-hour", type=int, default=-1,
+                    help="UTC hour of today's run to ask for first (default: latest run only)")
+    ap.add_argument("--model-budget", type=float, default=600.0,
+                    help="seconds allowed per model before remaining grids are skipped")
     ap.add_argument("--pause", type=float, default=3.0, help="seconds between requests")
     args = ap.parse_args(argv)
 
@@ -241,7 +256,7 @@ def main(argv=None):
     isos = [i.strip() for i in args.isos.split(",") if i.strip()]
     keys = [k.strip() for k in args.models.split(",") if k.strip()]
     now = datetime.now(timezone.utc)
-    run = now.strftime("%Y-%m-%d") + f"T{args.run_hour:02d}:00"
+    run = (now.strftime("%Y-%m-%d") + f"T{args.run_hour:02d}:00") if args.run_hour >= 0 else None
     day_dir = os.path.join(args.out, now.strftime("%Y-%m-%d"))
     os.makedirs(day_dir, exist_ok=True)
 
@@ -252,8 +267,10 @@ def main(argv=None):
                 "models": []}
     saved = 0
     for key in keys:
+        print(f"{key}: fetching", flush=True)
         rows, info = archive_model(session, key, MODELS[key], locations, isos,
-                                   args.forecast_days, args.step_hours, run, args.pause)
+                                   args.forecast_days, args.step_hours, run, args.pause,
+                                   args.model_budget)
         if rows:
             path = os.path.join(day_dir, f"ens_{now:%Y%m%d}_{key}.parquet")
             info["file"] = os.path.basename(path)
