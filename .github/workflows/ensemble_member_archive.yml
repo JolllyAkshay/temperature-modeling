@@ -1,0 +1,82 @@
+name: Ensemble Member Archive
+
+# Saves every member of the free ensemble weather forecasts (ECMWF IFS and
+# AIFS, GFS ensemble, NOAA AI ensemble, Google WeatherNext 2) for the cities
+# the load models use. Open-Meteo keeps members for only about three days, so
+# this is the only way to build a backtest of member-by-member load forecasts.
+#
+# Files go to a GitHub release per month (tag ensemble-archive-YYYY-MM), one
+# Parquet file per model per day plus a manifest, so the git history never
+# holds data. Runs on master only upload; other branches keep an artifact.
+on:
+  schedule:
+    # The 00 UTC ensemble runs are on Open-Meteo by mid-morning UTC.
+    - cron: "41 10 * * *"
+  push:
+    branches-ignore: [master, scoreboard-data]
+    paths:
+      - archive_ensemble_members.py
+      - tests/test_ensemble_archive.py
+      - .github/workflows/ensemble_member_archive.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ensemble-member-archive
+  cancel-in-progress: false
+
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install requests pandas pyarrow pytest
+      - name: Unit tests
+        run: python -m pytest -q tests/test_ensemble_archive.py
+
+      - name: Fetch and save ensemble members
+        shell: bash
+        run: |
+          set -o pipefail
+          python archive_ensemble_members.py --out ensemble_archive | tee archive.log
+          DAY=$(ls ensemble_archive)
+          echo "DAY=$DAY" >> "$GITHUB_ENV"
+          {
+            echo "### Ensemble members saved for $DAY"
+            echo '```'
+            ls -l "ensemble_archive/$DAY"
+            grep -v '^  ' archive.log || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload to the monthly release
+        if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="ensemble-archive-${DAY:0:7}"
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --prerelease --target "$GITHUB_SHA" \
+              --title "Ensemble member archive ${DAY:0:7}" \
+              --notes "Daily ensemble weather member forecasts for the load-model cities, saved by the Ensemble Member Archive workflow. One Parquet file per model per day, plus a manifest per day. Data: Open-Meteo (CC BY 4.0) from ECMWF, NOAA and Google WeatherNext."
+          fi
+          cd "ensemble_archive/$DAY"
+          mv manifest.json "manifest_${DAY//-/}.json"
+          gh release upload "$TAG" ./* --clobber
+          gh release view "$TAG" --json assets --jq '.assets | length'
+
+      - uses: actions/upload-artifact@v4
+        if: github.ref != 'refs/heads/master'
+        with:
+          name: ensemble-archive
+          path: ensemble_archive/
+          retention-days: 7
