@@ -37,7 +37,7 @@
         "error": "400 {\"error\":true,\"reason\":\"Parameter 'start_date' is out of allowed range from 2026-09-18 to 2027-01-24\"}"
       },
       "2026-04-06": {
-        "error": "400 {\"reason\":\"Parameter 'start_date' is out of allowed range from 2026-09-18 to 2027-01-24\",\"error\":true}"
+        "error": "400 {\"error\":true,\"reason\":\"Parameter 'start_date' is out of allowed range from 2026-09-18 to 2027-01-24\"}"
       },
       "2026-07-06": {
         "error": "400 {\"error\":true,\"reason\":\"Parameter 'start_date' is out of allowed range from 2026-09-18 to 2027-01-24\"}"
@@ -61,12 +61,12 @@
       }
     },
     "plain_history_jul": {
-      "error": "400 {\"error\":true,\"reason\":\"Parameter 'start_date' is out of allowed range from 2026-09-18 to 2027-01-24\"}"
+      "error": "400 {\"reason\":\"Parameter 'start_date' is out of allowed range from 2026-09-18 to 2027-01-24\",\"error\":true}"
     }
   },
   "ensemble|google_weathernext2_ensemble_mean_seamless": {
     "daily_all": {
-      "error": "400 {\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2_ensemble_mean_seamless\",\"error\":true}"
+      "error": "400 {\"error\":true,\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2_ensemble_mean_seamless\"}"
     },
     "daily_core": {
       "error": "400 {\"error\":true,\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2_ensemble_mean_seamless\"}"
@@ -132,10 +132,10 @@
         "error": "400 {\"reason\":\"Parameter 'start_date' is out of allowed range from 2026-09-18 to 2027-01-24\",\"error\":true}"
       },
       "2026-04-06": {
-        "error": "400 {\"reason\":\"Parameter 'start_date' is out of allowed range from 2026-09-18 to 2027-01-24\",\"error\":true}"
+        "error": "400 {\"error\":true,\"reason\":\"Parameter 'start_date' is out of allowed range from 2026-09-18 to 2027-01-24\"}"
       },
       "2026-07-06": {
-        "error": "400 {\"error\":true,\"reason\":\"Parameter 'start_date' is out of allowed range from 2026-09-18 to 2027-01-24\"}"
+        "error": "400 {\"reason\":\"Parameter 'start_date' is out of allowed range from 2026-09-18 to 2027-01-24\",\"error\":true}"
       },
       "2026-11-02": {
         "lead1": 0.0,
@@ -164,10 +164,10 @@
   },
   "ensemble|google_weathernext2": {
     "daily_all": {
-      "error": "400 {\"error\":true,\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2\"}"
+      "error": "400 {\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2\",\"error\":true}"
     },
     "daily_core": {
-      "error": "400 {\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2\",\"error\":true}"
+      "error": "400 {\"error\":true,\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2\"}"
     }
   },
   "previous_runs|google_weathernext2_ensemble_mean": {
@@ -279,27 +279,27 @@
   },
   "previous_runs|google_weathernext2_ensemble_mean_seamless": {
     "daily_all": {
-      "error": "400 {\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2_ensemble_mean_seamless\",\"error\":true}"
+      "error": "400 {\"error\":true,\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2_ensemble_mean_seamless\"}"
     },
     "daily_core": {
-      "error": "400 {\"error\":true,\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2_ensemble_mean_seamless\"}"
+      "error": "400 {\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2_ensemble_mean_seamless\",\"error\":true}"
     },
     "history": {
       "2026-03-02": {
         "error": "400 {\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2_ensemble_mean_seamless\",\"error\":true}"
       },
       "2026-04-06": {
-        "error": "400 {\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2_ensemble_mean_seamless\",\"error\":true}"
+        "error": "400 {\"error\":true,\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2_ensemble_mean_seamless\"}"
       },
       "2026-07-06": {
-        "error": "400 {\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2_ensemble_mean_seamless\",\"error\":true}"
+        "error": "400 {\"error\":true,\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2_ensemble_mean_seamless\"}"
       },
       "2026-11-02": {
         "error": "400 {\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2_ensemble_mean_seamless\",\"error\":true}"
       }
     },
     "plain_history_jul": {
-      "error": "400 {\"error\":true,\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2_ensemble_mean_seamless\"}"
+      "error": "400 {\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2_ensemble_mean_seamless\",\"error\":true}"
     }
   },
   "previous_runs|google_weathernext2_mean": {
@@ -314,13 +314,13 @@
         "error": "400 {\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2_mean\",\"error\":true}"
       },
       "2026-04-06": {
-        "error": "400 {\"error\":true,\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2_mean\"}"
+        "error": "400 {\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2_mean\",\"error\":true}"
       },
       "2026-07-06": {
         "error": "400 {\"error\":true,\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2_mean\"}"
       },
       "2026-11-02": {
-        "error": "400 {\"error\":true,\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2_mean\"}"
+        "error": "400 {\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2_mean\",\"error\":true}"
       }
     },
     "plain_history_jul": {
@@ -528,11 +528,11 @@
       "error": "400 {\"error\":true,\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2\"}"
     },
     "daily_core": {
-      "error": "400 {\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2\",\"error\":true}"
+      "error": "400 {\"error\":true,\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2\"}"
     },
     "history": {
       "2026-03-02": {
-        "error": "400 {\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2\",\"error\":true}"
+        "error": "400 {\"error\":true,\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2\"}"
       },
       "2026-04-06": {
         "error": "400 {\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2\",\"error\":true}"
@@ -541,7 +541,7 @@
         "error": "400 {\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2\",\"error\":true}"
       },
       "2026-11-02": {
-        "error": "400 {\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2\",\"error\":true}"
+        "error": "400 {\"error\":true,\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2\"}"
       }
     },
     "plain_history_jul": {
@@ -586,7 +586,7 @@
         "error": "400 {\"error\":true,\"reason\":\"Parameter 'start_date' is out of allowed range from 2026-09-18 to 2027-01-04\"}"
       },
       "2026-04-06": {
-        "error": "400 {\"error\":true,\"reason\":\"Parameter 'start_date' is out of allowed range from 2026-09-18 to 2027-01-04\"}"
+        "error": "400 {\"reason\":\"Parameter 'start_date' is out of allowed range from 2026-09-18 to 2027-01-04\",\"error\":true}"
       },
       "2026-07-06": {
         "error": "400 {\"reason\":\"Parameter 'start_date' is out of allowed range from 2026-09-18 to 2027-01-04\",\"error\":true}"
@@ -610,15 +610,15 @@
       }
     },
     "plain_history_jul": {
-      "error": "400 {\"error\":true,\"reason\":\"Parameter 'start_date' is out of allowed range from 2026-09-18 to 2027-01-04\"}"
+      "error": "400 {\"reason\":\"Parameter 'start_date' is out of allowed range from 2026-09-18 to 2027-01-04\",\"error\":true}"
     }
   },
   "forecast|google_weathernext2_ensemble_mean_seamless": {
     "daily_all": {
-      "error": "400 {\"error\":true,\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2_ensemble_mean_seamless\"}"
+      "error": "400 {\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2_ensemble_mean_seamless\",\"error\":true}"
     },
     "daily_core": {
-      "error": "400 {\"error\":true,\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2_ensemble_mean_seamless\"}"
+      "error": "400 {\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2_ensemble_mean_seamless\",\"error\":true}"
     }
   },
   "forecast|google_weathernext2_mean": {
@@ -678,7 +678,7 @@
     },
     "history": {
       "2026-03-02": {
-        "error": "400 {\"reason\":\"Parameter 'start_date' is out of allowed range from 2026-09-18 to 2027-01-04\",\"error\":true}"
+        "error": "400 {\"error\":true,\"reason\":\"Parameter 'start_date' is out of allowed range from 2026-09-18 to 2027-01-04\"}"
       },
       "2026-04-06": {
         "error": "400 {\"reason\":\"Parameter 'start_date' is out of allowed range from 2026-09-18 to 2027-01-04\",\"error\":true}"
@@ -708,7 +708,7 @@
       }
     },
     "plain_history_jul": {
-      "error": "400 {\"reason\":\"Parameter 'start_date' is out of allowed range from 2026-09-18 to 2027-01-04\",\"error\":true}"
+      "error": "400 {\"error\":true,\"reason\":\"Parameter 'start_date' is out of allowed range from 2026-09-18 to 2027-01-04\"}"
     }
   },
   "forecast|google_weathernext2": {
@@ -723,6 +723,6 @@
     "temperature_2m": 1.0
   },
   "historical_forecast|google_weathernext2_ensemble_mean_seamless": {
-    "error": "400 {\"error\":true,\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2_ensemble_mean_seamless\"}"
+    "error": "400 {\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2_ensemble_mean_seamless\",\"error\":true}"
   }
 }
