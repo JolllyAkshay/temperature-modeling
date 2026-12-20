@@ -11,8 +11,6 @@ PJM: window 2026-06-07 .. 2026-12-13 (190 days), 13 locations, load for 190 of t
     [9/13] Toledo OH: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless,google_weathernext2_ensemble_mean
     [10/13] Indianapolis IN: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless,google_weathernext2_ensemble_mean
     [11/13] Charlotte NC: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless,google_weathernext2_ensemble_mean
-      pacing: waiting 18 s (used 943 weighted calls so far)
-      pacing: waiting 1 s (used 957 weighted calls so far)
     [12/13] Pittsburgh PA: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless,google_weathernext2_ensemble_mean
     [13/13] Chicago IL: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless,google_weathernext2_ensemble_mean
 
@@ -20,8 +18,6 @@ ERCOT: window 2026-06-07 .. 2026-12-13 (190 days), 12 locations, load for 190 of
     [1/12] Houston TX: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless,google_weathernext2_ensemble_mean
     [2/12] Dallas TX: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless,google_weathernext2_ensemble_mean
     [3/12] Austin TX: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless,google_weathernext2_ensemble_mean
-      pacing: waiting 8 s (used 1386 weighted calls so far)
-      pacing: waiting 1 s (used 1400 weighted calls so far)
     [4/12] San Antonio TX: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless,google_weathernext2_ensemble_mean
     [5/12] Fort Worth TX: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless,google_weathernext2_ensemble_mean
     [6/12] Waco TX: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless,google_weathernext2_ensemble_mean
@@ -30,8 +26,6 @@ ERCOT: window 2026-06-07 .. 2026-12-13 (190 days), 12 locations, load for 190 of
     [9/12] Beaumont TX: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless,google_weathernext2_ensemble_mean
     [10/12] Midland TX: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless,google_weathernext2_ensemble_mean
     [11/12] Amarillo TX: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless,google_weathernext2_ensemble_mean
-      pacing: waiting 9 s (used 2057 weighted calls so far)
-      pacing: waiting 2 s (used 2071 weighted calls so far)
     [12/12] Laredo TX: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless,google_weathernext2_ensemble_mean
 
 MISO: window 2026-06-07 .. 2026-12-13 (190 days), 12 locations, load for 190 of them
@@ -39,141 +33,76 @@ MISO: window 2026-06-07 .. 2026-12-13 (190 days), 12 locations, load for 190 of 
     [2/12] Detroit MI: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless,google_weathernext2_ensemble_mean
     [3/12] Minneapolis MN: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless,google_weathernext2_ensemble_mean
     [4/12] Milwaukee WI: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless,google_weathernext2_ensemble_mean
-      pacing: waiting 5 s (used 2529 weighted calls so far)
-      pacing: waiting 1 s (used 2543 weighted calls so far)
     [5/12] St. Louis MO: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless,google_weathernext2_ensemble_mean
-      pacing: waiting 2 s (used 2586 weighted calls so far)
     [6/12] New Orleans LA: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless,google_weathernext2_ensemble_mean
     [7/12] Memphis TN: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless,google_weathernext2_ensemble_mean
     [8/12] Kansas City MO: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless,google_weathernext2_ensemble_mean
     [9/12] Des Moines IA: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless,google_weathernext2_ensemble_mean
-      pacing: waiting 2 s (used 2929 weighted calls so far)
-      pacing: waiting 3 s (used 2971 weighted calls so far)
     [10/12] Grand Rapids MI: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless,google_weathernext2_ensemble_mean
-      pacing: waiting 21 s (used 3000 weighted calls so far)
-      pacing: waiting 2976 s (used 3000 weighted calls so far)
-      pacing: waiting 9 s (used 3071 weighted calls so far)
     [11/12] Little Rock AR: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless,google_weathernext2_ensemble_mean
-      pacing: waiting 8 s (used 3086 weighted calls so far)
-      pacing: waiting 5 s (used 3114 weighted calls so far)
-      pacing: waiting 28 s (used 3157 weighted calls so far)
     [12/12] Fargo ND: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless,google_weathernext2_ensemble_mean
 
 CAISO: window 2026-06-07 .. 2026-12-13 (190 days), 12 locations, load for 190 of them
-      pacing: waiting 20 s (used 3243 weighted calls so far)
     [1/12] Los Angeles CA: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless,google_weathernext2_ensemble_mean
-      pacing: waiting 16 s (used 3286 weighted calls so far)
-      pacing: waiting 28 s (used 3329 weighted calls so far)
     [2/12] Riverside CA: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless,google_weathernext2_ensemble_mean
-      pacing: waiting 6 s (used 3343 weighted calls so far)
-      pacing: waiting 7 s (used 3371 weighted calls so far)
-      pacing: waiting 10 s (used 3414 weighted calls so far)
     [3/12] San Francisco CA: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless,google_weathernext2_ensemble_mean
-      pacing: waiting 19 s (used 3457 weighted calls so far)
-      pacing: waiting 39 s (used 3500 weighted calls so far)
     [4/12] San Diego CA: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless,google_weathernext2_ensemble_mean
     [5/12] Sacramento CA: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless,google_weathernext2_ensemble_mean
     [6/12] San Jose CA: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless,google_weathernext2_ensemble_mean
     [7/12] Fresno CA: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless,google_weathernext2_ensemble_mean
     [8/12] Bakersfield CA: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless,google_weathernext2_ensemble_mean
     [9/12] Ventura CA: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless,google_weathernext2_ensemble_mean
-      pacing: waiting 6 s (used 3943 weighted calls so far)
-      pacing: waiting 1 s (used 3957 weighted calls so far)
     [10/12] Stockton CA: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless,google_weathernext2_ensemble_mean
     [11/12] Palm Springs CA: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless,google_weathernext2_ensemble_mean
     [12/12] Santa Barbara CA: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless,google_weathernext2_ensemble_mean
 
 NYISO: window 2026-06-07 .. 2026-12-13 (190 days), 11 locations, load for 190 of them
-      pacing: waiting 2 s (used 4243 weighted calls so far)
     [1/11] New York City NY: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless,google_weathernext2_ensemble_mean
-      pacing: waiting 3 s (used 4286 weighted calls so far)
-      pacing: waiting 3 s (used 4329 weighted calls so far)
     [2/11] Long Island NY: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless,google_weathernext2_ensemble_mean
-      pacing: waiting 6 s (used 4371 weighted calls so far)
-      pacing: waiting 8 s (used 4386 weighted calls so far)
-      pacing: waiting 3 s (used 4414 weighted calls so far)
-      pacing: waiting 7 s (used 4443 weighted calls so far)
     [3/11] Westchester NY: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless,google_weathernext2_ensemble_mean
-      pacing: waiting 2 s (used 4500 weighted calls so far)
     [4/11] Albany NY: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless,google_weathernext2_ensemble_mean
-      pacing: waiting 5 s (used 4586 weighted calls so far)
-      pacing: waiting 18 s (used 4614 weighted calls so far)
     [5/11] Buffalo NY: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless,google_weathernext2_ensemble_mean
-      pacing: waiting 6 s (used 4657 weighted calls so far)
-      pacing: waiting 14 s (used 4700 weighted calls so far)
     [6/11] Rochester NY: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless,google_weathernext2_ensemble_mean
     [7/11] Syracuse NY: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless,google_weathernext2_ensemble_mean
     [8/11] Binghamton NY: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless,google_weathernext2_ensemble_mean
-      pacing: waiting 6 s (used 4957 weighted calls so far)
     [9/11] Plattsburgh NY: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless,google_weathernext2_ensemble_mean
-      pacing: waiting 7 s (used 5043 weighted calls so far)
     [10/11] Utica NY: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless,google_weathernext2_ensemble_mean
-      pacing: waiting 9 s (used 5057 weighted calls so far)
-      pacing: waiting 7 s (used 5086 weighted calls so far)
-      pacing: waiting 6 s (used 5114 weighted calls so far)
-      pacing: waiting 16 s (used 5129 weighted calls so far)
     [11/11] Poughkeepsie NY: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless,google_weathernext2_ensemble_mean
 
 ISONE: window 2026-06-07 .. 2026-12-13 (190 days), 12 locations, load for 190 of them
     [1/12] Boston MA: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless,google_weathernext2_ensemble_mean
-      pacing: waiting 8 s (used 5300 weighted calls so far)
     [2/12] Worcester MA: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless,google_weathernext2_ensemble_mean
-      pacing: waiting 6 s (used 5386 weighted calls so far)
     [3/12] Springfield MA: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless,google_weathernext2_ensemble_mean
-      pacing: waiting 7 s (used 5471 weighted calls so far)
     [4/12] Hartford CT: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless,google_weathernext2_ensemble_mean
-      pacing: waiting 6 s (used 5529 weighted calls so far)
-      pacing: waiting 4 s (used 5557 weighted calls so far)
-      pacing: waiting 18 s (used 5557 weighted calls so far)
     [5/12] Bridgeport CT: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless,google_weathernext2_ensemble_mean
-      pacing: waiting 2 s (used 5586 weighted calls so far)
     [6/12] Providence RI: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless,google_weathernext2_ensemble_mean
-      pacing: waiting 9 s (used 5729 weighted calls so far)
     [7/12] Manchester NH: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless,google_weathernext2_ensemble_mean
     [8/12] Burlington VT: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless,google_weathernext2_ensemble_mean
     [9/12] Portland ME: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless,google_weathernext2_ensemble_mean
-      pacing: waiting 4 s (used 5971 weighted calls so far)
     [10/12] Bangor ME: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless,google_weathernext2_ensemble_mean
-      pacing: waiting 23 s (used 6000 weighted calls so far)
-      pacing: waiting 2976 s (used 6000 weighted calls so far)
-      pacing: waiting 19 s (used 6071 weighted calls so far)
     [11/12] Concord NH: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless,google_weathernext2_ensemble_mean
-      pacing: waiting 8 s (used 6086 weighted calls so far)
-      pacing: waiting 5 s (used 6114 weighted calls so far)
-      pacing: waiting 36 s (used 6157 weighted calls so far)
     [12/12] New Haven CT: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless,google_weathernext2_ensemble_mean
 
 SPP: window 2026-06-07 .. 2026-12-13 (190 days), 14 locations, load for 190 of them
-      pacing: waiting 35 s (used 6243 weighted calls so far)
     [1/14] Oklahoma City OK: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless,google_weathernext2_ensemble_mean
-      pacing: waiting 17 s (used 6286 weighted calls so far)
-      pacing: waiting 28 s (used 6329 weighted calls so far)
     [2/14] Tulsa OK: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless,google_weathernext2_ensemble_mean
-      pacing: waiting 6 s (used 6343 weighted calls so far)
-      pacing: waiting 7 s (used 6371 weighted calls so far)
-      pacing: waiting 9 s (used 6414 weighted calls so far)
     [3/14] Wichita KS: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless,google_weathernext2_ensemble_mean
-      pacing: waiting 19 s (used 6457 weighted calls so far)
-      pacing: waiting 39 s (used 6500 weighted calls so far)
     [4/14] Kansas City KS: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless,google_weathernext2_ensemble_mean
-      pacing: waiting 7 s (used 6586 weighted calls so far)
     [5/14] Omaha NE: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless,google_weathernext2_ensemble_mean
     [6/14] Little Rock AR: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless,google_weathernext2_ensemble_mean
-      pacing: waiting 6 s (used 6714 weighted calls so far)
     [7/14] Springfield MO: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless,google_weathernext2_ensemble_mean
-      pacing: waiting 10 s (used 6800 weighted calls so far)
     [8/14] Lincoln NE: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless,google_weathernext2_ensemble_mean
-      pacing: waiting 11 s (used 6929 weighted calls so far)
     [9/14] Amarillo TX: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless,google_weathernext2_ensemble_mean
-      pacing: waiting 7 s (used 6943 weighted calls so far)
-      pacing: waiting 12 s (used 7014 weighted calls so far)
     [10/14] Lubbock TX: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless,google_weathernext2_ensemble_mean
     [11/14] Sioux Falls SD: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless,google_weathernext2_ensemble_mean
-      pacing: waiting 8 s (used 7186 weighted calls so far)
     [12/14] Fargo ND: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless,google_weathernext2_ensemble_mean
-      pacing: waiting 4 s (used 7243 weighted calls so far)
     [13/14] Billings MT: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless,google_weathernext2_ensemble_mean
     [14/14] Albuquerque NM: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless,google_weathernext2_ensemble_mean
+    PJM level factors: 92 of 92 days, mean 1.017
+    ERCOT level factors: 92 of 92 days, mean 1.037
+    MISO level factors: 92 of 92 days, mean 1.013
+    NYISO level factors: 92 of 92 days, mean 0.978
+    SPP level factors: 92 of 92 days, mean 1.018
 WeatherNext 2 in the weather blend: backtest, leads 1-7
 Live weights: {'best_match': 0.798, 'ecmwf_ifs025': 1.267, 'ecmwf_aifs025_single': 1.225, 'gem_seamless': 0.71}
 Refit without WN2: {'best_match': 0.513, 'ecmwf_ifs025': 0.909, 'ecmwf_aifs025_single': 1.731, 'gem_seamless': 0.847}
@@ -191,6 +120,14 @@ caiso     92  5.137               2.886               3.008               3.085 
 nyiso     92  4.050               3.978               3.963               3.924               3.789               3.924               3.873             
 isone     92  4.752               4.752               4.773               4.715               4.520               4.693               4.661             
 spp       92  3.046               3.206               3.188               3.663               3.571               3.252               3.275             
+
+Load MAPE %, second half, with the live level correction, average of leads 1-7
+grid    days  best_match          live_blend          refit_without_wn2   wn2                 wn2_bc              live_plus_wn2       refit_with_wn2    
+pjm       92  2.927               2.406               2.378               2.455               2.454               2.355               2.332             
+ercot     92  3.207               2.489               2.465               2.949               2.722               2.430               2.523             
+miso      92  2.211               2.102               2.135               2.296               2.249               2.125               2.155             
+nyiso     92  2.918               2.714               2.690               2.671               2.723               2.705               2.670             
+spp       92  2.906               2.524               2.485               2.746               2.743               2.543               2.521             
 
 Weather MAE (F), second half, average of leads 1-7, by arm
 grid    days  best_match          live_blend          refit_without_wn2   wn2                 wn2_bc              live_plus_wn2       refit_with_wn2    

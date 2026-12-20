@@ -16,6 +16,14 @@ nyiso     92  4.050               3.978               3.963               3.924 
 isone     92  4.752               4.752               4.773               4.715               4.520               4.693               4.661             
 spp       92  3.046               3.206               3.188               3.663               3.571               3.252               3.275             
 
+Load MAPE %, second half, with the live level correction, average of leads 1-7
+grid    days  best_match          live_blend          refit_without_wn2   wn2                 wn2_bc              live_plus_wn2       refit_with_wn2    
+pjm       92  2.927               2.406               2.378               2.455               2.454               2.355               2.332             
+ercot     92  3.207               2.489               2.465               2.949               2.722               2.430               2.523             
+miso      92  2.211               2.102               2.135               2.296               2.249               2.125               2.155             
+nyiso     92  2.918               2.714               2.690               2.671               2.723               2.705               2.670             
+spp       92  2.906               2.524               2.485               2.746               2.743               2.543               2.521             
+
 Weather MAE (F), second half, average of leads 1-7, by arm
 grid    days  best_match          live_blend          refit_without_wn2   wn2                 wn2_bc              live_plus_wn2       refit_with_wn2    
 pjm       92  1.519               1.093               1.109               0.981               1.357               0.941               0.900             
