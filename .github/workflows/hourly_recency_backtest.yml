@@ -1,0 +1,125 @@
+name: Hourly Recency Backtest
+
+# Trains hourly load models with and without recent-hours weather for all 7
+# grids and scores them at leads 1, 3 and 7 against the current daily model
+# (refit on the same training days) and each operator's day-ahead forecast.
+# Writes results/hourly_recency/ and, on a non-default branch, commits them.
+#
+# Manual, or when the script changes on its PR branch. Never scheduled. It only
+# reads from the HuggingFace Space (training files), EIA-930 (EIA_API_KEY) and
+# Open-Meteo, and stops at a fixed budget of Open-Meteo calls so the scheduled
+# forecast refresh keeps its share of the free allowance. Responses are cached
+# between runs, so a rerun resumes.
+
+on:
+  workflow_dispatch:
+    inputs:
+      max_calls:
+        description: "Open-Meteo weighted-call budget for this run"
+        default: "5200"
+  push:
+    branches: [hourly-recency-models]
+    paths:
+      - hourly_recency_model.py
+      - tests/test_hourly_recency_model.py
+      - .github/workflows/hourly_recency_backtest.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: hourly-recency-backtest
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt pytest
+
+      - name: Unit tests
+        run: python -m pytest -q tests/test_hourly_recency_model.py
+
+      - name: Restore cached Open-Meteo and EIA responses
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            api_cache/hourly_recency
+            api_cache/official_benchmark
+          key: hourly-recency-${{ github.run_id }}
+          restore-keys: hourly-recency-
+
+      - name: Download the daily models' training files from HuggingFace Space
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          mkdir -p api_cache results/hourly_recency
+          python - <<'PY'
+          import os
+          from huggingface_hub import hf_hub_download
+          from huggingface_hub.utils import EntryNotFoundError
+          repo, token = "JollyAkshay/grid-dashboard", os.environ["HF_TOKEN"]
+          for iso in ["pjm", "ercot", "miso", "caiso", "nyiso", "isone", "spp"]:
+              name = f"{iso}_load_training.json"
+              try:
+                  hf_hub_download(repo_id=repo, repo_type="space",
+                                  filename="api_cache/" + name, local_dir=".", token=token)
+                  print("got", name)
+              except EntryNotFoundError:
+                  print("missing", name)
+          PY
+
+      - name: Backtest
+        env:
+          EIA_API_KEY: ${{ secrets.EIA_API_KEY }}
+        run: |
+          set -o pipefail
+          python hourly_recency_model.py \
+            --max-calls "${{ github.event.inputs.max_calls || '5200' }}" \
+            2>&1 | tee results/hourly_recency/run_log.txt
+          if [ -f results/hourly_recency/report.txt ]; then
+            { echo '```'; cat results/hourly_recency/report.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Save responses for the next run
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            api_cache/hourly_recency
+            api_cache/official_benchmark
+          key: hourly-recency-${{ github.run_id }}
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hourly-recency-results
+          path: results/hourly_recency/
+
+      - name: Commit results to the branch
+        if: always() && github.ref != format('refs/heads/{0}', github.event.repository.default_branch)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results/hourly_recency/
+          git diff --cached --quiet && exit 0
+          git commit -m "Add hourly recency backtest results [skip ci]"
+          git pull --rebase -q || true
+          git push
