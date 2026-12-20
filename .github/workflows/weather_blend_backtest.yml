@@ -1,0 +1,129 @@
+name: Weather Blend Backtest
+
+# Runs backtest_weather_blend.py where its inputs are reachable: the trained
+# models (HuggingFace Space) and Open-Meteo. Writes results/weather_blend/
+# and, on a non-default branch, commits them back.
+#
+# Manual, or when the backtest changes on its PR branch. Never scheduled. It
+# only downloads from the Space, and it stops at a fixed budget of Open-Meteo
+# calls so the scheduled forecast refresh keeps its share of the free daily
+# allowance. Responses are cached between runs, so a rerun resumes.
+
+on:
+  workflow_dispatch:
+    inputs:
+      max_calls:
+        description: "Open-Meteo weighted-call budget for this run"
+        default: "5500"
+  push:
+    branches: [weather-model-blend]
+    paths:
+      - backtest_weather_blend.py
+      - .github/workflows/weather_blend_backtest.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: weather-blend-backtest
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Restore cached Open-Meteo responses
+        uses: actions/cache/restore@v4
+        with:
+          path: api_cache/weather_blend
+          key: weather-blend-${{ github.run_id }}
+          restore-keys: weather-blend-
+
+      - name: Download models and training data from HuggingFace Space
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          mkdir -p api_cache results/weather_blend
+          python - <<'PY'
+          import os
+          from huggingface_hub import hf_hub_download
+          from huggingface_hub.utils import EntryNotFoundError
+          repo, token = "JollyAkshay/grid-dashboard", os.environ["HF_TOKEN"]
+          for iso in ["pjm", "ercot", "miso", "caiso", "nyiso", "isone", "spp"]:
+              for name in (f"{iso}_load_model.pkl", f"{iso}_load_training.json"):
+                  try:
+                      hf_hub_download(repo_id=repo, repo_type="space",
+                                      filename="api_cache/" + name, local_dir=".", token=token)
+                      print("got", name)
+                  except EntryNotFoundError:
+                      print("missing", name)
+          PY
+
+      - name: Check the live blend request (one location per grid)
+        run: |
+          python - <<'PY' 2>&1 | tee results/weather_blend/live_check.txt
+          import sys, requests
+          sys.path.insert(0, "src")
+          from importlib import import_module
+          from temperature_modeling import weather_blend as wb
+          s = requests.Session(); s.headers["User-Agent"] = "temperature-modeling-check/1.0"
+          print("models:", wb.models())
+          for iso in ["pjm", "ercot", "miso", "caiso", "nyiso", "isone", "spp"]:
+              loc = getattr(import_module(f"temperature_modeling.{iso}"), f"{iso.upper()}_LOAD_LOCATIONS")[0]
+              try:
+                  got = wb.fetch_models(loc["lat"], loc["lon"], s, wb.models())
+                  days = {m: {k: sum(v is not None for v in vals) for k, vals in ser.items()}
+                          for m, ser in (got or {}).get("models", {}).items()}
+                  print(iso, loc["label"], days)
+              except Exception as exc:
+                  print(iso, loc["label"], "FAILED", exc)
+          PY
+
+      - name: Backtest
+        run: |
+          python backtest_weather_blend.py \
+            --max-calls "${{ github.event.inputs.max_calls || '5500' }}" \
+            2>&1 | tee results/weather_blend/run_log.txt
+
+      - name: Save Open-Meteo responses for the next run
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: api_cache/weather_blend
+          key: weather-blend-${{ github.run_id }}
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: weather-blend-results
+          path: results/weather_blend/
+
+      - name: Commit results to the branch
+        if: always() && github.ref != format('refs/heads/{0}', github.event.repository.default_branch)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results/weather_blend/
+          git diff --cached --quiet && exit 0
+          git commit -m "Add weather blend backtest results [skip ci]"
+          git pull --rebase -q || true
+          git push

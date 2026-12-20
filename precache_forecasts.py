@@ -42,6 +42,7 @@ from temperature_modeling.pjm_load import (
     _MODEL_PATH as _PJM_MODEL_PATH,
 )
 from temperature_modeling import level_correction
+from temperature_modeling import weather_blend
 from temperature_modeling.net_load import fetch_net_load_forecast
 from temperature_modeling.price_forecast import forecast_prices
 
@@ -200,6 +201,16 @@ def _fetch_one(label, lat, lon, session, forecast_days=15, past_days=0):
         return None
 
 
+def _fetch_blend(loc, session, model_ids):
+    """The other weather models' daily forecast for one location, or None."""
+    try:
+        return weather_blend.fetch_models(loc["lat"], loc["lon"], session, model_ids)
+    except Exception as exc:
+        log.warning("Weather blend fetch failed for %s (%s); keeping %s only",
+                    loc["label"], exc, weather_blend.BASE_MODEL)
+        return None
+
+
 def _past_weather(past: dict) -> dict:
     """{date: {"hi_c", "lo_c", "apparent_hi_c", "dewpoint_c", "wind_kph"}}
     from the "past" part of a _fetch_one result."""
@@ -266,27 +277,54 @@ def generate_cache(iso, cfg):
         futs = {pool.submit(_fetch_one, loc["label"], loc["lat"], loc["lon"], session,
                             past_days=past_days): loc
                 for loc in locations}
-        for fut in as_completed(futs):
-            res = fut.result()
-            if not res:
-                continue
-            label   = res["label"]
-            loc_hi  = _f_to_c(res["hi"])
-            loc_lo  = _f_to_c(res["lo"])
-            loc_avg = [(h + l) / 2 if h and l else None for h, l in zip(loc_hi, loc_lo)]
-            avg_c[label] = loc_avg
-            hi_c[label]  = loc_hi
-            lo_c[label]  = loc_lo
-            if res.get("apparent_hi"):
-                apparent_hi_c[label] = _f_to_c(res["apparent_hi"])
-            if res.get("dewpoint_hi"):
-                dewpoint_c[label] = _f_to_c(res["dewpoint_hi"])  # °F → °C
-            if res.get("wind_kph"):
-                wind_kph[label] = res["wind_kph"]  # already km/h
-            if res.get("past"):
-                past_weather[label] = _past_weather(res["past"])
-            if forecast_dates_strs is None:
-                forecast_dates_strs = res["dates"][:15]
+        base_results = [fut.result() for fut in as_completed(futs)]
+    base_results = [r for r in base_results if r]
+
+    # Weather-model blend (see temperature_modeling/weather_blend.py): one
+    # more request per location for the other models; on any failure the
+    # location keeps its single-model forecast.
+    blend_ids = weather_blend.models() if weather_blend.enabled() else ()
+    blend_counts: dict = {}
+    if blend_ids and base_results:
+        loc_by_label = {loc["label"]: loc for loc in locations}
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            bfuts = {pool.submit(_fetch_blend, loc_by_label[r["label"]], session, blend_ids): r
+                     for r in base_results if r["label"] in loc_by_label}
+            extra_by_label = {}
+            for fut in as_completed(bfuts):
+                extra_by_label[bfuts[fut]["label"]] = fut.result()
+        blended = []
+        for r in base_results:
+            b = weather_blend.blend_location(r, extra_by_label.get(r["label"]))
+            blend_counts[r["label"]] = b.pop("blend_models", [])
+            blended.append(b)
+        base_results = blended
+        blend_info = weather_blend.summarise(blend_counts, blend_ids)
+        log.info("%s: weather blend %s at %d/%d locations; models per day %s",
+                 iso.upper(), ",".join(blend_info["models"]),
+                 blend_info["locations_blended"], len(base_results),
+                 blend_info["models_per_day"])
+    else:
+        blend_info = {"models": [weather_blend.BASE_MODEL], "locations_blended": 0}
+
+    for res in base_results:
+        label   = res["label"]
+        loc_hi  = _f_to_c(res["hi"])
+        loc_lo  = _f_to_c(res["lo"])
+        loc_avg = [(h + l) / 2 if h and l else None for h, l in zip(loc_hi, loc_lo)]
+        avg_c[label] = loc_avg
+        hi_c[label]  = loc_hi
+        lo_c[label]  = loc_lo
+        if res.get("apparent_hi"):
+            apparent_hi_c[label] = _f_to_c(res["apparent_hi"])
+        if res.get("dewpoint_hi"):
+            dewpoint_c[label] = _f_to_c(res["dewpoint_hi"])  # °F → °C
+        if res.get("wind_kph"):
+            wind_kph[label] = res["wind_kph"]  # already km/h
+        if res.get("past"):
+            past_weather[label] = _past_weather(res["past"])
+        if forecast_dates_strs is None:
+            forecast_dates_strs = res["dates"][:15]
 
     if not avg_c or not forecast_dates_strs:
         log.error("%s: no GFS data — aborting", iso.upper())
@@ -498,6 +536,7 @@ def generate_cache(iso, cfg):
     }
     if level_info is not None:
         result["level_correction"] = level_info
+    result["weather_blend"] = blend_info
 
     cfg["cache_file"].parent.mkdir(parents=True, exist_ok=True)
     cfg["cache_file"].write_text(json.dumps(result))
