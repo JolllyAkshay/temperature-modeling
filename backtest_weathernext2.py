@@ -139,6 +139,38 @@ def prepare_window(client, iso, models, start, end):
     return dict(cfg=cfg, actual=actual, test=test, wx=wx, era5=era5)
 
 
+class Leveled:
+    """The grid's load model with the live level correction applied: every
+    forecast issued on day t is scaled by the factor the live forecast would
+    have computed that day (``level_correction.compute_factor`` over ERA5
+    weather and realized load). The factor doesn't depend on the weather
+    model, so every arm gets the same one."""
+
+    def __init__(self, model, factors, seed):
+        self.model, self.factors, self.seed = model, factors, seed
+
+    def predict_with_uncertainty(self, recent_actual_loads_mw=None, **kw):
+        from temperature_modeling.level_correction import apply_factor
+        if self.seed:
+            kw["recent_actual_loads_mw"] = recent_actual_loads_mw
+        fcs = self.model.predict_with_uncertainty(**kw)
+        t = kw["forecast_dates"][0] - timedelta(days=1)
+        return apply_factor(fcs, self.factors.get(t, 1.0))
+
+
+def level_factors(prep, issue_days):
+    from temperature_modeling import level_correction as lc
+    cfg = prep["cfg"]
+    past = {label: {d: {"hi_c": st[1], "lo_c": st[2]} for d, st in by.items()}
+            for label, by in prep["era5"].items()}
+    actual_gw = {d.isoformat(): v / 1000.0 for d, v in prep["actual"].items()}
+    out = {}
+    for t in issue_days:
+        r = lc.compute_factor(cfg["model"], past, actual_gw, cfg["locations"], cfg["wavg"], t)
+        out[t] = r["factor"]
+    return out
+
+
 def _days(a, b):
     return [a + timedelta(days=i) for i in range((b - a).days + 1)]
 
@@ -237,6 +269,17 @@ def main():
         first, second = halves[iso]
         werr = bt.weather_errors(dict(p, test=second), arms)
         load2 = bt.replay(p, arms, second)
+        leveled = None
+        if window and iso in __import__("temperature_modeling.level_correction",
+                                        fromlist=["x"]).ENABLED_ISOS:
+            facs = level_factors(p, [d - timedelta(days=1) for d in second])
+            model = p["cfg"]["model"]
+            lp = dict(p, cfg=dict(p["cfg"], model=Leveled(model, facs, bt.accepts_seed(model))))
+            leveled = bt.replay(lp, arms, second)
+            vals = [f for f in facs.values() if f != 1.0]
+            print("    %s level factors: %d of %d days, mean %.3f"
+                  % (iso.upper(), len(vals), len(facs),
+                     statistics.mean(vals) if vals else 1.0), flush=True)
         g = {"scored_half": [str(second[0]), str(second[-1])], "n_days": len(second),
              "load_days": sum(d in p["actual"] for d in second),
              "weather_mae_f": {}, "load_second_half": {}}
@@ -244,6 +287,9 @@ def main():
             g["weather_mae_f"][a] = {str(k): (round(statistics.mean(abs(e) for _, e in v), 2)
                                               if v else None) for k, v in werr[a].items()}
             g["load_second_half"][a] = {str(k): bt.metrics(v) for k, v in load2[a].items()}
+            if leveled:
+                g.setdefault("load_second_half_level_corrected", {})[a] = {
+                    str(k): bt.metrics(v) for k, v in leveled[a].items()}
         summary["grids"][iso] = g
 
     (out_dir / "summary.json").write_text(json.dumps(summary, indent=2, default=str),
@@ -278,6 +324,17 @@ def write_report(s, path):
             cells.append("%-18s" % ("%.3f" % m if m is not None else "-"))
         L.append("%-6s %5d  %s" % (iso, g.get("load_days", g["n_days"]), "  ".join(cells)))
     L.append("")
+    lev = {i: g for i, g in s["grids"].items() if g.get("load_second_half_level_corrected")}
+    if lev:
+        L.append("Load MAPE %, second half, with the live level correction, average of leads 1-7")
+        L.append("%-6s %5s  %s" % ("grid", "days", "  ".join("%-18s" % a for a in arms)))
+        for iso, g in lev.items():
+            cells = []
+            for a in arms:
+                m = _avg_mape(g["load_second_half_level_corrected"][a])
+                cells.append("%-18s" % ("%.3f" % m if m is not None else "-"))
+            L.append("%-6s %5d  %s" % (iso, g.get("load_days", g["n_days"]), "  ".join(cells)))
+        L.append("")
     L.append("Weather MAE (F), second half, average of leads 1-7, by arm")
     L.append("%-6s %5s  %s" % ("grid", "days", "  ".join("%-18s" % a for a in arms)))
     for iso, g in s["grids"].items():
