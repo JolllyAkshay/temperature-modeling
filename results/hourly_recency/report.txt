@@ -1,34 +1,13 @@
 Hourly load models with the recency effect: backtest at real lead times
 
 Score window 2025-12-18 .. 2026-12-17; trained on days before 2025-11-13; GFS forecast weather (Open-Meteo previous runs), 6 cities per grid.
-NOTE: pjm skipped: EIA refused pjm 2022-11-09..2022-12-31: EIA HTTP 403 for PJM: <HTML><HEAD>
-<TITLE>Access Denied</TITLE>
-</HEAD><BODY>
-<H
-NOTE: ercot skipped: EIA refused ercot 2022-11-09..2022-12-31: EIA HTTP 403 for ERCO: <HTML><HEAD>
-<TITLE>Access Denied</TITLE>
-</HEAD><BODY>
-<
-NOTE: miso skipped: EIA refused miso 2022-11-09..2022-12-31: EIA HTTP 403 for MISO: <HTML><HEAD>
-<TITLE>Access Denied</TITLE>
-</HEAD><BODY>
-<
-NOTE: caiso skipped: EIA refused caiso 2022-11-09..2022-12-31: EIA HTTP 403 for CISO: <HTML><HEAD>
-<TITLE>Access Denied</TITLE>
-</HEAD><BODY>
-<
-NOTE: nyiso skipped: EIA refused nyiso 2022-11-09..2022-12-31: EIA HTTP 403 for NYIS: <HTML><HEAD>
-<TITLE>Access Denied</TITLE>
-</HEAD><BODY>
-<
-NOTE: isone skipped: EIA refused isone 2022-11-09..2022-12-31: EIA HTTP 403 for ISNE: <HTML><HEAD>
-<TITLE>Access Denied</TITLE>
-</HEAD><BODY>
-<
-NOTE: spp skipped: EIA refused spp 2022-11-09..2022-12-31: EIA HTTP 403 for SWPP: <HTML><HEAD>
-<TITLE>Access Denied</TITLE>
-</HEAD><BODY>
-<
+NOTE: pjm skipped: EIA file EIA930_BALANCE_2022_Jul_Dec.csv: HTTP 403
+NOTE: ercot skipped: EIA file EIA930_BALANCE_2022_Jul_Dec.csv: HTTP 403
+NOTE: miso skipped: EIA file EIA930_BALANCE_2022_Jul_Dec.csv: HTTP 403
+NOTE: caiso skipped: EIA file EIA930_BALANCE_2022_Jul_Dec.csv: HTTP 403
+NOTE: nyiso skipped: EIA file EIA930_BALANCE_2022_Jul_Dec.csv: HTTP 403
+NOTE: isone skipped: EIA file EIA930_BALANCE_2022_Jul_Dec.csv: HTTP 403
+NOTE: spp skipped: EIA file EIA930_BALANCE_2022_Jul_Dec.csv: HTTP 403
 
 Daily-mean MAPE %, as live (level correction on pjm, ercot, miso, nyiso, spp):
   current daily model -> hourly base -> hourly + recency
