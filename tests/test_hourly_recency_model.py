@@ -159,7 +159,7 @@ def test_score_grid_compares_on_common_days():
     assert g["daily_mape"]["hourly_recency_lc"]["1"]["mape"] == pytest.approx(0.0, abs=1e-9)
     assert g["hourly"]["hourly_recency"]["1"]["hourly_mape"] == pytest.approx(1.0)
     assert g["iso_official"]["hourly_mape"] == pytest.approx(2.0)
-    assert g["daily_actuals_vs_eia"]["median_ratio"] == 1.0
+    assert g["days_available"]["daily_current"]["1"] < g["days_available"]["hourly_recency"]["1"]
 
 
 def test_observed_weather_is_renamed_to_day1_columns():
@@ -204,3 +204,23 @@ def test_operator_rows_are_hour_ending():
         (date(2025, 1, 20), date(2025, 1, 31), "2025-01"),
         (date(2025, 2, 1), date(2025, 2, 28), "2025-02"),
         (date(2025, 3, 1), date(2025, 3, 2), "2025-03")]
+
+
+def test_extend_actuals_scales_only_from_before_the_window():
+    own = {date(2025, 1, 1) + timedelta(days=k): 110.0 for k in range(40)}
+    other = {date(2025, 1, 1) + timedelta(days=k): 100.0 for k in range(80)}
+    other[date(2025, 3, 1)] = 50.0
+    cut = date(2025, 2, 10)
+    merged, ratio, n = hr.extend_actuals(own, other, cut)
+    assert ratio == pytest.approx(1.1) and n == 40
+    assert merged[date(2025, 3, 1)] == pytest.approx(55.0)
+    assert merged[date(2025, 1, 5)] == 110.0
+    assert hr.extend_actuals({date(2025, 1, 1): 1.0}, other, cut)[1] is None
+
+
+def test_daily_truth_and_peak_hours():
+    idx = pd.date_range("2025-07-01", periods=24 * 3, freq="h", tz="UTC")
+    load = pd.Series(np.where(idx.hour == 22, 200.0, 100.0), index=idx)
+    t = hr.daily_truth(load, "America/New_York")
+    assert date(2025, 7, 1) in t and t[date(2025, 7, 1)] == pytest.approx(100.0 + 100.0 / 24)
+    assert hr.peak_hours(load, "America/New_York") == {"jul": 18}

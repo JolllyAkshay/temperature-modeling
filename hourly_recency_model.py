@@ -242,6 +242,48 @@ def daily_means(frame, col, min_hours=22):
     return g[col].mean().loc[keep], g["load_mw"].mean().loc[keep]
 
 
+def daily_truth(load, tz, min_hours=22):
+    """Hourly load Series (UTC) -> {local date: mean MW} for near-whole days."""
+    s = load.dropna()
+    if s.empty:
+        return {}
+    d = pd.Series(s.to_numpy(), index=s.index.tz_convert(tz).date)
+    g = d.groupby(level=0)
+    n, m = g.count(), g.mean()
+    return {k: float(m[k]) for k in n.index if n[k] >= min_hours}
+
+
+def extend_actuals(own, other, before):
+    """Fill days missing from `own` with `other` scaled to `own`'s level.
+
+    The scale is the median own/other ratio over days before `before` that
+    both have, so nothing from the scored window sets it. Returns (merged,
+    ratio, days used); ratio None (and own unchanged) without 30 shared days.
+    """
+    shared = [d for d in own if d in other and d < before and other[d] > 0]
+    if len(shared) < 30:
+        return dict(own), None, len(shared)
+    ratio = float(np.median([own[d] / other[d] for d in shared]))
+    merged = {d: v * ratio for d, v in other.items()}
+    merged.update(own)
+    return merged, ratio, len(shared)
+
+
+def peak_hours(load, tz):
+    """Mean local hour-of-day profile's peak hour in January and July."""
+    s = load.dropna()
+    if s.empty:
+        return {}
+    loc = s.index.tz_convert(tz)
+    df = pd.DataFrame({"v": s.to_numpy(), "m": loc.month, "h": loc.hour})
+    out = {}
+    for m, name in ((1, "jan"), (7, "jul")):
+        prof = df[df["m"] == m].groupby("h")["v"].mean()
+        if len(prof) == 24:
+            out[name] = int(prof.idxmax())
+    return out
+
+
 def daily_stats_local(series, tz):
     """Hourly UTC Series -> {local date: (mean, max, min)} for full-ish days."""
     s = series.dropna()
@@ -618,7 +660,7 @@ def _iso_daily_model_bits(iso):
     return wavg, _HERE / "api_cache" / ("%s_load_training.json" % iso)
 
 
-def run_daily_current(iso, frames, locs, test_start, score_start, end):
+def run_daily_current(iso, frames, locs, test_start, score_start, end, load=None):
     """Refit the live daily model on days before test_start and replay it.
 
     Returns ({lead: {target date: MW}}, {date: actual MW}, info) or None.
@@ -629,7 +671,14 @@ def run_daily_current(iso, frames, locs, test_start, score_start, end):
     from retrain_quantile import _load_observations
     from temperature_modeling.pjm_load import LoadCorrectionModel
     obs = _load_observations(str(training))
-    actual = {o.date: float(o.actual_load_mw) for o in obs if o.actual_load_mw}
+    own = {o.date: float(o.actual_load_mw) for o in obs if o.actual_load_mw}
+    # The Space's training files stop months before today, so days after their
+    # last actual use the hourly source's daily means, scaled to the file's
+    # footprint on earlier days, both as truth and as the load the live
+    # forecast would have seen.
+    actual, ratio, n_ratio = own, None, 0
+    if load is not None:
+        actual, ratio, n_ratio = extend_actuals(own, daily_truth(load, TZ[iso]), test_start)
     fit_obs = [o for o in obs if o.date < test_start]
     if len(fit_obs) < 200:
         return None
@@ -698,7 +747,9 @@ def run_daily_current(iso, frames, locs, test_start, score_start, end):
                     preds[k][fc.valid_date] = float(fc.mean_load_mw)
         issue += timedelta(days=1)
     info = {"fit_first": str(fit_obs[0].date), "fit_last": str(fit_obs[-1].date),
-            "fit_days": len(fit_obs)}
+            "fit_days": len(fit_obs), "own_actuals_last": str(max(own)),
+            "extended_with_ratio": None if ratio is None else round(ratio, 4),
+            "ratio_days": n_ratio}
     return preds, actual, info
 
 
@@ -748,6 +799,8 @@ def score_grid(iso, hourly, daily_cur, official, score_start, end):
                   if in_score(d) and d in act}
             per_arm[name] = (raw, lc, act)
         common = set.intersection(*[set(r) for r, _, _ in per_arm.values()]) if per_arm else set()
+        for name, (raw, _, _) in per_arm.items():
+            g.setdefault("days_available", {}).setdefault(name, {})[str(lead)] = len(raw)
         for name, (raw, lc, act) in per_arm.items():
             g["daily_mape"].setdefault(name, {})[str(lead)] = metrics(
                 {d: raw[d] for d in common}, act)
@@ -774,15 +827,6 @@ def score_grid(iso, hourly, daily_cur, official, score_start, end):
                 "peak_mape": daily_peak_mape(f, name),
                 "peak_mape_lc": daily_peak_mape(f, name + "_lc"),
             }
-
-    if daily_cur is not None:
-        common = [d for d in daily_cur[1] if d in actual_h and in_score(d)]
-        if common:
-            r = np.array([daily_cur[1][d] / actual_h[d] for d in common])
-            g["daily_actuals_vs_eia"] = {
-                "n": len(common), "median_ratio": round(float(np.median(r)), 4),
-                "p10": round(float(np.percentile(r, 10)), 4),
-                "p90": round(float(np.percentile(r, 90)), 4)}
 
     # Operator's own day-ahead forecast (lead 1), on the hours it covers.
     if official is not None and len(official):
@@ -863,8 +907,9 @@ def write_report(summary, path):
                                                          for x in (c, b, r))))
         L.append("  %-6s %s" % (iso, "  ".join(cells)))
     L.append("")
-    L.append("Each arm is scored against the series it forecasts (hourly: EIA-930 demand; daily:")
-    L.append("its training file's actuals). daily_actuals_vs_eia in summary.json shows how close they are.")
+    L.append("Each arm is scored against the series it forecasts (hourly: load_source in summary.json; daily:")
+    L.append("its training file's actuals, extended past their last day with the hourly source scaled")
+    L.append("to the file's level on days before the test window; daily_current_fit in summary.json).")
     path.write_text("\n".join(L) + "\n", encoding="utf-8")
 
 
@@ -937,10 +982,18 @@ def main(argv=None):
             print(notes[-1], flush=True)
             continue
         print("  EIA demand %d h, operator forecast %d h" % (len(load), len(official)), flush=True)
+        pre = load[load.index < pd.Timestamp(test_start, tz="UTC")]
+        if pre.notna().sum() < 8760:
+            notes.append("%s skipped: only %d hours of load before %s to train on (%s)"
+                         % (iso, pre.notna().sum(), test_start, LOAD_SOURCE.get(iso)))
+            print(notes[-1], flush=True)
+            continue
         hourly, info = run_hourly(iso, frames, locs, load, test_start, score_start, end)
-        print("  hourly models trained on %d h" % info["train_hours"], flush=True)
+        info["load_peak_local_hour"] = peak_hours(pre, TZ[iso])
+        print("  hourly models trained on %d h; load peaks at local hour %s"
+              % (info["train_hours"], info["load_peak_local_hour"]), flush=True)
         try:
-            daily_cur = run_daily_current(iso, frames, locs, test_start, score_start, end)
+            daily_cur = run_daily_current(iso, frames, locs, test_start, score_start, end, load)
         except Exception as exc:  # keep the hourly results if the replay breaks
             notes.append("%s: daily model replay failed: %s" % (iso, exc))
             daily_cur = None
