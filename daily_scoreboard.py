@@ -35,6 +35,21 @@ from pathlib import Path
 
 import requests
 
+
+
+def _load_iso_actuals():
+    # iso_actuals.py uses only the standard library; load the file directly so
+    # the scoreboard doesn't import the whole package and its dependencies.
+    import importlib.util
+    p = Path(__file__).resolve().parent / "src" / "temperature_modeling" / "iso_actuals.py"
+    spec = importlib.util.spec_from_file_location("iso_actuals", p)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+load_operator_actuals = _load_iso_actuals().load_operator_actuals
+
 from benchmark_official_forecast import (
     EIA_RESPONDENT,
     daily_pairs,
@@ -276,7 +291,14 @@ def cmd_score(args):
         try:
             daily[iso] = fetch_daily(iso, target, session, api_key)
         except SystemExit as exc:
-            print("%s: EIA fetch failed (%s)" % (iso.upper(), exc))
+            print("%s: EIA fetch failed (%s)" % (iso.upper(), str(exc)[:120]))
+        if (daily.get(iso) or {}).get(target) is None:
+            # EIA has refused GitHub runners since 2026-12-18: score against
+            # the operator's own published load (no ISO forecast to compare).
+            gw = load_operator_actuals(iso, args.operator_actuals).get(target)
+            if gw is not None:
+                daily[iso] = {target: (gw * 1000, None)}
+                print("%s: actual load from the operator's own data" % iso.upper())
     rows = score_rows(archive, target, daily)
     history = merge_scoreboard(read_scoreboard(out_dir / "scoreboard.csv"), rows)
     write_scoreboard(out_dir / "scoreboard.csv", history)
@@ -313,6 +335,8 @@ def main(argv=None):
     s = sub.add_parser("score")
     s.add_argument("--date")
     s.add_argument("--dir", default=str(_HERE / "scoreboard"))
+    s.add_argument("--operator-actuals", default=str(_HERE / "api_cache" / "operator_actuals.json"),
+                   help="operator load saved by fetch_operator_actuals.py, used where EIA has none")
     s.set_defaults(fn=cmd_score)
     n = sub.add_parser("snapshot")
     n.add_argument("--caches", default=str(_HERE / "api_cache"))

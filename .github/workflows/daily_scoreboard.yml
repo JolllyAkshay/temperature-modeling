@@ -14,7 +14,10 @@ on:
   pull_request:
     paths:
       - daily_scoreboard.py
+      - fetch_operator_actuals.py
+      - src/temperature_modeling/iso_actuals.py
       - tests/test_daily_scoreboard.py
+      - tests/test_iso_actuals.py
       - .github/workflows/daily_scoreboard.yml
   workflow_dispatch:
 
@@ -37,7 +40,7 @@ jobs:
       - name: Install dependencies
         run: pip install requests pytest huggingface_hub
       - name: Unit tests
-        run: python -m pytest -q tests/test_daily_scoreboard.py tests/test_official_benchmark.py
+        run: python -m pytest -q tests/test_daily_scoreboard.py tests/test_official_benchmark.py tests/test_iso_actuals.py
 
       - name: Restore scoreboard history
         run: |
@@ -65,6 +68,18 @@ jobs:
               except Exception as exc:
                   print(f"::warning::{path} not downloaded ({type(exc).__name__})", flush=True)
           EOF
+
+      - name: Fetch actual loads from the grid operators (fallback for EIA)
+        # EIA has refused GitHub runners since 2026-12-18. gridstatus needs
+        # pandas 2.2 and the app pins pandas 3, so it gets its own virtualenv.
+        continue-on-error: true
+        timeout-minutes: 10
+        env:
+          PJM_API_KEY: ${{ secrets.PJM_API_KEY }}
+        run: |
+          python -m venv /tmp/opvenv
+          /tmp/opvenv/bin/pip install -q gridstatus==0.37.0
+          /tmp/opvenv/bin/python fetch_operator_actuals.py --days 1 --out api_cache/operator_actuals.json
 
       - name: Score yesterday
         env:

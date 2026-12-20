@@ -57,6 +57,18 @@ jobs:
               print(f"  done", flush=True)
           EOF
 
+      - name: Fetch actual loads from the grid operators (fallback for EIA)
+        # EIA has refused GitHub runners since 2026-12-18. gridstatus needs
+        # pandas 2.2 and the app pins pandas 3, so it gets its own virtualenv.
+        continue-on-error: true
+        timeout-minutes: 10
+        env:
+          PJM_API_KEY: ${{ secrets.PJM_API_KEY }}
+        run: |
+          python -m venv /tmp/opvenv
+          /tmp/opvenv/bin/pip install -q gridstatus==0.37.0
+          /tmp/opvenv/bin/python fetch_operator_actuals.py --days 40 --out api_cache/operator_actuals.json
+
       - name: Generate forecast caches
         env:
           EIA_API_KEY: ${{ secrets.EIA_API_KEY }}

@@ -358,6 +358,17 @@ def generate_cache(iso, cfg):
     except Exception:
         log.exception("%s: comparison fetch failed", iso.upper())
 
+    # EIA has refused GitHub runners since 2026-12-18; fill any days it didn't
+    # return from the grid operator's own published load (iso_actuals.py).
+    try:
+        from temperature_modeling import iso_actuals
+        n_op = iso_actuals.fill_missing_actuals(
+            iso, comparison, level_correction.LOOKBACK_DAYS if lc_enabled else 14)
+        log.info("%s: %d actual days from the operator's own data (%d in total)",
+                 iso.upper(), n_op, len(comparison.get("actual", {})))
+    except Exception:
+        log.exception("%s: operator actuals fallback failed", iso.upper())
+
     # Seed the load-autocorrelation lags with the seven actual days ending the
     # day before the forecast window. Without these, load_lag1/load_lag7/
     # rolling7_load all arrive as the 0.0 missing sentinel, and since they are

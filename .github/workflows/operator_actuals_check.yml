@@ -1,0 +1,84 @@
+name: Operator Actuals Check (temporary)
+# Temporary, for the eia-actuals-fix branch only: measures the operators' load
+# against EIA, then runs the forecast refresh with the fallback. Nothing is
+# uploaded to the Space. Removed before merge.
+on:
+  push:
+    branches: [eia-actuals-fix]
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - name: Operator virtualenv
+        run: |
+          python -m venv /tmp/opvenv
+          /tmp/opvenv/bin/pip install -q gridstatus==0.37.0 huggingface_hub
+      - name: SPP file layout
+        continue-on-error: true
+        run: /tmp/opvenv/bin/python diag/spp_peek.py
+      - name: Operator vs EIA, before the block
+        continue-on-error: true
+        run: /tmp/opvenv/bin/python fetch_operator_actuals.py --calibrate
+      - name: App dependencies
+        run: pip install -q -r requirements.txt
+
+      - name: Download model PKL files from HuggingFace Space
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          mkdir -p api_cache
+          python - <<'EOF'
+          import os
+          from huggingface_hub import hf_hub_download
+
+          repo = "JollyAkshay/grid-dashboard"
+          token = os.environ["HF_TOKEN"]
+          models = [
+              "api_cache/pjm_load_model.pkl",
+              "api_cache/caiso_load_model.pkl",
+              "api_cache/ercot_load_model.pkl",
+              "api_cache/miso_load_model.pkl",
+              "api_cache/nyiso_load_model.pkl",
+              "api_cache/isone_load_model.pkl",
+              "api_cache/spp_load_model.pkl",
+          ]
+          for filename in models:
+              print(f"Downloading {filename} ...", flush=True)
+              hf_hub_download(
+                  repo_id=repo, repo_type="space",
+                  filename=filename, local_dir=".",
+                  token=token,
+              )
+              print(f"  done", flush=True)
+          EOF
+
+      - name: Fetch actual loads from the grid operators (fallback for EIA)
+        continue-on-error: true
+        timeout-minutes: 10
+        env:
+          PJM_API_KEY: ${{ secrets.PJM_API_KEY }}
+        run: /tmp/opvenv/bin/python fetch_operator_actuals.py --days 40 --out api_cache/operator_actuals.json
+
+      - name: Generate forecast caches
+        env:
+          EIA_API_KEY: ${{ secrets.EIA_API_KEY }}
+        run: python precache_forecasts.py
+
+      - name: What each grid got
+        if: always()
+        run: |
+          python - <<'EOF'
+          import json, glob
+          for p in sorted(glob.glob("api_cache/*_forecast_cache.json")):
+              c = json.load(open(p))
+              a = c.get("comparison", {}).get("actual", {})
+              lc = c.get("level_correction") or {}
+              print(p.split("/")[-1], "actual days:", len(a), "last:", max(a) if a else None,
+                    "level:", {k: lc.get(k) for k in ("factor", "days")} if isinstance(lc, dict) else lc)
+          EOF
