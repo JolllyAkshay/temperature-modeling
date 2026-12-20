@@ -1,0 +1,153 @@
+name: WeatherNext 2 Backtest
+
+# Probes where Open-Meteo serves Google's WeatherNext 2 and backtests adding it
+# to the weather blend. Manual, or on a push to its PR branch. Never scheduled.
+# It stays under a fixed budget of Open-Meteo calls so the scheduled forecast
+# refresh keeps its share of the free daily allowance; responses are cached
+# between runs, so a rerun resumes.
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "probe or full"
+        default: "full"
+      max_calls:
+        description: "Open-Meteo weighted-call budget for the backtest"
+        default: "7600"
+      start:
+        description: "Window start (WeatherNext 2's archive begins about Jun 7, 2026)"
+        default: "2026-06-07"
+      end:
+        description: "Window end (ERA5 runs about 5 days behind)"
+        default: "2026-12-13"
+  push:
+    branches: [weathernext2-blend]
+    paths:
+      - probe_weathernext2.py
+      - backtest_weathernext2.py
+      - .github/workflows/weathernext2_backtest.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: weathernext2-backtest
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt pyarrow
+
+      - name: Probe WeatherNext 2 on Open-Meteo
+        if: github.event.inputs.mode == 'probe' || hashFiles('results/weathernext2/probe.json') == ''
+        run: |
+          mkdir -p results/weathernext2
+          python probe_weathernext2.py 2>&1 | tee results/weathernext2/probe_log.txt
+
+      - name: Restore cached Open-Meteo responses
+        if: github.event.inputs.mode != 'probe'
+        uses: actions/cache/restore@v4
+        with:
+          path: api_cache/weather_blend
+          key: weathernext2-${{ github.run_id }}
+          restore-keys: |
+            weathernext2-
+            weather-blend-
+
+      - name: Download models and training data from HuggingFace Space
+        if: github.event.inputs.mode != 'probe'
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          mkdir -p api_cache
+          python - <<'PY'
+          import os
+          from huggingface_hub import hf_hub_download
+          from huggingface_hub.utils import EntryNotFoundError
+          repo, token = "JollyAkshay/grid-dashboard", os.environ["HF_TOKEN"]
+          for iso in ["pjm", "ercot", "miso", "caiso", "nyiso", "isone", "spp"]:
+              for name in (f"{iso}_load_model.pkl", f"{iso}_load_training.json"):
+                  try:
+                      hf_hub_download(repo_id=repo, repo_type="space",
+                                      filename="api_cache/" + name, local_dir=".", token=token)
+                      print("got", name)
+                  except EntryNotFoundError:
+                      print("missing", name)
+          PY
+
+      - name: Check the live blend request with WeatherNext 2 (one location per grid)
+        if: github.event.inputs.mode != 'probe'
+        run: |
+          python - <<'PY' 2>&1 | tee results/weathernext2/live_check.txt
+          import sys, requests
+          sys.path.insert(0, "src")
+          from importlib import import_module
+          from temperature_modeling import weather_blend as wb
+          s = requests.Session(); s.headers["User-Agent"] = "temperature-modeling-check/1.0"
+          ids = list(dict.fromkeys(list(wb.models()) + list(wb.ENSEMBLE_MEAN_MODELS)))
+          print("models:", ids)
+          for iso in ["pjm", "ercot", "miso", "caiso", "nyiso", "isone", "spp"]:
+              loc = getattr(import_module(f"temperature_modeling.{iso}"), f"{iso.upper()}_LOAD_LOCATIONS")[0]
+              try:
+                  got = wb.fetch_models(loc["lat"], loc["lon"], s, ids)
+                  days = {m: {k: sum(v is not None for v in vals) for k, vals in ser.items()}
+                          for m, ser in (got or {}).get("models", {}).items()}
+                  print(iso, loc["label"], days)
+              except Exception as exc:
+                  print(iso, loc["label"], "FAILED", exc)
+          PY
+
+      - name: Backtest
+        if: github.event.inputs.mode != 'probe'
+        env:
+          EIA_API_KEY: ${{ secrets.EIA_API_KEY }}
+        run: |
+          python backtest_weathernext2.py \
+            --start "${{ github.event.inputs.start || '2026-06-07' }}" \
+            --end "${{ github.event.inputs.end || '2026-12-13' }}" \
+            --max-calls "${{ github.event.inputs.max_calls || '7600' }}" \
+            2>&1 | tee results/weathernext2/run_log.txt
+
+      - name: Save Open-Meteo responses for the next run
+        if: always() && github.event.inputs.mode != 'probe'
+        uses: actions/cache/save@v4
+        with:
+          path: api_cache/weather_blend
+          key: weathernext2-${{ github.run_id }}
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: weathernext2-results
+          path: results/weathernext2/
+
+      - name: Commit results to the branch
+        if: always() && github.ref != format('refs/heads/{0}', github.event.repository.default_branch)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results/weathernext2/
+          git diff --cached --quiet && exit 0
+          git commit -m "Add WeatherNext 2 backtest results [skip ci]"
+          git pull --rebase -q || true
+          git push
