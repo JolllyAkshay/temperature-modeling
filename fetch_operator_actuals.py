@@ -51,7 +51,7 @@ EIA_RATIO = {
     "nyiso": 1.0002,   # Dec 5-17 2026, 13 days, range 0.997-1.004
     "isone": 0.9782,   # Dec 5-17 2026, 13 days, range 0.970-0.989
     "miso":  1.0221,   # Dec 4-17 2026, 14 days, range 1.014-1.034
-    "spp":   1.0,      # SPP balancing area only; set from --calibrate
+    "spp":   1.0001,   # Dec 4-17 2026, 14 days, range 0.995-1.011 (SPP area only)
     "pjm":   1.0,      # not measured yet: needs PJM_API_KEY
 }
 
