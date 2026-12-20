@@ -32,11 +32,13 @@ Honesty
     - Train on days before the test window only; score the last --score-days
       days. The 35 days in between are unseen by every model and are used only
       to warm up the level correction.
-    - Weather is forecast weather from the free Open-Meteo previous-runs
-      archive (GFS): the hourly models train on the 1-day-ahead forecast and
-      are scored at lead N with the N-days-ahead forecast for every hour,
-      including the lagged hours. That makes the lags staler than they would
-      really be, so lead 3 and 7 numbers are conservative.
+    - Training uses observed weather (ERA5, Open-Meteo archive), as the live
+      daily model does; the previous-runs archive only has GFS dew point, wind
+      and cloud from 2025. Scoring uses forecast weather (GFS, Open-Meteo
+      previous-runs archive): at lead N every hour, including the lagged
+      hours, comes from the forecast made N days before it. That makes the
+      lags staler than they would really be, so lead 3 and 7 numbers are
+      conservative.
     - Hourly models use no load at all, so nothing feeds back on itself at
       long leads. The daily model keeps its load lags, seeded with actual
       daily load up to the issue day, as in the live forecast.
@@ -75,6 +77,7 @@ import requests
 _HERE = Path(__file__).parent
 
 PREV_RUNS_URL = "https://previous-runs-api.open-meteo.com/v1/forecast"
+ARCHIVE_URL = "https://archive-api.open-meteo.com/v1/archive"
 CACHE_DIR = _HERE / "api_cache" / "hourly_recency"
 OUT_DIR = _HERE / "results" / "hourly_recency"
 
@@ -326,7 +329,7 @@ class Client:
                   flush=True)
             time.sleep(max(wait, 1))
 
-    def get(self, params, key, n_vars, n_days):
+    def get(self, params, key, n_vars, n_days, url=PREV_RUNS_URL):
         CACHE_DIR.mkdir(parents=True, exist_ok=True)
         cache = CACHE_DIR / (key + ".json")
         if cache.exists():
@@ -338,7 +341,7 @@ class Client:
         for attempt in range(6):
             self._pace(w)
             try:
-                r = self.s.get(PREV_RUNS_URL, params=params, timeout=180)
+                r = self.s.get(url, params=params, timeout=180)
             except requests.RequestException as exc:
                 print("      network error %s, retrying" % type(exc).__name__, flush=True)
                 time.sleep(15 * (attempt + 1))
@@ -374,21 +377,29 @@ def _year_chunks(start, end):
         cur = nxt
 
 
-def fetch_location(client, iso, loc, start, end, columns, tag):
+def fetch_location(client, iso, loc, start, end, columns, tag, observed=False):
+    """Hourly frame for one location. With observed=True the columns are
+    plain variable names read from the ERA5 archive, renamed to their day-1
+    forecast names so training and scoring share one feature builder."""
     parts = []
     for s, e in _year_chunks(start, end):
-        d = client.get({
-            "latitude": loc["lat"], "longitude": loc["lon"], "models": WEATHER_MODEL,
-            "hourly": ",".join(columns), "timezone": "UTC",
-            "start_date": s.isoformat(), "end_date": e.isoformat(),
-        }, "%s_%s_%s_%s_%s" % (iso, _slug(loc["label"]), tag, s, e),
-            len(columns), (e - s).days + 1)
+        params = {"latitude": loc["lat"], "longitude": loc["lon"],
+                  "hourly": ",".join(columns), "timezone": "UTC",
+                  "start_date": s.isoformat(), "end_date": e.isoformat()}
+        if not observed:
+            params["models"] = WEATHER_MODEL
+        d = client.get(params, "%s_%s_%s_%s_%s" % (iso, _slug(loc["label"]), tag, s, e),
+                       len(columns), (e - s).days + 1,
+                       url=ARCHIVE_URL if observed else PREV_RUNS_URL)
         if d.get("error"):
             print("      %s %s %s..%s: %s" % (iso, loc["label"], s, e, d.get("reason")), flush=True)
             continue
-        parts.append(parse_hourly(d, columns))
+        f = parse_hourly(d, columns)
+        if observed:
+            f = f.rename(columns={c: column(c, 1) for c in columns})
+        parts.append(f)
     if not parts:
-        return pd.DataFrame(columns=columns)
+        return pd.DataFrame(columns=[column(c, 1) for c in columns] if observed else columns)
     f = pd.concat(parts).sort_index()
     return f[~f.index.duplicated(keep="last")]
 
@@ -397,7 +408,7 @@ def probe(client, loc):
     """Share of non-null day-1 values per variable in one January week a year."""
     cols = [column(v, 1) for v in VARS]
     out = {}
-    for y in (2022, 2023, 2024, 2025):
+    for y in (2025, 2026):
         s, e = date(y, 1, 10), date(y, 1, 16)
         d = client.get({
             "latitude": loc["lat"], "longitude": loc["lon"], "models": WEATHER_MODEL,
@@ -455,15 +466,18 @@ def windows(end, score_days, train_years, first_year):
 
 
 def fetch_grid_weather(client, iso, locs, train_start, test_start, end):
-    """Per-location frames: day-1 for all variables from train_start, and the
-    test leads from test_start-12 days."""
+    """Per-location frames: observed (ERA5) weather for training, under the
+    day-1 column names, and the forecast leads from test_start-12 days. The
+    previous-runs archive only has GFS dew point, wind and cloud from 2025,
+    too short to train on, so the hourly models learn from observed weather
+    and are scored with forecasts, like the live daily model."""
     test_cols = sorted(set([column(v, l) for v in VARS for l in SCORED_LEADS]
                            + [column("temperature_2m", l) for l in TEMP_LEADS]))
-    train_cols = [column(v, 1) for v in VARS]
+    train_cols = list(VARS)
     frames = {}
     for i, loc in enumerate(locs, 1):
         tr = fetch_location(client, iso, loc, train_start, test_start - timedelta(days=1),
-                            train_cols, "train")
+                            train_cols, "era5", observed=True)
         te = fetch_location(client, iso, loc, test_start - timedelta(days=12), end,
                             test_cols, "test")
         f = pd.concat([tr, te]).sort_index()
@@ -711,11 +725,16 @@ def score_grid(iso, hourly, daily_cur, official, score_start, end):
         if ok.any():
             f = f[ok]
             ape_o = (f["iso_official"] - f["load_mw"]).abs() / f["load_mw"]
+            fac = {d: level_factor(daily["hourly_recency"][1], actual_h, d - timedelta(days=1))
+                   for d in set(f["local_date"])}
+            rec_lc = f["hourly_recency"] * f["local_date"].map(fac).astype(float)
             ape_r = (f["hourly_recency"] - f["load_mw"]).abs() / f["load_mw"]
+            ape_r_lc = (rec_lc - f["load_mw"]).abs() / f["load_mw"]
             g["iso_official"] = {
                 "n_hours": int(len(f)),
                 "hourly_mape": round(float(ape_o.mean() * 100), 3),
                 "hourly_recency_same_hours": round(float(ape_r.mean() * 100), 3),
+                "hourly_recency_lc_same_hours": round(float(ape_r_lc.mean() * 100), 3),
                 "peak_mape": daily_peak_mape(f, "iso_official"),
             }
     return g
@@ -756,13 +775,14 @@ def write_report(summary, path):
         for k in SCORED_LEADS:
             b = (h.get("hourly_base") or {}).get(str(k)) or {}
             r = (h.get("hourly_recency") or {}).get(str(k)) or {}
-            key = "hourly_mape_lc" if g.get("level_correction") else "hourly_mape"
+            lc = g.get("level_correction")
+            key, pk = ("hourly_mape_lc", "peak_mape_lc") if lc else ("hourly_mape", "peak_mape")
             row.append("d%d %s->%s (pk %s->%s)" % (k, b.get(key, "-"), r.get(key, "-"),
-                                                    b.get("peak_mape", "-"), r.get("peak_mape", "-")))
+                                                    b.get(pk, "-"), r.get(pk, "-")))
         off = g.get("iso_official") or {}
+        rk = "hourly_recency_lc_same_hours" if g.get("level_correction") else "hourly_recency_same_hours"
         row.append("operator d1 %s vs recency %s on its hours (pk %s)" % (
-            off.get("hourly_mape", "-"), off.get("hourly_recency_same_hours", "-"),
-            off.get("peak_mape", "-")))
+            off.get("hourly_mape", "-"), off.get(rk, "-"), off.get("peak_mape", "-")))
         L.append("  %-6s %s" % (iso, "; ".join(row)))
     L.append("")
     L.append("Raw (no level correction) daily-mean MAPE %: current -> base -> recency")
@@ -788,10 +808,10 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--iso", action="append", default=None)
     ap.add_argument("--score-days", type=int, default=365)
-    ap.add_argument("--train-years", type=float, default=2.75)
+    ap.add_argument("--train-years", type=float, default=3.0)
     ap.add_argument("--locations-per-grid", type=int, default=6)
     ap.add_argument("--end", help="last scored local day (default: 3 days ago)")
-    ap.add_argument("--max-calls", type=int, default=5200)
+    ap.add_argument("--max-calls", type=int, default=5400)
     ap.add_argument("--per-hour", type=int, default=3000)
     ap.add_argument("--probe-only", action="store_true")
     ap.add_argument("--fetch-only", action="store_true",
@@ -806,23 +826,22 @@ def main(argv=None):
 
     pr = probe(client, top_locations(all_locs["pjm"], 1)[0])
     print("Probe (share of non-null day-1 hours, one January week):", json.dumps(pr), flush=True)
-    first_year = first_full_year(pr)
-    if first_year is None:
-        raise SystemExit("No year with all four GFS variables in the previous-runs archive")
+    if first_full_year(pr) is None:
+        raise SystemExit("GFS dew point, wind or cloud missing from the previous-runs archive")
     if args.probe_only:
         return
 
     end = date.fromisoformat(args.end) if args.end else date.today() - timedelta(days=3)
-    train_start, test_start, score_start = windows(end, args.score_days, args.train_years,
-                                                   first_year)
+    train_start, test_start, score_start = windows(end, args.score_days, args.train_years, 2000)
     print("Train %s .. %s; warm-up %s ..; score %s .. %s"
           % (train_start, test_start - timedelta(days=1), test_start, score_start, end), flush=True)
 
     isos = args.iso or ALL_ISOS
-    notes, summary = [], {"train_start": str(train_start), "test_start": str(test_start),
+    notes = []
+    summary = {"train_start": str(train_start), "test_start": str(test_start),
                           "score_start": str(score_start), "end": str(end),
                           "locations_per_grid": args.locations_per_grid,
-                          "weather_model": WEATHER_MODEL, "probe": {str(k): v for k, v in pr.items()},
+                          "weather_model": WEATHER_MODEL, "training_weather": "ERA5 (observed)", "probe": {str(k): v for k, v in pr.items()},
                           "grids": {}, "notes": notes}
 
     weather = {}

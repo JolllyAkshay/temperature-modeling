@@ -122,10 +122,10 @@ def test_apply_level_uses_issue_date_of_each_lead():
 def test_metrics_and_first_full_year():
     m = hr.metrics({1: 110.0, 2: 90.0, 3: None}, {1: 100.0, 2: 100.0})
     assert m == {"n": 2, "mape": 10.0, "mae": 10.0, "bias": 0.0}
-    pr = {2022: {"temperature_2m": 1.0, "dew_point_2m": 0.0, "wind_speed_10m": 1.0,
+    pr = {2024: {"temperature_2m": 1.0, "dew_point_2m": 0.0, "wind_speed_10m": 1.0,
                  "cloud_cover": 1.0},
-          2023: {v: 1.0 for v in hr.VARS}}
-    assert hr.first_full_year(pr) == 2023
+          2025: {v: 1.0 for v in hr.VARS}}
+    assert hr.first_full_year(pr) == 2025
 
 
 def test_windows_leave_warmup_between_train_and_score():
@@ -160,3 +160,20 @@ def test_score_grid_compares_on_common_days():
     assert g["hourly"]["hourly_recency"]["1"]["hourly_mape"] == pytest.approx(1.0)
     assert g["iso_official"]["hourly_mape"] == pytest.approx(2.0)
     assert g["daily_actuals_vs_eia"]["median_ratio"] == 1.0
+
+
+def test_observed_weather_is_renamed_to_day1_columns():
+    calls = []
+
+    class FakeClient:
+        def get(self, params, key, n_vars, n_days, url=None):
+            calls.append((url, params.get("models")))
+            return {"hourly": {"time": ["2024-01-01T00:00"], "temperature_2m": [5.0],
+                               "dew_point_2m": [1.0], "wind_speed_10m": [3.0],
+                               "cloud_cover": [80.0]}}
+
+    loc = {"label": "X", "lat": 1.0, "lon": 2.0, "weight": 1.0}
+    f = hr.fetch_location(FakeClient(), "pjm", loc, date(2024, 1, 1), date(2024, 1, 2),
+                          list(hr.VARS), "era5", observed=True)
+    assert list(f.columns) == [hr.column(v, 1) for v in hr.VARS]
+    assert calls[0] == (hr.ARCHIVE_URL, None)
