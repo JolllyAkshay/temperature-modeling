@@ -25,7 +25,8 @@ jobs:
           cache: pip
 
       - name: Install dependencies
-        run: pip install -r requirements.txt
+        # pyarrow reads the ensemble member archive (member_loads.py).
+        run: pip install -r requirements.txt pyarrow
 
       - name: Download model PKL files from HuggingFace Space
         env:

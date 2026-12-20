@@ -43,6 +43,7 @@ from temperature_modeling.pjm_load import (
 )
 from temperature_modeling import level_correction
 from temperature_modeling import weather_blend
+from temperature_modeling import member_loads
 from temperature_modeling.net_load import fetch_net_load_forecast
 from temperature_modeling.price_forecast import forecast_prices
 
@@ -492,6 +493,31 @@ def generate_cache(iso, cfg):
             level_info = None
         comparison = level_correction.trim_actuals(comparison, today)
 
+    # Load averaged over weather ensemble members (see
+    # temperature_modeling/member_loads.py). Stored beside the headline
+    # forecast, which it doesn't change; MEMBER_LOAD_AVERAGE=0 turns it off.
+    member_info = None
+    if member_loads.enabled():
+        try:
+            member_info = member_loads.shadow_forecast(
+                iso, model, forecast_dates_list,
+                {lf.valid_date: lf.mean_load_mw for lf in load_forecasts},
+                locations, weighted_avg_fn, _API_CACHE / "ensemble_members", session,
+                recent_avg_temps_f=recent_avg_f if len(recent_avg_f) >= 2 else None,
+                recent_actual_loads_mw=recent_actual_loads_mw,
+                level_factor=level_info["factor"] if level_info else 1.0,
+            )
+            if member_info:
+                log.info("%s: member-average load from %s archive, %s, %.1fs%s",
+                         iso.upper(), member_info["archive_day"], member_info["models"],
+                         member_info["seconds"],
+                         " (skipped %s)" % member_info["skipped"] if member_info["skipped"] else "")
+            else:
+                log.info("%s: no ensemble member archive available", iso.upper())
+        except Exception:
+            log.exception("%s: member-average load failed — left out", iso.upper())
+            member_info = None
+
     load_data = [{"date": lf.valid_date.isoformat(),
                   "mean_load_gw": round(lf.mean_load_mw / 1000, 2),
                   "low_load_gw":  round(lf.low_load_mw  / 1000, 2),
@@ -537,6 +563,8 @@ def generate_cache(iso, cfg):
     if level_info is not None:
         result["level_correction"] = level_info
     result["weather_blend"] = blend_info
+    if member_info is not None:
+        result["member_average"] = member_info
 
     cfg["cache_file"].parent.mkdir(parents=True, exist_ok=True)
     cfg["cache_file"].write_text(json.dumps(result))

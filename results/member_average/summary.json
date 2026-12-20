@@ -1,0 +1,229 @@
+{
+  "scores": [],
+  "gap": [
+    {
+      "iso": "caiso",
+      "leads": "0",
+      "days": 2,
+      "mean_gw": 0.012,
+      "min_gw": 0.005,
+      "max_gw": 0.019
+    },
+    {
+      "iso": "caiso",
+      "leads": "1-3",
+      "days": 6,
+      "mean_gw": 0.013,
+      "min_gw": -0.023,
+      "max_gw": 0.033
+    },
+    {
+      "iso": "caiso",
+      "leads": "4-7",
+      "days": 8,
+      "mean_gw": -0.013,
+      "min_gw": -0.056,
+      "max_gw": 0.057
+    },
+    {
+      "iso": "caiso",
+      "leads": "8-14",
+      "days": 14,
+      "mean_gw": 0.047,
+      "min_gw": -0.06,
+      "max_gw": 0.231
+    },
+    {
+      "iso": "ercot",
+      "leads": "0",
+      "days": 2,
+      "mean_gw": 0.081,
+      "min_gw": 0.035,
+      "max_gw": 0.127
+    },
+    {
+      "iso": "ercot",
+      "leads": "1-3",
+      "days": 6,
+      "mean_gw": -0.015,
+      "min_gw": -0.076,
+      "max_gw": 0.034
+    },
+    {
+      "iso": "ercot",
+      "leads": "4-7",
+      "days": 8,
+      "mean_gw": 0.205,
+      "min_gw": -0.22,
+      "max_gw": 0.62
+    },
+    {
+      "iso": "ercot",
+      "leads": "8-14",
+      "days": 14,
+      "mean_gw": 0.653,
+      "min_gw": 0.112,
+      "max_gw": 1.065
+    },
+    {
+      "iso": "isone",
+      "leads": "0",
+      "days": 2,
+      "mean_gw": 0.006,
+      "min_gw": 0.001,
+      "max_gw": 0.012
+    },
+    {
+      "iso": "isone",
+      "leads": "1-3",
+      "days": 6,
+      "mean_gw": -0.04,
+      "min_gw": -0.067,
+      "max_gw": -0.007
+    },
+    {
+      "iso": "isone",
+      "leads": "4-7",
+      "days": 8,
+      "mean_gw": 0.028,
+      "min_gw": -0.06,
+      "max_gw": 0.071
+    },
+    {
+      "iso": "isone",
+      "leads": "8-14",
+      "days": 14,
+      "mean_gw": 0.026,
+      "min_gw": -0.064,
+      "max_gw": 0.292
+    },
+    {
+      "iso": "miso",
+      "leads": "0",
+      "days": 2,
+      "mean_gw": -0.076,
+      "min_gw": -0.078,
+      "max_gw": -0.074
+    },
+    {
+      "iso": "miso",
+      "leads": "1-3",
+      "days": 6,
+      "mean_gw": -0.133,
+      "min_gw": -0.35,
+      "max_gw": 0.087
+    },
+    {
+      "iso": "miso",
+      "leads": "4-7",
+      "days": 8,
+      "mean_gw": 0.059,
+      "min_gw": -0.118,
+      "max_gw": 0.263
+    },
+    {
+      "iso": "miso",
+      "leads": "8-14",
+      "days": 14,
+      "mean_gw": 0.782,
+      "min_gw": 0.38,
+      "max_gw": 1.567
+    },
+    {
+      "iso": "nyiso",
+      "leads": "0",
+      "days": 2,
+      "mean_gw": -0.021,
+      "min_gw": -0.029,
+      "max_gw": -0.012
+    },
+    {
+      "iso": "nyiso",
+      "leads": "1-3",
+      "days": 6,
+      "mean_gw": -0.033,
+      "min_gw": -0.068,
+      "max_gw": -0.005
+    },
+    {
+      "iso": "nyiso",
+      "leads": "4-7",
+      "days": 8,
+      "mean_gw": 0.008,
+      "min_gw": -0.059,
+      "max_gw": 0.057
+    },
+    {
+      "iso": "nyiso",
+      "leads": "8-14",
+      "days": 14,
+      "mean_gw": 0.143,
+      "min_gw": 0.026,
+      "max_gw": 0.268
+    },
+    {
+      "iso": "pjm",
+      "leads": "0",
+      "days": 2,
+      "mean_gw": 0.001,
+      "min_gw": -0.025,
+      "max_gw": 0.027
+    },
+    {
+      "iso": "pjm",
+      "leads": "1-3",
+      "days": 6,
+      "mean_gw": -0.069,
+      "min_gw": -0.187,
+      "max_gw": -0.002
+    },
+    {
+      "iso": "pjm",
+      "leads": "4-7",
+      "days": 8,
+      "mean_gw": -0.043,
+      "min_gw": -0.905,
+      "max_gw": 0.487
+    },
+    {
+      "iso": "pjm",
+      "leads": "8-14",
+      "days": 14,
+      "mean_gw": 1.153,
+      "min_gw": 0.092,
+      "max_gw": 2.016
+    },
+    {
+      "iso": "spp",
+      "leads": "0",
+      "days": 2,
+      "mean_gw": 0.019,
+      "min_gw": 0.005,
+      "max_gw": 0.033
+    },
+    {
+      "iso": "spp",
+      "leads": "1-3",
+      "days": 6,
+      "mean_gw": 0.007,
+      "min_gw": -0.043,
+      "max_gw": 0.074
+    },
+    {
+      "iso": "spp",
+      "leads": "4-7",
+      "days": 8,
+      "mean_gw": -0.075,
+      "min_gw": -0.175,
+      "max_gw": 0.096
+    },
+    {
+      "iso": "spp",
+      "leads": "8-14",
+      "days": 14,
+      "mean_gw": 0.193,
+      "min_gw": -0.053,
+      "max_gw": 0.323
+    }
+  ]
+}
