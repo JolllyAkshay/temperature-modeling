@@ -183,3 +183,23 @@ def test_quarters_cover_range_without_gaps():
     qs = list(hr._quarters(date(2025, 2, 10), date(2025, 7, 3)))
     assert qs == [(date(2025, 2, 10), date(2025, 3, 31)), (date(2025, 4, 1), date(2025, 6, 30)),
                   (date(2025, 7, 1), date(2025, 7, 3))]
+
+
+def test_half_years():
+    assert hr.half_years(date(2022, 11, 9), date(2023, 7, 2)) == [
+        (2022, "Jul_Dec"), (2023, "Jan_Jun"), (2023, "Jul_Dec")]
+
+
+def test_parse_balance_file(tmp_path):
+    p = tmp_path / "b.csv"
+    p.write_text(
+        'Balancing Authority,Data Date,Hour Number,Local Time at End of Hour,'
+        'UTC Time at End of Hour,Demand Forecast (MW),Demand (MW),Demand (MW) (Adjusted)\n'
+        'PJM,01/01/2025,1,01/01/2025 1:00:00 AM,01/01/2025 6:00:00 AM,"90,000","91,500",1\n'
+        'XYZ,01/01/2025,1,01/01/2025 1:00:00 AM,01/01/2025 6:00:00 AM,5,6,7\n'
+        'PJM,01/01/2025,2,01/01/2025 2:00:00 AM,01/01/2025 7:00:00 AM,,"89,000",1\n')
+    rows = hr.parse_balance_file(p, {"PJM"})
+    from benchmark_official_forecast import hourly_by_type
+    by = hourly_by_type(rows.to_dict("records"))
+    assert by["D"] == {"2025-01-01T06": 91500.0, "2025-01-01T07": 89000.0}
+    assert by["DF"] == {"2025-01-01T06": 90000.0}

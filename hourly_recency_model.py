@@ -448,28 +448,117 @@ def _quarters(start, end):
         cur = q_end + timedelta(days=1)
 
 
-def eia_load(iso, start, end, attempts=4):
+EIA930_FILES_URL = "https://www.eia.gov/electricity/gridmonitor/sixMonthFiles/EIA930_BALANCE_%d_%s.csv"
+EIA930_DIR = _HERE / "api_cache" / "eia930_files"
+_EIA_API_REFUSED = {"flag": False}
+
+
+def half_years(start, end):
+    """(year, 'Jan_Jun' | 'Jul_Dec') for every half year touching start..end."""
+    out = []
+    for y in range(start.year, end.year + 1):
+        for half, a, b in (("Jan_Jun", date(y, 1, 1), date(y, 6, 30)),
+                           ("Jul_Dec", date(y, 7, 1), date(y, 12, 31))):
+            if a <= end and b >= start:
+                out.append((y, half))
+    return out
+
+
+def parse_balance_file(path, respondents):
+    """EIA-930 six-month BALANCE CSV -> rows like the API's (respondent, type,
+    period 'YYYY-MM-DDTHH' UTC hour ending, value) for the given respondents."""
+    head = pd.read_csv(path, nrows=0)
+    cols = list(head.columns)
+    ba = next(c for c in cols if c.strip().lower().startswith("balancing authority"))
+    utc = next(c for c in cols if "utc" in c.lower())
+    dem = next((c for c in cols if c.strip() == "Demand (MW)"), None) \
+        or next(c for c in cols if c.strip().startswith("Demand (MW)"))
+    dfc = next((c for c in cols if c.strip().startswith("Demand Forecast")), None)
+    use = [ba, utc, dem] + ([dfc] if dfc else [])
+    df = pd.read_csv(path, usecols=use, thousands=",", low_memory=False)
+    df = df[df[ba].astype(str).str.strip().isin(respondents)]
+    t = pd.to_datetime(df[utc], format="%m/%d/%Y %I:%M:%S %p", errors="coerce")
+    if t.isna().mean() > 0.5:
+        t = pd.to_datetime(df[utc], errors="coerce")
+    period = t.dt.strftime("%Y-%m-%dT%H")
+    rows = []
+    for typ, c in (("D", dem), ("DF", dfc)):
+        if c is None:
+            continue
+        v = pd.to_numeric(df[c], errors="coerce")
+        part = pd.DataFrame({"respondent": df[ba].astype(str).str.strip(), "type": typ,
+                             "period": period, "value": v}).dropna()
+        rows.append(part)
+    return pd.concat(rows) if rows else pd.DataFrame(columns=["respondent", "type", "period", "value"])
+
+
+def eia930_from_files(respondent, start, end):
+    """Hourly D and DF rows for one respondent from EIA's six-month files.
+
+    Each file is downloaded once, cut down to the 7 grids, and kept as a small
+    CSV (the full files are tens of MB each)."""
+    from benchmark_official_forecast import EIA_RESPONDENT
+    EIA930_DIR.mkdir(parents=True, exist_ok=True)
+    keep = set(EIA_RESPONDENT.values())
+    parts = []
+    for y, half in half_years(start, end):
+        slim = EIA930_DIR / ("slim_%d_%s.csv" % (y, half))
+        if not slim.exists():
+            url = EIA930_FILES_URL % (y, half)
+            big = EIA930_DIR / ("full_%d_%s.csv" % (y, half))
+            with requests.get(url, stream=True, timeout=(15, 600),
+                              headers={"User-Agent": "temperature-modeling/1.0"}) as r:
+                if r.status_code != 200:
+                    raise RuntimeError("EIA file %s: HTTP %d" % (url.rsplit("/", 1)[-1], r.status_code))
+                with big.open("wb") as fh:
+                    for chunk in r.iter_content(1 << 20):
+                        fh.write(chunk)
+            print("    EIA file %d %s: %.0f MB, header %s" % (
+                y, half, big.stat().st_size / 1e6, list(pd.read_csv(big, nrows=0).columns)[:8]),
+                flush=True)
+            parse_balance_file(big, keep).to_csv(slim, index=False)
+            big.unlink()
+        f = pd.read_csv(slim)
+        parts.append(f[f["respondent"] == respondent])
+    if not parts:
+        return []
+    f = pd.concat(parts)
+    return f.to_dict("records")
+
+
+def eia_load(iso, start, end, attempts=2):
     """EIA-930 hourly demand (D) and the operator's day-ahead forecast (DF).
 
-    Pulled a quarter at a time (each cached), retrying a refused quarter a
-    few times: EIA's edge sometimes answers one runner with "Access Denied".
+    Tries the EIA API a quarter at a time (each cached). EIA's edge has been
+    answering GitHub's runners with "Access Denied" since Dec 18, 2026; once
+    it does, the same data comes from EIA's six-month files instead.
     """
     from benchmark_official_forecast import EIA_RESPONDENT, fetch_eia_hourly, hourly_by_type
-    s = requests.Session()
-    s.headers["User-Agent"] = "temperature-modeling/1.0"
-    key = os.environ.get("EIA_API_KEY", "DEMO_KEY")
-    rows = []
-    for a, b in _quarters(start, end):
-        for attempt in range(attempts):
-            try:
-                rows.extend(fetch_eia_hourly(EIA_RESPONDENT[iso], a, b, s, key))
+    resp = EIA_RESPONDENT[iso]
+    rows = None
+    if not _EIA_API_REFUSED["flag"]:
+        s = requests.Session()
+        s.headers["User-Agent"] = "temperature-modeling/1.0"
+        key = os.environ.get("EIA_API_KEY", "DEMO_KEY")
+        rows = []
+        for a, b in _quarters(start, end):
+            got = None
+            for attempt in range(attempts):
+                try:
+                    got = fetch_eia_hourly(resp, a, b, s, key)
+                    break
+                except SystemExit as exc:
+                    print("    EIA API refused %s %s..%s (%s)" % (iso, a, b, str(exc)[:40]),
+                          flush=True)
+                    time.sleep(20)
+            if got is None:
+                _EIA_API_REFUSED["flag"] = True
+                rows = None
+                print("    EIA API refused; using EIA's six-month files", flush=True)
                 break
-            except SystemExit as exc:
-                if attempt == attempts - 1:
-                    raise RuntimeError("EIA refused %s %s..%s: %s" % (iso, a, b, str(exc)[:80]))
-                print("    EIA refused %s %s..%s, retrying in %d s"
-                      % (iso, a, b, 60 * (attempt + 1)), flush=True)
-                time.sleep(60 * (attempt + 1))
+            rows.extend(got)
+    if rows is None:
+        rows = eia930_from_files(resp, start, end)
     by = hourly_by_type(rows)
 
     def ser(d):
@@ -479,7 +568,8 @@ def eia_load(iso, start, end, attempts=4):
         x.index = pd.to_datetime(x.index, format="%Y-%m-%dT%H", utc=True)
         x = x.sort_index()
         x = x[~x.index.duplicated(keep="last")]
-        return x[x > 0]
+        return x[(x.index >= pd.Timestamp(start, tz="UTC"))
+                 & (x.index < pd.Timestamp(end + timedelta(days=1), tz="UTC")) & (x > 0)]
     return ser(by.get("D")), ser(by.get("DF"))
 
 
@@ -881,6 +971,7 @@ def main(argv=None):
             print(notes[-1], flush=True)
             break
     summary["weighted_calls_used_this_run"] = round(client.used)
+    summary["eia_source"] = "pending"
     if args.fetch_only:
         (out_dir / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
         return summary
@@ -889,8 +980,8 @@ def main(argv=None):
         print("\n%s: models" % iso.upper(), flush=True)
         try:
             load, official = eia_load(iso, train_start - timedelta(days=5), end + timedelta(days=1))
-        except RuntimeError as exc:
-            notes.append("%s skipped: %s" % (iso, exc))
+        except Exception as exc:
+            notes.append("%s skipped: %s" % (iso, str(exc)[:200]))
             print(notes[-1], flush=True)
             continue
         print("  EIA demand %d h, operator forecast %d h" % (len(load), len(official)), flush=True)
@@ -908,6 +999,7 @@ def main(argv=None):
         (out_dir / "summary.json").write_text(json.dumps(summary, indent=2, default=str),
                                               encoding="utf-8")
 
+    summary["eia_source"] = "six-month files" if _EIA_API_REFUSED["flag"] else "API"
     (out_dir / "summary.json").write_text(json.dumps(summary, indent=2, default=str),
                                           encoding="utf-8")
     write_report(summary, out_dir / "report.txt")

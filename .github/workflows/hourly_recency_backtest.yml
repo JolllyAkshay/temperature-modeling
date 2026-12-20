@@ -62,6 +62,7 @@ jobs:
           path: |
             api_cache/hourly_recency
             api_cache/official_benchmark
+            api_cache/eia930_files
           key: hourly-recency-${{ github.run_id }}
           restore-keys: hourly-recency-
 
@@ -85,6 +86,11 @@ jobs:
                   print("missing", name)
           PY
 
+      - name: Check which EIA hosts answer this runner
+        run: |
+          curl -s -o /dev/null -w "api.eia.gov %{http_code}\n" "https://api.eia.gov/v2/electricity/rto/region-data/data/?api_key=DEMO_KEY&length=1" || true
+          curl -s -o /dev/null -r 0-1000 -w "www.eia.gov six-month file %{http_code}\n" "https://www.eia.gov/electricity/gridmonitor/sixMonthFiles/EIA930_BALANCE_2025_Jan_Jun.csv" || true
+
       - name: Backtest
         env:
           EIA_API_KEY: ${{ secrets.EIA_API_KEY }}
@@ -104,6 +110,7 @@ jobs:
           path: |
             api_cache/hourly_recency
             api_cache/official_benchmark
+            api_cache/eia930_files
           key: hourly-recency-${{ github.run_id }}
 
       - name: Upload results
