@@ -19,6 +19,15 @@ This module adds the other models on top of the existing ``best_match`` fetch:
   location keeps its ``best_match`` forecast unchanged, so the blend can make
   a forecast better but never makes the refresh fail.
 
+Some models are served only by Open-Meteo's ensemble API, as the mean of
+their members: Google DeepMind's WeatherNext 2 (``ENSEMBLE_MEAN_MODELS``).
+They come in a second extra request, with only the daily variables they have
+(highs, lows and wind; no dew point or apparent temperature), so a missing
+variable is simply left to the other models. Either extra request can fail on
+its own without taking the other down. ``BLEND_BIAS_F`` removes a model's
+average offset before it is averaged in: WeatherNext 2 runs in 6-hour steps,
+so its daily highs come out lower than the models with hourly steps.
+
 ``WEATHER_BLEND=0`` turns it off. ``WEATHER_BLEND_MODELS`` (comma separated)
 overrides the model list for a run.
 
@@ -36,6 +45,7 @@ from typing import Dict, Iterable, List, Mapping, Optional, Sequence
 log = logging.getLogger(__name__)
 
 FORECAST_URL = "https://api.open-meteo.com/v1/forecast"
+ENSEMBLE_URL = "https://ensemble-api.open-meteo.com/v1/ensemble"
 
 # The model the base request already returns (no ``models`` parameter).
 BASE_MODEL = "best_match"
@@ -54,6 +64,15 @@ BLEND_WEIGHTS: Dict[str, float] = {
     "ecmwf_aifs025_single": 1.225,
     "gem_seamless": 0.71,
 }
+
+# Models only the ensemble API serves, as an ensemble mean. WeatherNext 2's
+# mean has highs and lows for 14 days and wind for 15 (probe, Dec 20, 2026).
+ENSEMBLE_MEAN_MODELS: tuple = ("google_weathernext2_ensemble_mean",)
+ENSEMBLE_KEYS = ("hi", "lo", "wind_kph")
+
+# Average error (model minus ERA5, deg F) by variable, subtracted from that
+# model's values before blending. Fitted with the weights.
+BLEND_BIAS_F: Dict[str, Dict[str, float]] = {}
 
 # Daily variables, in the same units precache_forecasts._fetch_one asks for
 # (temperature_unit=fahrenheit; wind stays km/h). Keys are the names
@@ -78,27 +97,63 @@ def models() -> tuple:
     return tuple(m.strip() for m in raw.split(",") if m.strip())
 
 
-def fetch_models(lat: float, lon: float, session, model_ids: Sequence[str],
-                 forecast_days: int = 15, timeout: int = 30) -> Optional[dict]:
-    """Daily forecasts from several models for one location.
-
-    Returns ``{"dates": [...], "models": {model: {key: [values]}}}`` with keys
-    as in ``DAILY_VARS``, or None if the request failed. A model with no data
-    at all is left out.
-    """
-    if not model_ids:
-        return None
+def _get_daily(url, lat, lon, session, model_ids, keys, forecast_days, timeout):
     params = {
         "latitude": lat, "longitude": lon,
-        "daily": ",".join(DAILY_VARS.values()),
+        "daily": ",".join(DAILY_VARS[k] for k in keys),
         "models": ",".join(model_ids),
         "forecast_days": forecast_days,
         "temperature_unit": "fahrenheit",
         "timezone": "auto",
     }
-    r = session.get(FORECAST_URL, params=params, timeout=timeout)
+    r = session.get(url, params=params, timeout=timeout)
     r.raise_for_status()
     return parse_multi_model(r.json().get("daily") or {}, model_ids)
+
+
+def merge_extra(parts: Sequence[Optional[dict]]) -> Optional[dict]:
+    """Put several ``parse_multi_model`` results on the first one's dates."""
+    parts = [p for p in parts if p and p.get("models")]
+    if not parts:
+        return None
+    dates = list(parts[0]["dates"])
+    out = {"dates": dates, "models": {}}
+    for p in parts:
+        idx = {d: i for i, d in enumerate(p["dates"])}
+        for m, series in p["models"].items():
+            out["models"][m] = {
+                k: [vals[idx[d]] if d in idx and idx[d] < len(vals) else None for d in dates]
+                for k, vals in series.items()}
+    return out
+
+
+def fetch_models(lat: float, lon: float, session, model_ids: Sequence[str],
+                 forecast_days: int = 15, timeout: int = 30) -> Optional[dict]:
+    """Daily forecasts from several models for one location.
+
+    Returns ``{"dates": [...], "models": {model: {key: [values]}}}`` with keys
+    as in ``DAILY_VARS``, or None if nothing came back. A model with no data
+    at all is left out. Ensemble-mean models go to the ensemble API in their
+    own request; if one request fails the other's models are still returned,
+    and only if every request fails is the first error raised.
+    """
+    if not model_ids:
+        return None
+    ens = [m for m in model_ids if m in ENSEMBLE_MEAN_MODELS]
+    det = [m for m in model_ids if m not in ENSEMBLE_MEAN_MODELS]
+    parts, errors = [], []
+    for url, ids, keys in ((FORECAST_URL, det, tuple(DAILY_VARS)),
+                           (ENSEMBLE_URL, ens, ENSEMBLE_KEYS)):
+        if not ids:
+            continue
+        try:
+            parts.append(_get_daily(url, lat, lon, session, ids, keys, forecast_days, timeout))
+        except Exception as exc:  # noqa: BLE001 - one source failing must not sink the other
+            log.warning("Weather blend request for %s failed: %s", ",".join(ids), exc)
+            errors.append(exc)
+    if errors and len(errors) == len([x for x in (det, ens) if x]):
+        raise errors[0]
+    return merge_extra(parts)
 
 
 def parse_multi_model(daily: Mapping, model_ids: Sequence[str]) -> Optional[dict]:
@@ -137,7 +192,8 @@ def weighted_mean(values: Iterable[Optional[float]],
 
 
 def blend_location(base: dict, extra: Optional[dict],
-                   weights: Optional[Mapping[str, float]] = None) -> dict:
+                   weights: Optional[Mapping[str, float]] = None,
+                   bias_f: Optional[Mapping[str, Mapping[str, float]]] = None) -> dict:
     """Blend one location's ``_fetch_one`` result with the extra models.
 
     ``base`` is left untouched; a new dict of the same shape is returned, with
@@ -152,6 +208,7 @@ def blend_location(base: dict, extra: Optional[dict],
     w = dict(BLEND_WEIGHTS)
     if weights:
         w.update(weights)
+    bias = BLEND_BIAS_F if bias_f is None else bias_f
 
     idx = {d: i for i, d in enumerate(extra["dates"])}
     names = [BASE_MODEL] + list(extra["models"])
@@ -168,8 +225,11 @@ def blend_location(base: dict, extra: Optional[dict],
             vals = [base_vals[i] if i < len(base_vals) else None]
             for m in extra["models"]:
                 series = extra["models"][m].get(key)
-                vals.append(series[j] if series is not None and j is not None
-                            and j < len(series) else None)
+                v = (series[j] if series is not None and j is not None
+                     and j < len(series) else None)
+                if v is not None:
+                    v -= (bias.get(m) or {}).get(key, 0.0)
+                vals.append(v)
             blended.append(weighted_mean(vals, model_w))
             if key == "hi":
                 counts.append(sum(1 for v, wt in zip(vals, model_w)
@@ -191,6 +251,7 @@ def summarise(blend_counts: Mapping[str, List[int]], model_ids: Sequence[str]) -
     return {
         "models": [BASE_MODEL] + list(model_ids),
         "weights": {m: BLEND_WEIGHTS.get(m, 1.0) for m in [BASE_MODEL] + list(model_ids)},
+        "bias_f": {m: dict(b) for m, b in BLEND_BIAS_F.items() if m in model_ids},
         "locations_blended": sum(1 for v in blend_counts.values() if any(c > 1 for c in v)),
         "locations": len(blend_counts),
         "models_per_day": per_day,
