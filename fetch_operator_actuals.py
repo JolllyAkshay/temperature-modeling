@@ -50,8 +50,8 @@ EIA_RATIO = {
     "ercot": 1.0001,   # Dec 7-17 2026, 11 days, range 0.999-1.003
     "nyiso": 1.0002,   # Dec 5-17 2026, 13 days, range 0.997-1.004
     "isone": 0.9782,   # Dec 5-17 2026, 13 days, range 0.970-0.989
-    "miso":  1.0,
-    "spp":   1.0,
+    "miso":  1.0221,   # Dec 4-17 2026, 14 days, range 1.014-1.034
+    "spp":   1.0,      # SPP balancing area only; set from --calibrate
     "pjm":   1.0,      # not measured yet: needs PJM_API_KEY
 }
 
@@ -118,6 +118,9 @@ def hourly_load(iso, start, end, deadline):
 
         def day(d):
             df = g.get_hourly_load(d)
+            # The file also carries SPP's western balancing area (SWPW), which
+            # EIA-930 reports separately; SWPP in EIA is the "SPP" area only.
+            df = df[df["Balancing Area Name"].astype(str).str.strip() == "SPP"]
             return _hourly_mw(df.groupby("Interval Start", as_index=False)["Load"].sum())
         return _per_day(day, start, end, deadline)
     g = {"caiso": gridstatus.CAISO, "ercot": gridstatus.Ercot,
