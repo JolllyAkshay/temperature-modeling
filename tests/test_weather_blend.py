@@ -50,7 +50,8 @@ def test_parse_single_model_without_suffix():
     assert out["models"]["ecmwf_ifs025"]["hi"] == [1.0, 2.0, 3.0]
 
 
-def test_blend_averages_with_base_and_skips_missing_values():
+def test_blend_averages_with_base_and_skips_missing_values(monkeypatch):
+    monkeypatch.setattr(wb, "BLEND_WEIGHTS", {})
     extra = wb.parse_multi_model(daily(["m1", "m2"], hi=[[50.0, 50.0, 50.0], [60.0, None, 60.0]]),
                                  ["m1", "m2"])
     out = wb.blend_location(base(), extra)
@@ -64,7 +65,8 @@ def test_blend_averages_with_base_and_skips_missing_values():
     assert base()["hi"] == [40.0, 42.0, 44.0]
 
 
-def test_blend_drops_model_past_its_horizon():
+def test_blend_drops_model_past_its_horizon(monkeypatch):
+    monkeypatch.setattr(wb, "BLEND_WEIGHTS", {})
     extra = wb.parse_multi_model(daily(["short"], n=2), ["short"])
     out = wb.blend_location(base(), extra)
     assert out["hi"] == pytest.approx([45.0, 46.0, 44.0])
@@ -147,3 +149,8 @@ def test_backtest_replay_uses_each_arms_weather():
     assert m_base["mape"] == pytest.approx(100 * 5 / 15, rel=1e-3)
     assert m_blend["mape"] == pytest.approx(0.0, abs=1e-9)
     assert m_base["n"] == 10
+
+
+def test_default_weights_cover_every_default_model():
+    for m in ("best_match",) + tuple(wb.BLEND_MODELS):
+        assert wb.BLEND_WEIGHTS.get(m, 0) > 0

@@ -40,11 +40,20 @@ FORECAST_URL = "https://api.open-meteo.com/v1/forecast"
 # The model the base request already returns (no ``models`` parameter).
 BASE_MODEL = "best_match"
 
-# Extra models, by Open-Meteo id. Set from the backtest.
-BLEND_MODELS: tuple = ("ecmwf_ifs025", "ecmwf_aifs025_single")
+# Extra models, by Open-Meteo id, from the Dec 20, 2026 backtest: the models
+# whose archive covers leads 1 to 7. In the live forecast API ECMWF IFS runs
+# 14 days, AIFS 15 and GEM 9, so later days blend fewer models.
+BLEND_MODELS: tuple = ("ecmwf_ifs025", "ecmwf_aifs025_single", "gem_seamless")
 
-# Relative weights; a model not listed gets 1.0.
-BLEND_WEIGHTS: Dict[str, float] = {}
+# Relative weights: 1 / mean squared temperature error over the first half of
+# every grid's backtest window, all grids and leads 1-7 pooled; scored on the
+# second half. A model not listed gets 1.0.
+BLEND_WEIGHTS: Dict[str, float] = {
+    "best_match": 0.798,
+    "ecmwf_ifs025": 1.267,
+    "ecmwf_aifs025_single": 1.225,
+    "gem_seamless": 0.71,
+}
 
 # Daily variables, in the same units precache_forecasts._fetch_one asks for
 # (temperature_unit=fahrenheit; wind stays km/h). Keys are the names
