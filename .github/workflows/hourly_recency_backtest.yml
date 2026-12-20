@@ -16,7 +16,7 @@ on:
     inputs:
       max_calls:
         description: "Open-Meteo weighted-call budget for this run"
-        default: "5200"
+        default: "5400"
   push:
     branches: [hourly-recency-models]
     paths:
@@ -91,7 +91,7 @@ jobs:
         run: |
           set -o pipefail
           python hourly_recency_model.py \
-            --max-calls "${{ github.event.inputs.max_calls || '5200' }}" \
+            --max-calls "${{ github.event.inputs.max_calls || '5400' }}" \
             2>&1 | tee results/hourly_recency/run_log.txt
           if [ -f results/hourly_recency/report.txt ]; then
             { echo '```'; cat results/hourly_recency/report.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

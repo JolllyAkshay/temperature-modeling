@@ -177,3 +177,9 @@ def test_observed_weather_is_renamed_to_day1_columns():
                           list(hr.VARS), "era5", observed=True)
     assert list(f.columns) == [hr.column(v, 1) for v in hr.VARS]
     assert calls[0] == (hr.ARCHIVE_URL, None)
+
+
+def test_quarters_cover_range_without_gaps():
+    qs = list(hr._quarters(date(2025, 2, 10), date(2025, 7, 3)))
+    assert qs == [(date(2025, 2, 10), date(2025, 3, 31)), (date(2025, 4, 1), date(2025, 6, 30)),
+                  (date(2025, 7, 1), date(2025, 7, 3))]

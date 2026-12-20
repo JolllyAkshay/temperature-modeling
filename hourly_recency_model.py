@@ -440,12 +440,36 @@ def load_all_locations():
     return load_locations(str(_HERE))
 
 
-def eia_load(iso, start, end):
+def _quarters(start, end):
+    cur = start
+    while cur <= end:
+        q_end = (pd.Timestamp(cur) + pd.offsets.QuarterEnd(0)).date()
+        yield cur, min(end, q_end)
+        cur = q_end + timedelta(days=1)
+
+
+def eia_load(iso, start, end, attempts=4):
+    """EIA-930 hourly demand (D) and the operator's day-ahead forecast (DF).
+
+    Pulled a quarter at a time (each cached), retrying a refused quarter a
+    few times: EIA's edge sometimes answers one runner with "Access Denied".
+    """
     from benchmark_official_forecast import EIA_RESPONDENT, fetch_eia_hourly, hourly_by_type
     s = requests.Session()
     s.headers["User-Agent"] = "temperature-modeling/1.0"
-    rows = fetch_eia_hourly(EIA_RESPONDENT[iso], start, end, s,
-                            os.environ.get("EIA_API_KEY", "DEMO_KEY"))
+    key = os.environ.get("EIA_API_KEY", "DEMO_KEY")
+    rows = []
+    for a, b in _quarters(start, end):
+        for attempt in range(attempts):
+            try:
+                rows.extend(fetch_eia_hourly(EIA_RESPONDENT[iso], a, b, s, key))
+                break
+            except SystemExit as exc:
+                if attempt == attempts - 1:
+                    raise RuntimeError("EIA refused %s %s..%s: %s" % (iso, a, b, str(exc)[:80]))
+                print("    EIA refused %s %s..%s, retrying in %d s"
+                      % (iso, a, b, 60 * (attempt + 1)), flush=True)
+                time.sleep(60 * (attempt + 1))
     by = hourly_by_type(rows)
 
     def ser(d):
@@ -454,6 +478,7 @@ def eia_load(iso, start, end):
         x = pd.Series(d)
         x.index = pd.to_datetime(x.index, format="%Y-%m-%dT%H", utc=True)
         x = x.sort_index()
+        x = x[~x.index.duplicated(keep="last")]
         return x[x > 0]
     return ser(by.get("D")), ser(by.get("DF"))
 
@@ -862,7 +887,12 @@ def main(argv=None):
 
     for iso, (locs, frames) in weather.items():
         print("\n%s: models" % iso.upper(), flush=True)
-        load, official = eia_load(iso, train_start - timedelta(days=5), end + timedelta(days=1))
+        try:
+            load, official = eia_load(iso, train_start - timedelta(days=5), end + timedelta(days=1))
+        except RuntimeError as exc:
+            notes.append("%s skipped: %s" % (iso, exc))
+            print(notes[-1], flush=True)
+            continue
         print("  EIA demand %d h, operator forecast %d h" % (len(load), len(official)), flush=True)
         hourly, info = run_hourly(iso, frames, locs, load, test_start, score_start, end)
         print("  hourly models trained on %d h" % info["train_hours"], flush=True)
