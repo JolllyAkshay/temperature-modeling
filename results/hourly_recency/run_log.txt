@@ -1,9 +1,97 @@
-Probe (share of non-null day-1 hours, one January week): {"2022": {"temperature_2m": 1.0, "dew_point_2m": 0.0, "wind_speed_10m": 0.0, "cloud_cover": 0.0}, "2023": {"temperature_2m": 1.0, "dew_point_2m": 0.0, "wind_speed_10m": 0.0, "cloud_cover": 0.0}, "2024": {"temperature_2m": 0.0, "dew_point_2m": 0.0, "wind_speed_10m": 0.0, "cloud_cover": 0.0}, "2025": {"temperature_2m": 1.0, "dew_point_2m": 1.0, "wind_speed_10m": 1.0, "cloud_cover": 1.0}}
-Train 2025-01-01 .. 2025-11-12; warm-up 2025-11-13 ..; score 2025-12-18 .. 2026-12-17
-Traceback (most recent call last):
-  File "/home/runner/work/temperature-modeling/temperature-modeling/hourly_recency_model.py", line 870, in <module>
-    main()
-  File "/home/runner/work/temperature-modeling/temperature-modeling/hourly_recency_model.py", line 826, in main
-    "grids": {}, "notes": notes}
-                          ^^^^^
-UnboundLocalError: cannot access local variable 'notes' where it is not associated with a value
+Probe (share of non-null day-1 hours, one January week): {"2025": {"temperature_2m": 1.0, "dew_point_2m": 1.0, "wind_speed_10m": 1.0, "cloud_cover": 1.0}, "2026": {"temperature_2m": 1.0, "dew_point_2m": 1.0, "wind_speed_10m": 1.0, "cloud_cover": 1.0}}
+Train 2022-11-14 .. 2025-11-12; warm-up 2025-11-13 ..; score 2025-12-18 .. 2026-12-17
+
+PJM: Philadelphia PA, Columbus OH, Indianapolis IN, Chicago IL, Charlotte NC, Pittsburgh PA
+    [1/6] Philadelphia PA: 35880 h (126 weighted calls so far)
+    [2/6] Columbus OH: 35880 h (252 weighted calls so far)
+    [3/6] Indianapolis IN: 35880 h (377 weighted calls so far)
+      pacing: waiting 37 s (433 weighted calls used)
+      pacing: waiting 1 s (433 weighted calls used)
+    [4/6] Chicago IL: 35880 h (502 weighted calls so far)
+    [5/6] Charlotte NC: 35880 h (628 weighted calls so far)
+    [6/6] Pittsburgh PA: 35880 h (753 weighted calls so far)
+
+ERCOT: Houston TX, Dallas TX, Austin TX, San Antonio TX, Fort Worth TX, Waco TX
+    [1/6] Houston TX: 35880 h (878 weighted calls so far)
+      pacing: waiting 33 s (882 weighted calls used)
+      pacing: waiting 4 s (934 weighted calls used)
+    [2/6] Dallas TX: 35880 h (1003 weighted calls so far)
+      pacing: waiting 7 s (1059 weighted calls used)
+    [3/6] Austin TX: 35880 h (1129 weighted calls so far)
+      pacing: waiting 5 s (1184 weighted calls used)
+    [4/6] San Antonio TX: 35880 h (1254 weighted calls so far)
+      pacing: waiting 32 s (1310 weighted calls used)
+    [5/6] Fort Worth TX: 35880 h (1379 weighted calls so far)
+      pacing: waiting 2 s (1383 weighted calls used)
+      pacing: waiting 2 s (1435 weighted calls used)
+    [6/6] Waco TX: 35880 h (1505 weighted calls so far)
+
+MISO: Chicago IL, Detroit MI, Minneapolis MN, St. Louis MO, New Orleans LA, Milwaukee WI
+    [1/6] Chicago IL: 35880 h (1630 weighted calls so far)
+      pacing: waiting 3 s (1633 weighted calls used)
+      pacing: waiting 2 s (1659 weighted calls used)
+      pacing: waiting 1 s (1686 weighted calls used)
+    [2/6] Detroit MI: 35880 h (1755 weighted calls so far)
+      pacing: waiting 29 s (1759 weighted calls used)
+      pacing: waiting 2 s (1811 weighted calls used)
+      pacing: waiting 2 s (1811 weighted calls used)
+    [3/6] Minneapolis MN: 35880 h (1880 weighted calls so far)
+      pacing: waiting 4 s (1936 weighted calls used)
+    [4/6] St. Louis MO: 35880 h (2006 weighted calls so far)
+    [5/6] New Orleans LA: 35880 h (2131 weighted calls so far)
+      pacing: waiting 25 s (2187 weighted calls used)
+    [6/6] Milwaukee WI: 35880 h (2256 weighted calls so far)
+
+CAISO: Los Angeles CA, Riverside CA, San Francisco CA, San Diego CA, Sacramento CA, San Jose CA
+      pacing: waiting 2 s (2312 weighted calls used)
+    [1/6] Los Angeles CA: 35880 h (2382 weighted calls so far)
+      pacing: waiting 5 s (2437 weighted calls used)
+    [2/6] Riverside CA: 35880 h (2507 weighted calls so far)
+    [3/6] San Francisco CA: 35880 h (2632 weighted calls so far)
+      pacing: waiting 21 s (2636 weighted calls used)
+      pacing: waiting 2 s (2662 weighted calls used)
+      pacing: waiting 7 s (2688 weighted calls used)
+    [4/6] San Diego CA: 35880 h (2758 weighted calls so far)
+      pacing: waiting 1 s (2787 weighted calls used)
+      pacing: waiting 6 s (2813 weighted calls used)
+    [5/6] Sacramento CA: 35880 h (2883 weighted calls so far)
+      pacing: waiting 4 s (2886 weighted calls used)
+      pacing: waiting 2 s (2912 weighted calls used)
+      pacing: waiting 6 s (2939 weighted calls used)
+      pacing: waiting 3201 s (2968 weighted calls used)
+    [6/6] San Jose CA: 35880 h (3008 weighted calls so far)
+
+NYISO: New York City NY, Long Island NY, Buffalo NY, Westchester NY, Albany NY, Rochester NY
+    [1/6] New York City NY: 35880 h (3134 weighted calls so far)
+    [2/6] Long Island NY: 35880 h (3259 weighted calls so far)
+    [3/6] Buffalo NY: 35880 h (3384 weighted calls so far)
+      pacing: waiting 30 s (3414 weighted calls used)
+      pacing: waiting 5 s (3440 weighted calls used)
+    [4/6] Westchester NY: 35880 h (3509 weighted calls so far)
+    [5/6] Albany NY: 35880 h (3635 weighted calls so far)
+    [6/6] Rochester NY: 35880 h (3760 weighted calls so far)
+
+ISONE: Boston MA, Hartford CT, Providence RI, Worcester MA, Bridgeport CT, Portland ME
+    [1/6] Boston MA: 35880 h (3885 weighted calls so far)
+    [2/6] Hartford CT: 35880 h (4011 weighted calls so far)
+      pacing: waiting 9 s (4066 weighted calls used)
+    [3/6] Providence RI: 35880 h (4136 weighted calls so far)
+    [4/6] Worcester MA: 35880 h (4261 weighted calls so far)
+    [5/6] Bridgeport CT: 35880 h (4387 weighted calls so far)
+    [6/6] Portland ME: 35880 h (4512 weighted calls so far)
+
+SPP: Oklahoma City OK, Tulsa OK, Wichita KS, Kansas City KS, Omaha NE, Little Rock AR
+    [1/6] Oklahoma City OK: 35880 h (4637 weighted calls so far)
+    [2/6] Tulsa OK: 35880 h (4762 weighted calls so far)
+    [3/6] Wichita KS: 35880 h (4888 weighted calls so far)
+    [4/6] Kansas City KS: 35880 h (5013 weighted calls so far)
+    [5/6] Omaha NE: 35880 h (5138 weighted calls so far)
+Weather fetch stopped during spp (budget of 5200 weighted calls used); rerun to resume from the cache
+
+PJM: models
+EIA HTTP 403 for PJM: <HTML><HEAD>
+<TITLE>Access Denied</TITLE>
+</HEAD><BODY>
+<H1>Access Denied</H1>
+ 
+You don't have permission to access "http&#58;&#47;&#47;api&#45;a&#46;eia&#46;gov&#47;v2&#47;electricity&#47;rto&#47;re
