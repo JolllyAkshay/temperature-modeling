@@ -1,0 +1,225 @@
+2026-12-20 22:17:34 - INFO - Fetching URL: https://www.caiso.com/outlook/history/20261201/demand.csv?_=1797805054
+2026-12-20 22:17:34,313 INFO Fetching URL: https://www.caiso.com/outlook/history/20261201/demand.csv?_=1797805054
+2026-12-20 22:17:34 - INFO - Downloading hourly load and load forecast data from https://docs.misoenergy.org/marketreports/20261202_df_al.xls
+2026-12-20 22:17:34,314 INFO Downloading hourly load and load forecast data from https://docs.misoenergy.org/marketreports/20261202_df_al.xls
+2026-12-20 22:17:34 - INFO - Requesting https://oasis-postings.prod.nysdi.com/RT_ACTUAL_LOAD/CSV/2026/12/01/pal-20261201.csv
+2026-12-20 22:17:34,314 INFO Requesting https://oasis-postings.prod.nysdi.com/RT_ACTUAL_LOAD/CSV/2026/12/01/pal-20261201.csv
+2026-12-20 22:17:34,316 INFO 30 local day(s) unavailable: 2023-11-01, 2023-11-02, 2023-11-03, 2023-11-04, 2023-11-05, 2023-11-06
+2026-12-20 22:17:34,316 INFO SPP 2023-11: no data
+2026-12-20 22:17:34,317 INFO 31 local day(s) unavailable: 2023-12-01, 2023-12-02, 2023-12-03, 2023-12-04, 2023-12-05, 2023-12-06
+2026-12-20 22:17:34,317 INFO SPP 2023-12: no data
+2026-12-20 22:17:34,318 INFO 31 local day(s) unavailable: 2024-01-01, 2024-01-02, 2024-01-03, 2024-01-04, 2024-01-05, 2024-01-06
+2026-12-20 22:17:34,318 INFO SPP 2024-01: no data
+2026-12-20 22:17:34,319 INFO 29 local day(s) unavailable: 2024-02-01, 2024-02-02, 2024-02-03, 2024-02-04, 2024-02-05, 2024-02-06
+2026-12-20 22:17:34,319 INFO SPP 2024-02: no data
+2026-12-20 22:17:34,320 INFO 31 local day(s) unavailable: 2024-03-01, 2024-03-02, 2024-03-03, 2024-03-04, 2024-03-05, 2024-03-06
+2026-12-20 22:17:34,320 INFO SPP 2024-03: no data
+2026-12-20 22:17:34,322 INFO 30 local day(s) unavailable: 2024-04-01, 2024-04-02, 2024-04-03, 2024-04-04, 2024-04-05, 2024-04-06
+2026-12-20 22:17:34,322 INFO SPP 2024-04: no data
+2026-12-20 22:17:34,323 INFO 31 local day(s) unavailable: 2024-05-01, 2024-05-02, 2024-05-03, 2024-05-04, 2024-05-05, 2024-05-06
+2026-12-20 22:17:34,323 INFO SPP 2024-05: no data
+2026-12-20 22:17:34,324 INFO 30 local day(s) unavailable: 2024-06-01, 2024-06-02, 2024-06-03, 2024-06-04, 2024-06-05, 2024-06-06
+2026-12-20 22:17:34,324 INFO SPP 2024-06: no data
+2026-12-20 22:17:34,325 INFO 31 local day(s) unavailable: 2024-07-01, 2024-07-02, 2024-07-03, 2024-07-04, 2024-07-05, 2024-07-06
+2026-12-20 22:17:34,325 INFO SPP 2024-07: no data
+2026-12-20 22:17:34,325 INFO 31 local day(s) unavailable: 2024-08-01, 2024-08-02, 2024-08-03, 2024-08-04, 2024-08-05, 2024-08-06
+2026-12-20 22:17:34,325 INFO SPP 2024-08: no data
+2026-12-20 22:17:34,326 INFO 30 local day(s) unavailable: 2024-09-01, 2024-09-02, 2024-09-03, 2024-09-04, 2024-09-05, 2024-09-06
+2026-12-20 22:17:34,326 INFO SPP 2024-09: no data
+2026-12-20 22:17:34,327 INFO 31 local day(s) unavailable: 2024-10-01, 2024-10-02, 2024-10-03, 2024-10-04, 2024-10-05, 2024-10-06
+2026-12-20 22:17:34,327 INFO SPP 2024-10: no data
+2026-12-20 22:17:34,328 INFO 30 local day(s) unavailable: 2024-11-01, 2024-11-02, 2024-11-03, 2024-11-04, 2024-11-05, 2024-11-06
+2026-12-20 22:17:34,328 INFO SPP 2024-11: no data
+2026-12-20 22:17:34,329 INFO 31 local day(s) unavailable: 2024-12-01, 2024-12-02, 2024-12-03, 2024-12-04, 2024-12-05, 2024-12-06
+2026-12-20 22:17:34,329 INFO SPP 2024-12: no data
+2026-12-20 22:17:34,331 INFO 31 local day(s) unavailable: 2025-01-01, 2025-01-02, 2025-01-03, 2025-01-04, 2025-01-05, 2025-01-06
+2026-12-20 22:17:34,331 INFO SPP 2025-01: no data
+2026-12-20 22:17:34,332 INFO 28 local day(s) unavailable: 2025-02-01, 2025-02-02, 2025-02-03, 2025-02-04, 2025-02-05, 2025-02-06
+2026-12-20 22:17:34,332 INFO SPP 2025-02: no data
+2026-12-20 22:17:34,333 INFO 31 local day(s) unavailable: 2025-03-01, 2025-03-02, 2025-03-03, 2025-03-04, 2025-03-05, 2025-03-06
+2026-12-20 22:17:34,333 INFO SPP 2025-03: no data
+2026-12-20 22:17:34,333 INFO 30 local day(s) unavailable: 2025-04-01, 2025-04-02, 2025-04-03, 2025-04-04, 2025-04-05, 2025-04-06
+2026-12-20 22:17:34,334 INFO SPP 2025-04: no data
+2026-12-20 22:17:34,334 INFO 31 local day(s) unavailable: 2025-05-01, 2025-05-02, 2025-05-03, 2025-05-04, 2025-05-05, 2025-05-06
+2026-12-20 22:17:34,334 INFO SPP 2025-05: no data
+2026-12-20 22:17:34,335 INFO 30 local day(s) unavailable: 2025-06-01, 2025-06-02, 2025-06-03, 2025-06-04, 2025-06-05, 2025-06-06
+2026-12-20 22:17:34,335 INFO SPP 2025-06: no data
+2026-12-20 22:17:34,336 INFO 31 local day(s) unavailable: 2025-07-01, 2025-07-02, 2025-07-03, 2025-07-04, 2025-07-05, 2025-07-06
+2026-12-20 22:17:34,336 INFO SPP 2025-07: no data
+2026-12-20 22:17:34,337 INFO 31 local day(s) unavailable: 2025-08-01, 2025-08-02, 2025-08-03, 2025-08-04, 2025-08-05, 2025-08-06
+2026-12-20 22:17:34,337 INFO SPP 2025-08: no data
+2026-12-20 22:17:34,337 INFO 30 local day(s) unavailable: 2025-09-01, 2025-09-02, 2025-09-03, 2025-09-04, 2025-09-05, 2025-09-06
+2026-12-20 22:17:34,337 INFO SPP 2025-09: no data
+2026-12-20 22:17:34,338 INFO 31 local day(s) unavailable: 2025-10-01, 2025-10-02, 2025-10-03, 2025-10-04, 2025-10-05, 2025-10-06
+2026-12-20 22:17:34,338 INFO SPP 2025-10: no data
+2026-12-20 22:17:34,339 INFO 30 local day(s) unavailable: 2025-11-01, 2025-11-02, 2025-11-03, 2025-11-04, 2025-11-05, 2025-11-06
+2026-12-20 22:17:34,339 INFO SPP 2025-11: no data
+2026-12-20 22:17:34,340 INFO 31 local day(s) unavailable: 2025-12-01, 2025-12-02, 2025-12-03, 2025-12-04, 2025-12-05, 2025-12-06
+2026-12-20 22:17:34,340 INFO SPP 2025-12: no data
+2026-12-20 22:17:34,341 INFO 31 local day(s) unavailable: 2026-01-01, 2026-01-02, 2026-01-03, 2026-01-04, 2026-01-05, 2026-01-06
+2026-12-20 22:17:34,341 INFO SPP 2026-01: no data
+2026-12-20 22:17:34,342 INFO 28 local day(s) unavailable: 2026-02-01, 2026-02-02, 2026-02-03, 2026-02-04, 2026-02-05, 2026-02-06
+2026-12-20 22:17:34,342 INFO SPP 2026-02: no data
+2026-12-20 22:17:34 - INFO - Downloading https://portal.spp.org/file-browser-api/download/hourly-load?path=/2026/DAILY_HOURLY_LOAD-20261201.csv
+2026-12-20 22:17:34,342 INFO Downloading https://portal.spp.org/file-browser-api/download/hourly-load?path=/2026/DAILY_HOURLY_LOAD-20261201.csv
+2026-12-20 22:17:34 - INFO - Downloading hourly load and load forecast data from https://docs.misoenergy.org/marketreports/20261203_df_al.xls
+2026-12-20 22:17:34,622 INFO Downloading hourly load and load forecast data from https://docs.misoenergy.org/marketreports/20261203_df_al.xls
+2026-12-20 22:17:34 - INFO - Requesting https://oasis-postings.prod.nysdi.com/RT_ACTUAL_LOAD/CSV/2026/12/02/pal-20261202.csv
+2026-12-20 22:17:34,666 INFO Requesting https://oasis-postings.prod.nysdi.com/RT_ACTUAL_LOAD/CSV/2026/12/02/pal-20261202.csv
+2026-12-20 22:17:34 - INFO - Downloading hourly load and load forecast data from https://docs.misoenergy.org/marketreports/20261204_df_al.xls
+2026-12-20 22:17:34,694 INFO Downloading hourly load and load forecast data from https://docs.misoenergy.org/marketreports/20261204_df_al.xls
+2026-12-20 22:17:34 - INFO - Fetching URL: https://www.caiso.com/outlook/history/20261202/demand.csv?_=1797805054
+2026-12-20 22:17:34,727 INFO Fetching URL: https://www.caiso.com/outlook/history/20261202/demand.csv?_=1797805054
+2026-12-20 22:17:34 - INFO - Downloading hourly load and load forecast data from https://docs.misoenergy.org/marketreports/20261205_df_al.xls
+2026-12-20 22:17:34,760 INFO Downloading hourly load and load forecast data from https://docs.misoenergy.org/marketreports/20261205_df_al.xls
+2026-12-20 22:17:34 - INFO - Downloading hourly load and load forecast data from https://docs.misoenergy.org/marketreports/20261206_df_al.xls
+2026-12-20 22:17:34,882 INFO Downloading hourly load and load forecast data from https://docs.misoenergy.org/marketreports/20261206_df_al.xls
+2026-12-20 22:17:34 - INFO - Downloading https://portal.spp.org/file-browser-api/download/hourly-load?path=/2026/DAILY_HOURLY_LOAD-20261202.csv
+2026-12-20 22:17:34,892 INFO Downloading https://portal.spp.org/file-browser-api/download/hourly-load?path=/2026/DAILY_HOURLY_LOAD-20261202.csv
+2026-12-20 22:17:34 - INFO - Downloading hourly load and load forecast data from https://docs.misoenergy.org/marketreports/20261207_df_al.xls
+2026-12-20 22:17:34,970 INFO Downloading hourly load and load forecast data from https://docs.misoenergy.org/marketreports/20261207_df_al.xls
+2026-12-20 22:17:35 - INFO - Downloading hourly load and load forecast data from https://docs.misoenergy.org/marketreports/20261208_df_al.xls
+2026-12-20 22:17:35,038 INFO Downloading hourly load and load forecast data from https://docs.misoenergy.org/marketreports/20261208_df_al.xls
+2026-12-20 22:17:35 - INFO - Fetching URL: https://www.caiso.com/outlook/history/20261203/demand.csv?_=1797805055
+2026-12-20 22:17:35,049 INFO Fetching URL: https://www.caiso.com/outlook/history/20261203/demand.csv?_=1797805055
+2026-12-20 22:17:35 - INFO - Requesting https://oasis-postings.prod.nysdi.com/RT_ACTUAL_LOAD/CSV/2026/12/03/pal-20261203.csv
+2026-12-20 22:17:35,057 INFO Requesting https://oasis-postings.prod.nysdi.com/RT_ACTUAL_LOAD/CSV/2026/12/03/pal-20261203.csv
+2026-12-20 22:17:35 - INFO - Downloading hourly load and load forecast data from https://docs.misoenergy.org/marketreports/20261209_df_al.xls
+2026-12-20 22:17:35,120 INFO Downloading hourly load and load forecast data from https://docs.misoenergy.org/marketreports/20261209_df_al.xls
+2026-12-20 22:17:35 - INFO - Downloading hourly load and load forecast data from https://docs.misoenergy.org/marketreports/20261210_df_al.xls
+2026-12-20 22:17:35,198 INFO Downloading hourly load and load forecast data from https://docs.misoenergy.org/marketreports/20261210_df_al.xls
+2026-12-20 22:17:35 - INFO - Downloading hourly load and load forecast data from https://docs.misoenergy.org/marketreports/20261211_df_al.xls
+2026-12-20 22:17:35,266 INFO Downloading hourly load and load forecast data from https://docs.misoenergy.org/marketreports/20261211_df_al.xls
+2026-12-20 22:17:35 - INFO - Fetching URL: https://www.caiso.com/outlook/history/20261204/demand.csv?_=1797805055
+2026-12-20 22:17:35,277 INFO Fetching URL: https://www.caiso.com/outlook/history/20261204/demand.csv?_=1797805055
+2026-12-20 22:17:35 - INFO - Requesting https://oasis-postings.prod.nysdi.com/RT_ACTUAL_LOAD/CSV/2026/12/04/pal-20261204.csv
+2026-12-20 22:17:35,313 INFO Requesting https://oasis-postings.prod.nysdi.com/RT_ACTUAL_LOAD/CSV/2026/12/04/pal-20261204.csv
+2026-12-20 22:17:35 - INFO - Downloading hourly load and load forecast data from https://docs.misoenergy.org/marketreports/20261212_df_al.xls
+2026-12-20 22:17:35,377 INFO Downloading hourly load and load forecast data from https://docs.misoenergy.org/marketreports/20261212_df_al.xls
+2026-12-20 22:17:35 - INFO - Downloading hourly load and load forecast data from https://docs.misoenergy.org/marketreports/20261213_df_al.xls
+2026-12-20 22:17:35,442 INFO Downloading hourly load and load forecast data from https://docs.misoenergy.org/marketreports/20261213_df_al.xls
+2026-12-20 22:17:35 - INFO - Downloading https://portal.spp.org/file-browser-api/download/hourly-load?path=/2026/DAILY_HOURLY_LOAD-20261203.csv
+2026-12-20 22:17:35,459 INFO Downloading https://portal.spp.org/file-browser-api/download/hourly-load?path=/2026/DAILY_HOURLY_LOAD-20261203.csv
+2026-12-20 22:17:35 - INFO - Downloading hourly load and load forecast data from https://docs.misoenergy.org/marketreports/20261214_df_al.xls
+2026-12-20 22:17:35,506 INFO Downloading hourly load and load forecast data from https://docs.misoenergy.org/marketreports/20261214_df_al.xls
+2026-12-20 22:17:35 - INFO - Fetching URL: https://www.caiso.com/outlook/history/20261205/demand.csv?_=1797805055
+2026-12-20 22:17:35,553 INFO Fetching URL: https://www.caiso.com/outlook/history/20261205/demand.csv?_=1797805055
+2026-12-20 22:17:35 - INFO - Downloading hourly load and load forecast data from https://docs.misoenergy.org/marketreports/20261215_df_al.xls
+2026-12-20 22:17:35,563 INFO Downloading hourly load and load forecast data from https://docs.misoenergy.org/marketreports/20261215_df_al.xls
+2026-12-20 22:17:35 - INFO - Requesting https://oasis-postings.prod.nysdi.com/RT_ACTUAL_LOAD/CSV/2026/12/05/pal-20261205.csv
+2026-12-20 22:17:35,588 INFO Requesting https://oasis-postings.prod.nysdi.com/RT_ACTUAL_LOAD/CSV/2026/12/05/pal-20261205.csv
+2026-12-20 22:17:35 - INFO - Downloading hourly load and load forecast data from https://docs.misoenergy.org/marketreports/20261216_df_al.xls
+2026-12-20 22:17:35,645 INFO Downloading hourly load and load forecast data from https://docs.misoenergy.org/marketreports/20261216_df_al.xls
+2026-12-20 22:17:35 - INFO - Downloading hourly load and load forecast data from https://docs.misoenergy.org/marketreports/20261217_df_al.xls
+2026-12-20 22:17:35,700 INFO Downloading hourly load and load forecast data from https://docs.misoenergy.org/marketreports/20261217_df_al.xls
+2026-12-20 22:17:35 - INFO - Downloading hourly load and load forecast data from https://docs.misoenergy.org/marketreports/20261218_df_al.xls
+2026-12-20 22:17:35,753 INFO Downloading hourly load and load forecast data from https://docs.misoenergy.org/marketreports/20261218_df_al.xls
+2026-12-20 22:17:35 - INFO - Downloading hourly load and load forecast data from https://docs.misoenergy.org/marketreports/20261219_df_al.xls
+2026-12-20 22:17:35,806 INFO Downloading hourly load and load forecast data from https://docs.misoenergy.org/marketreports/20261219_df_al.xls
+2026-12-20 22:17:35 - INFO - Fetching URL: https://www.caiso.com/outlook/history/20261206/demand.csv?_=1797805055
+2026-12-20 22:17:35,862 INFO Fetching URL: https://www.caiso.com/outlook/history/20261206/demand.csv?_=1797805055
+2026-12-20 22:17:35 - INFO - Downloading hourly load and load forecast data from https://docs.misoenergy.org/marketreports/20261220_df_al.xls
+2026-12-20 22:17:35,872 INFO Downloading hourly load and load forecast data from https://docs.misoenergy.org/marketreports/20261220_df_al.xls
+2026-12-20 22:17:35,913 INFO MISO 2026-12: 456 hours
+2026-12-20 22:17:35,913 INFO MISO: 1 months fetched, 37 already saved, 2 s
+2026-12-20 22:17:35 - INFO - Requesting https://oasis-postings.prod.nysdi.com/RT_ACTUAL_LOAD/CSV/2026/12/06/pal-20261206.csv
+2026-12-20 22:17:35,933 INFO Requesting https://oasis-postings.prod.nysdi.com/RT_ACTUAL_LOAD/CSV/2026/12/06/pal-20261206.csv
+2026-12-20 22:17:35 - INFO - Downloading https://portal.spp.org/file-browser-api/download/hourly-load?path=/2026/DAILY_HOURLY_LOAD-20261204.csv
+2026-12-20 22:17:35,993 INFO Downloading https://portal.spp.org/file-browser-api/download/hourly-load?path=/2026/DAILY_HOURLY_LOAD-20261204.csv
+2026-12-20 22:17:36 - INFO - Fetching URL: https://www.caiso.com/outlook/history/20261207/demand.csv?_=1797805056
+2026-12-20 22:17:36,043 INFO Fetching URL: https://www.caiso.com/outlook/history/20261207/demand.csv?_=1797805056
+2026-12-20 22:17:36 - INFO - Fetching URL: https://www.caiso.com/outlook/history/20261208/demand.csv?_=1797805056
+2026-12-20 22:17:36,194 INFO Fetching URL: https://www.caiso.com/outlook/history/20261208/demand.csv?_=1797805056
+2026-12-20 22:17:36 - INFO - Requesting https://oasis-postings.prod.nysdi.com/RT_ACTUAL_LOAD/CSV/2026/12/07/pal-20261207.csv
+2026-12-20 22:17:36,228 INFO Requesting https://oasis-postings.prod.nysdi.com/RT_ACTUAL_LOAD/CSV/2026/12/07/pal-20261207.csv
+2026-12-20 22:17:36 - INFO - Requesting https://oasis-postings.prod.nysdi.com/RT_ACTUAL_LOAD/CSV/2026/12/08/pal-20261208.csv
+2026-12-20 22:17:36,453 INFO Requesting https://oasis-postings.prod.nysdi.com/RT_ACTUAL_LOAD/CSV/2026/12/08/pal-20261208.csv
+2026-12-20 22:17:36 - INFO - Fetching URL: https://www.caiso.com/outlook/history/20261209/demand.csv?_=1797805056
+2026-12-20 22:17:36,496 INFO Fetching URL: https://www.caiso.com/outlook/history/20261209/demand.csv?_=1797805056
+2026-12-20 22:17:36 - INFO - Downloading https://portal.spp.org/file-browser-api/download/hourly-load?path=/2026/DAILY_HOURLY_LOAD-20261205.csv
+2026-12-20 22:17:36,525 INFO Downloading https://portal.spp.org/file-browser-api/download/hourly-load?path=/2026/DAILY_HOURLY_LOAD-20261205.csv
+2026-12-20 22:17:36 - INFO - Fetching URL: https://www.caiso.com/outlook/history/20261210/demand.csv?_=1797805056
+2026-12-20 22:17:36,670 INFO Fetching URL: https://www.caiso.com/outlook/history/20261210/demand.csv?_=1797805056
+2026-12-20 22:17:36 - INFO - Requesting https://oasis-postings.prod.nysdi.com/RT_ACTUAL_LOAD/CSV/2026/12/09/pal-20261209.csv
+2026-12-20 22:17:36,690 INFO Requesting https://oasis-postings.prod.nysdi.com/RT_ACTUAL_LOAD/CSV/2026/12/09/pal-20261209.csv
+2026-12-20 22:17:36 - INFO - Downloading https://portal.spp.org/file-browser-api/download/hourly-load?path=/2026/DAILY_HOURLY_LOAD-20261206.csv
+2026-12-20 22:17:36,891 INFO Downloading https://portal.spp.org/file-browser-api/download/hourly-load?path=/2026/DAILY_HOURLY_LOAD-20261206.csv
+2026-12-20 22:17:36 - INFO - Fetching URL: https://www.caiso.com/outlook/history/20261211/demand.csv?_=1797805056
+2026-12-20 22:17:36,936 INFO Fetching URL: https://www.caiso.com/outlook/history/20261211/demand.csv?_=1797805056
+2026-12-20 22:17:37 - INFO - Requesting https://oasis-postings.prod.nysdi.com/RT_ACTUAL_LOAD/CSV/2026/12/10/pal-20261210.csv
+2026-12-20 22:17:37,068 INFO Requesting https://oasis-postings.prod.nysdi.com/RT_ACTUAL_LOAD/CSV/2026/12/10/pal-20261210.csv
+2026-12-20 22:17:37 - INFO - Fetching URL: https://www.caiso.com/outlook/history/20261212/demand.csv?_=1797805057
+2026-12-20 22:17:37,122 INFO Fetching URL: https://www.caiso.com/outlook/history/20261212/demand.csv?_=1797805057
+2026-12-20 22:17:37 - INFO - Downloading https://portal.spp.org/file-browser-api/download/hourly-load?path=/2026/DAILY_HOURLY_LOAD-20261207.csv
+2026-12-20 22:17:37,203 INFO Downloading https://portal.spp.org/file-browser-api/download/hourly-load?path=/2026/DAILY_HOURLY_LOAD-20261207.csv
+2026-12-20 22:17:37 - INFO - Requesting https://oasis-postings.prod.nysdi.com/RT_ACTUAL_LOAD/CSV/2026/12/11/pal-20261211.csv
+2026-12-20 22:17:37,320 INFO Requesting https://oasis-postings.prod.nysdi.com/RT_ACTUAL_LOAD/CSV/2026/12/11/pal-20261211.csv
+2026-12-20 22:17:37 - INFO - Fetching URL: https://www.caiso.com/outlook/history/20261213/demand.csv?_=1797805057
+2026-12-20 22:17:37,385 INFO Fetching URL: https://www.caiso.com/outlook/history/20261213/demand.csv?_=1797805057
+2026-12-20 22:17:37 - INFO - Requesting https://oasis-postings.prod.nysdi.com/RT_ACTUAL_LOAD/CSV/2026/12/12/pal-20261212.csv
+2026-12-20 22:17:37,558 INFO Requesting https://oasis-postings.prod.nysdi.com/RT_ACTUAL_LOAD/CSV/2026/12/12/pal-20261212.csv
+2026-12-20 22:17:37 - INFO - Fetching URL: https://www.caiso.com/outlook/history/20261214/demand.csv?_=1797805057
+2026-12-20 22:17:37,622 INFO Fetching URL: https://www.caiso.com/outlook/history/20261214/demand.csv?_=1797805057
+2026-12-20 22:17:37 - INFO - Fetching URL: https://www.caiso.com/outlook/history/20261215/demand.csv?_=1797805057
+2026-12-20 22:17:37,780 INFO Fetching URL: https://www.caiso.com/outlook/history/20261215/demand.csv?_=1797805057
+2026-12-20 22:17:37 - INFO - Downloading https://portal.spp.org/file-browser-api/download/hourly-load?path=/2026/DAILY_HOURLY_LOAD-20261208.csv
+2026-12-20 22:17:37,792 INFO Downloading https://portal.spp.org/file-browser-api/download/hourly-load?path=/2026/DAILY_HOURLY_LOAD-20261208.csv
+2026-12-20 22:17:37 - INFO - Requesting https://oasis-postings.prod.nysdi.com/RT_ACTUAL_LOAD/CSV/2026/12/13/pal-20261213.csv
+2026-12-20 22:17:37,797 INFO Requesting https://oasis-postings.prod.nysdi.com/RT_ACTUAL_LOAD/CSV/2026/12/13/pal-20261213.csv
+2026-12-20 22:17:37 - INFO - Fetching URL: https://www.caiso.com/outlook/history/20261216/demand.csv?_=1797805057
+2026-12-20 22:17:37,948 INFO Fetching URL: https://www.caiso.com/outlook/history/20261216/demand.csv?_=1797805057
+2026-12-20 22:17:38 - INFO - Requesting https://oasis-postings.prod.nysdi.com/RT_ACTUAL_LOAD/CSV/2026/12/14/pal-20261214.csv
+2026-12-20 22:17:38,074 INFO Requesting https://oasis-postings.prod.nysdi.com/RT_ACTUAL_LOAD/CSV/2026/12/14/pal-20261214.csv
+2026-12-20 22:17:38 - INFO - Fetching URL: https://www.caiso.com/outlook/history/20261217/demand.csv?_=1797805058
+2026-12-20 22:17:38,109 INFO Fetching URL: https://www.caiso.com/outlook/history/20261217/demand.csv?_=1797805058
+2026-12-20 22:17:38 - INFO - Downloading https://portal.spp.org/file-browser-api/download/hourly-load?path=/2026/DAILY_HOURLY_LOAD-20261209.csv
+2026-12-20 22:17:38,283 INFO Downloading https://portal.spp.org/file-browser-api/download/hourly-load?path=/2026/DAILY_HOURLY_LOAD-20261209.csv
+2026-12-20 22:17:38 - INFO - Requesting https://oasis-postings.prod.nysdi.com/RT_ACTUAL_LOAD/CSV/2026/12/15/pal-20261215.csv
+2026-12-20 22:17:38,375 INFO Requesting https://oasis-postings.prod.nysdi.com/RT_ACTUAL_LOAD/CSV/2026/12/15/pal-20261215.csv
+2026-12-20 22:17:38 - INFO - Fetching URL: https://www.caiso.com/outlook/history/20261218/demand.csv?_=1797805058
+2026-12-20 22:17:38,401 INFO Fetching URL: https://www.caiso.com/outlook/history/20261218/demand.csv?_=1797805058
+2026-12-20 22:17:38 - INFO - Fetching URL: https://www.caiso.com/outlook/history/20261219/demand.csv?_=1797805058
+2026-12-20 22:17:38,567 INFO Fetching URL: https://www.caiso.com/outlook/history/20261219/demand.csv?_=1797805058
+2026-12-20 22:17:38 - INFO - Downloading https://portal.spp.org/file-browser-api/download/hourly-load?path=/2026/DAILY_HOURLY_LOAD-20261210.csv
+2026-12-20 22:17:38,576 INFO Downloading https://portal.spp.org/file-browser-api/download/hourly-load?path=/2026/DAILY_HOURLY_LOAD-20261210.csv
+2026-12-20 22:17:38 - INFO - Requesting https://oasis-postings.prod.nysdi.com/RT_ACTUAL_LOAD/CSV/2026/12/16/pal-20261216.csv
+2026-12-20 22:17:38,649 INFO Requesting https://oasis-postings.prod.nysdi.com/RT_ACTUAL_LOAD/CSV/2026/12/16/pal-20261216.csv
+2026-12-20 22:17:38,742 INFO CAISO 2026-12: 456 hours
+2026-12-20 22:17:38,742 INFO CAISO: 1 months fetched, 37 already saved, 5 s
+2026-12-20 22:17:38 - INFO - Requesting https://oasis-postings.prod.nysdi.com/RT_ACTUAL_LOAD/CSV/2026/12/17/pal-20261217.csv
+2026-12-20 22:17:38,861 INFO Requesting https://oasis-postings.prod.nysdi.com/RT_ACTUAL_LOAD/CSV/2026/12/17/pal-20261217.csv
+2026-12-20 22:17:38 - INFO - Downloading https://portal.spp.org/file-browser-api/download/hourly-load?path=/2026/DAILY_HOURLY_LOAD-20261211.csv
+2026-12-20 22:17:38,900 INFO Downloading https://portal.spp.org/file-browser-api/download/hourly-load?path=/2026/DAILY_HOURLY_LOAD-20261211.csv
+2026-12-20 22:17:39 - INFO - Requesting https://oasis-postings.prod.nysdi.com/RT_ACTUAL_LOAD/CSV/2026/12/18/pal-20261218.csv
+2026-12-20 22:17:39,153 INFO Requesting https://oasis-postings.prod.nysdi.com/RT_ACTUAL_LOAD/CSV/2026/12/18/pal-20261218.csv
+2026-12-20 22:17:39 - INFO - Downloading https://portal.spp.org/file-browser-api/download/hourly-load?path=/2026/DAILY_HOURLY_LOAD-20261212.csv
+2026-12-20 22:17:39,278 INFO Downloading https://portal.spp.org/file-browser-api/download/hourly-load?path=/2026/DAILY_HOURLY_LOAD-20261212.csv
+2026-12-20 22:17:39 - INFO - Requesting https://oasis-postings.prod.nysdi.com/RT_ACTUAL_LOAD/CSV/2026/12/19/pal-20261219.csv
+2026-12-20 22:17:39,376 INFO Requesting https://oasis-postings.prod.nysdi.com/RT_ACTUAL_LOAD/CSV/2026/12/19/pal-20261219.csv
+2026-12-20 22:17:39,591 INFO NYISO 2026-12: 456 hours
+2026-12-20 22:17:39,592 INFO NYISO: 1 months fetched, 37 already saved, 6 s
+2026-12-20 22:17:39 - INFO - Downloading https://portal.spp.org/file-browser-api/download/hourly-load?path=/2026/DAILY_HOURLY_LOAD-20261213.csv
+2026-12-20 22:17:39,642 INFO Downloading https://portal.spp.org/file-browser-api/download/hourly-load?path=/2026/DAILY_HOURLY_LOAD-20261213.csv
+2026-12-20 22:17:39 - INFO - Downloading https://portal.spp.org/file-browser-api/download/hourly-load?path=/2026/DAILY_HOURLY_LOAD-20261214.csv
+2026-12-20 22:17:39,944 INFO Downloading https://portal.spp.org/file-browser-api/download/hourly-load?path=/2026/DAILY_HOURLY_LOAD-20261214.csv
+2026-12-20 22:17:40 - INFO - Downloading https://portal.spp.org/file-browser-api/download/hourly-load?path=/2026/DAILY_HOURLY_LOAD-20261215.csv
+2026-12-20 22:17:40,361 INFO Downloading https://portal.spp.org/file-browser-api/download/hourly-load?path=/2026/DAILY_HOURLY_LOAD-20261215.csv
+2026-12-20 22:17:40 - INFO - Downloading https://portal.spp.org/file-browser-api/download/hourly-load?path=/2026/DAILY_HOURLY_LOAD-20261216.csv
+2026-12-20 22:17:40,825 INFO Downloading https://portal.spp.org/file-browser-api/download/hourly-load?path=/2026/DAILY_HOURLY_LOAD-20261216.csv
+2026-12-20 22:17:41 - INFO - Downloading https://portal.spp.org/file-browser-api/download/hourly-load?path=/2026/DAILY_HOURLY_LOAD-20261217.csv
+2026-12-20 22:17:41,141 INFO Downloading https://portal.spp.org/file-browser-api/download/hourly-load?path=/2026/DAILY_HOURLY_LOAD-20261217.csv
+2026-12-20 22:17:41 - INFO - Downloading https://portal.spp.org/file-browser-api/download/hourly-load?path=/2026/DAILY_HOURLY_LOAD-20261218.csv
+2026-12-20 22:17:41,596 INFO Downloading https://portal.spp.org/file-browser-api/download/hourly-load?path=/2026/DAILY_HOURLY_LOAD-20261218.csv
+2026-12-20 22:17:42 - INFO - Downloading https://portal.spp.org/file-browser-api/download/hourly-load?path=/2026/DAILY_HOURLY_LOAD-20261219.csv
+2026-12-20 22:17:42,027 INFO Downloading https://portal.spp.org/file-browser-api/download/hourly-load?path=/2026/DAILY_HOURLY_LOAD-20261219.csv
+2026-12-20 22:17:42,279 INFO 1 local day(s) unavailable: 2026-12-19
+2026-12-20 22:17:42,282 INFO SPP 2026-12: 432 hours
+2026-12-20 22:17:42,282 INFO SPP: 1 months fetched, 9 already saved, 8 s
+2026-12-20 22:17:57,374 INFO ISONE 2023-11: no data
+2026-12-20 22:18:20,542 INFO ISONE 2023-12: no data
+2026-12-20 22:18:43,009 INFO ISONE 2024-01: no data
+2026-12-20 22:19:04,157 INFO ISONE 2024-02: no data
+2026-12-20 22:19:26,863 INFO ISONE 2024-03: no data
+2026-12-20 22:19:48,581 INFO ISONE 2024-04: no data
+2026-12-20 22:20:03,022 INFO ISONE 2026-12: 456 hours
+2026-12-20 22:20:03,022 INFO ISONE: 1 months fetched, 31 already saved, 149 s
