@@ -25,8 +25,15 @@ and leads pooled) come from the first half of each window; arms are scored
 on the second half. Comparing ``refit_with_wn2`` with ``refit_without_wn2``
 separates the effect of adding WN2 from the effect of refitting.
 
+By default each grid's window is the last ``--max-days`` of its held-out
+training data, which for most grids ends before WN2's archive starts. With
+``--start``/``--end`` every grid is scored over that calendar window instead:
+weather against ERA5 for all of them, and load wherever realized load can be
+had (training file plus EIA, which needs ``EIA_API_KEY``). A grid whose load
+can't be fetched is still scored on weather.
+
 Usage:
-    python backtest_weathernext2.py
+    python backtest_weathernext2.py --start 2026-06-07 --end 2026-12-13
     python backtest_weathernext2.py --iso pjm --max-calls 800
 """
 
@@ -36,7 +43,7 @@ import argparse
 import json
 import statistics
 import sys
-from datetime import timedelta
+from datetime import date, timedelta
 from pathlib import Path
 
 _HERE = Path(__file__).parent
@@ -91,14 +98,63 @@ def add_corrected(prep, model, bias, name):
                 for k, by in per.items()}
 
 
+def fetch_actuals(iso, start, end):
+    """Daily mean load (MW) from EIA via the grid's own fetcher; {} on failure."""
+    import importlib
+    import requests
+    try:
+        mod = importlib.import_module("temperature_modeling.%s_load" % iso)
+        got = getattr(mod, "fetch_%s_load_daily" % iso)(start, end, requests.Session())
+        return {d: v for d, v in got.items() if v}
+    except Exception as exc:  # noqa: BLE001 - weather is still scored
+        print("    %s: realized load not available (%s)" % (iso.upper(), str(exc)[:160]), flush=True)
+        return {}
+
+
+def prepare_window(client, iso, models, start, end):
+    """Like ``bt.prepare_iso`` but over a fixed calendar window."""
+    cfg = bt.iso_config(iso)
+    actual = {}
+    if cfg["training"].exists():
+        rows = json.loads(cfg["training"].read_text(encoding="utf-8"))
+        actual = {date.fromisoformat(r["date"]): r["actual_load_mw"] for r in rows
+                  if r.get("actual_load_mw")}
+    missing = [d for d in _days(start - timedelta(days=8), end) if d not in actual]
+    if missing:
+        actual.update(fetch_actuals(iso, missing[0], missing[-1]))
+    test = _days(start, end)
+    print("\n%s: window %s .. %s (%d days), %d locations, load for %d of them"
+          % (iso.upper(), start, end, len(test), len(cfg["locations"]),
+             sum(d in actual for d in test)), flush=True)
+    wx, era5 = {}, {}
+    for i, loc in enumerate(cfg["locations"], 1):
+        era5[loc["label"]] = bt.fetch_era5(client, iso, loc, start - timedelta(days=10), end)
+        wx[loc["label"]] = {}
+        for m in [bt.BASE] + models:
+            got = bt.fetch_model(client, iso, loc, m, start - timedelta(days=10), end)
+            if got is not None:
+                wx[loc["label"]][m] = got
+        print("    [%d/%d] %s: %s" % (i, len(cfg["locations"]), loc["label"],
+                                      ",".join(wx[loc["label"]])), flush=True)
+    return dict(cfg=cfg, actual=actual, test=test, wx=wx, era5=era5)
+
+
+def _days(a, b):
+    return [a + timedelta(days=i) for i in range((b - a).days + 1)]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--iso", action="append", default=None)
     ap.add_argument("--max-days", type=int, default=150)
     ap.add_argument("--per-hour", type=int, default=3000)
     ap.add_argument("--max-calls", type=int, default=4500)
+    ap.add_argument("--start", default=None, help="fixed window start (YYYY-MM-DD)")
+    ap.add_argument("--end", default=None, help="fixed window end (YYYY-MM-DD)")
     ap.add_argument("--out", default=str(OUT_DIR))
     args = ap.parse_args()
+    window = ((date.fromisoformat(args.start), date.fromisoformat(args.end))
+              if args.start and args.end else None)
 
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -109,6 +165,9 @@ def main():
     preps, notes = {}, []
     try:
         for iso in args.iso or bt.ALL_ISOS:
+            if window:
+                preps[iso] = prepare_window(client, iso, models, *window)
+                continue
             if not (_HERE / "api_cache" / ("%s_load_training.json" % iso)).exists():
                 notes.append("%s: no training/actuals file, skipped" % iso)
                 continue
@@ -124,6 +183,7 @@ def main():
         days = [d for d in p["test"] if covered(p, WN2, d)]
         coverage[iso] = {"window": [str(p["test"][0]), str(p["test"][-1])],
                          "window_days": len(p["test"]), "wn2_days": len(days),
+                         "load_days": sum(d in p["actual"] for d in days),
                          "first_wn2_day": str(days[0]) if days else None}
         if len(days) < 20:
             notes.append("%s: only %d days with WeatherNext 2 at every location, skipped"
@@ -178,6 +238,7 @@ def main():
         werr = bt.weather_errors(dict(p, test=second), arms)
         load2 = bt.replay(p, arms, second)
         g = {"scored_half": [str(second[0]), str(second[-1])], "n_days": len(second),
+             "load_days": sum(d in p["actual"] for d in second),
              "weather_mae_f": {}, "load_second_half": {}}
         for a in arms:
             g["weather_mae_f"][a] = {str(k): (round(statistics.mean(abs(e) for _, e in v), 2)
@@ -215,6 +276,16 @@ def write_report(s, path):
         for a in arms:
             m = _avg_mape(g["load_second_half"][a])
             cells.append("%-18s" % ("%.3f" % m if m is not None else "-"))
+        L.append("%-6s %5d  %s" % (iso, g.get("load_days", g["n_days"]), "  ".join(cells)))
+    L.append("")
+    L.append("Weather MAE (F), second half, average of leads 1-7, by arm")
+    L.append("%-6s %5s  %s" % ("grid", "days", "  ".join("%-18s" % a for a in arms)))
+    for iso, g in s["grids"].items():
+        cells = []
+        for a in arms:
+            v = [g["weather_mae_f"][a][str(k)] for k in LEADS
+                 if g["weather_mae_f"][a].get(str(k)) is not None]
+            cells.append("%-18s" % ("%.3f" % statistics.mean(v) if len(v) == len(LEADS) else "-"))
         L.append("%-6s %5d  %s" % (iso, g["n_days"], "  ".join(cells)))
     L.append("")
     L.append("Load MAPE % by lead, second half")

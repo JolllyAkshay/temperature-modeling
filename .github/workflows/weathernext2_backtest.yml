@@ -14,7 +14,13 @@ on:
         default: "full"
       max_calls:
         description: "Open-Meteo weighted-call budget for the backtest"
-        default: "6500"
+        default: "7600"
+      start:
+        description: "Window start (WeatherNext 2's archive begins about Jun 7, 2026)"
+        default: "2026-06-07"
+      end:
+        description: "Window end (ERA5 runs about 5 days behind)"
+        default: "2026-12-13"
   push:
     branches: [weathernext2-blend]
     paths:
@@ -52,6 +58,7 @@ jobs:
         run: pip install -r requirements.txt pyarrow
 
       - name: Probe WeatherNext 2 on Open-Meteo
+        if: github.event.inputs.mode == 'probe' || hashFiles('results/weathernext2/probe.json') == ''
         run: |
           mkdir -p results/weathernext2
           python probe_weathernext2.py 2>&1 | tee results/weathernext2/probe_log.txt
@@ -111,9 +118,13 @@ jobs:
 
       - name: Backtest
         if: github.event.inputs.mode != 'probe'
+        env:
+          EIA_API_KEY: ${{ secrets.EIA_API_KEY }}
         run: |
           python backtest_weathernext2.py \
-            --max-calls "${{ github.event.inputs.max_calls || '6500' }}" \
+            --start "${{ github.event.inputs.start || '2026-06-07' }}" \
+            --end "${{ github.event.inputs.end || '2026-12-13' }}" \
+            --max-calls "${{ github.event.inputs.max_calls || '7600' }}" \
             2>&1 | tee results/weathernext2/run_log.txt
 
       - name: Save Open-Meteo responses for the next run
