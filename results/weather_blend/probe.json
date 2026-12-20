@@ -1,0 +1,167 @@
+{
+  "best_match": {
+    "archive": {
+      "2025-07-07": {
+        "lead1": 1.0,
+        "lead7": 1.0
+      },
+      "2026-01-05": {
+        "lead1": 1.0,
+        "lead7": 1.0
+      }
+    },
+    "forecast": {
+      "temperature_2m_max": 16,
+      "temperature_2m_min": 16,
+      "apparent_temperature_max": 16,
+      "dew_point_2m_max": 16,
+      "wind_speed_10m_max": 16
+    }
+  },
+  "ecmwf_ifs025": {
+    "archive": {
+      "2025-07-07": {
+        "lead1": 1.0,
+        "lead7": 1.0
+      },
+      "2026-01-05": {
+        "lead1": 1.0,
+        "lead7": 1.0
+      }
+    },
+    "forecast": {
+      "temperature_2m_max": 14,
+      "temperature_2m_min": 14,
+      "apparent_temperature_max": 14,
+      "dew_point_2m_max": 14,
+      "wind_speed_10m_max": 14
+    }
+  },
+  "ecmwf_aifs025_single": {
+    "archive": {
+      "2025-07-07": {
+        "lead1": 1.0,
+        "lead7": 1.0
+      },
+      "2026-01-05": {
+        "lead1": 1.0,
+        "lead7": 1.0
+      }
+    },
+    "forecast": {
+      "temperature_2m_max": 15,
+      "temperature_2m_min": 15,
+      "apparent_temperature_max": 15,
+      "dew_point_2m_max": 15,
+      "wind_speed_10m_max": 15
+    }
+  },
+  "ncep_aigfs025": {
+    "archive": {
+      "2025-07-07": {
+        "lead1": 0.0,
+        "lead7": 0.0
+      },
+      "2026-01-05": {
+        "lead1": 0.0,
+        "lead7": 0.0
+      }
+    },
+    "forecast": {
+      "temperature_2m_max": 16,
+      "temperature_2m_min": 16,
+      "apparent_temperature_max": 0,
+      "dew_point_2m_max": 0,
+      "wind_speed_10m_max": 16
+    }
+  },
+  "google_weathernext2": {
+    "archive": {
+      "2025-07-07": {
+        "error": "{\"error\":true,\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2\"}"
+      },
+      "2026-01-05": {
+        "error": "{\"error\":true,\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2\"}"
+      }
+    },
+    "forecast": {
+      "error": "{\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2\",\"error\":true}"
+    }
+  },
+  "icon_seamless": {
+    "archive": {
+      "2025-07-07": {
+        "lead1": 1.0,
+        "lead7": 0.0
+      },
+      "2026-01-05": {
+        "lead1": 1.0,
+        "lead7": 0.0
+      }
+    },
+    "forecast": {
+      "temperature_2m_max": 7,
+      "temperature_2m_min": 7,
+      "apparent_temperature_max": 7,
+      "dew_point_2m_max": 7,
+      "wind_speed_10m_max": 7
+    }
+  },
+  "gem_seamless": {
+    "archive": {
+      "2025-07-07": {
+        "lead1": 1.0,
+        "lead7": 1.0
+      },
+      "2026-01-05": {
+        "lead1": 1.0,
+        "lead7": 1.0
+      }
+    },
+    "forecast": {
+      "temperature_2m_max": 9,
+      "temperature_2m_min": 9,
+      "apparent_temperature_max": 9,
+      "dew_point_2m_max": 9,
+      "wind_speed_10m_max": 9
+    }
+  },
+  "ukmo_seamless": {
+    "archive": {
+      "2025-07-07": {
+        "lead1": 0.726,
+        "lead7": 0.0
+      },
+      "2026-01-05": {
+        "lead1": 1.0,
+        "lead7": 0.0
+      }
+    },
+    "forecast": {
+      "temperature_2m_max": 6,
+      "temperature_2m_min": 6,
+      "apparent_temperature_max": 6,
+      "dew_point_2m_max": 6,
+      "wind_speed_10m_max": 6
+    }
+  },
+  "jma_seamless": {
+    "archive": {
+      "2025-07-07": {
+        "lead1": 1.0,
+        "lead7": 1.0
+      },
+      "2026-01-05": {
+        "lead1": 1.0,
+        "lead7": 1.0
+      }
+    },
+    "forecast": {
+      "temperature_2m_max": 10,
+      "temperature_2m_min": 10,
+      "apparent_temperature_max": 10,
+      "dew_point_2m_max": 10,
+      "wind_speed_10m_max": 10
+    }
+  }
+}

@@ -1,0 +1,241 @@
+Probe:
+  best_match               archive {'2025-07-07': {'lead1': 1.0, 'lead7': 1.0}, '2026-01-05': {'lead1': 1.0, 'lead7': 1.0}}  forecast days {'temperature_2m_max': 16, 'temperature_2m_min': 16, 'apparent_temperature_max': 16, 'dew_point_2m_max': 16, 'wind_speed_10m_max': 16}
+  ecmwf_ifs025             archive {'2025-07-07': {'lead1': 1.0, 'lead7': 1.0}, '2026-01-05': {'lead1': 1.0, 'lead7': 1.0}}  forecast days {'temperature_2m_max': 14, 'temperature_2m_min': 14, 'apparent_temperature_max': 14, 'dew_point_2m_max': 14, 'wind_speed_10m_max': 14}
+  ecmwf_aifs025_single     archive {'2025-07-07': {'lead1': 1.0, 'lead7': 1.0}, '2026-01-05': {'lead1': 1.0, 'lead7': 1.0}}  forecast days {'temperature_2m_max': 15, 'temperature_2m_min': 15, 'apparent_temperature_max': 15, 'dew_point_2m_max': 15, 'wind_speed_10m_max': 15}
+  ncep_aigfs025            archive {'2025-07-07': {'lead1': 0.0, 'lead7': 0.0}, '2026-01-05': {'lead1': 0.0, 'lead7': 0.0}}  forecast days {'temperature_2m_max': 16, 'temperature_2m_min': 16, 'apparent_temperature_max': 0, 'dew_point_2m_max': 0, 'wind_speed_10m_max': 16}
+  google_weathernext2      archive {'2025-07-07': {'error': '{"error":true,"reason":"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2"}'}, '2026-01-05': {'error': '{"error":true,"reason":"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2"}'}}  forecast days {'error': '{"reason":"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2","error":true}'}
+  icon_seamless            archive {'2025-07-07': {'lead1': 1.0, 'lead7': 0.0}, '2026-01-05': {'lead1': 1.0, 'lead7': 0.0}}  forecast days {'temperature_2m_max': 7, 'temperature_2m_min': 7, 'apparent_temperature_max': 7, 'dew_point_2m_max': 7, 'wind_speed_10m_max': 7}
+  gem_seamless             archive {'2025-07-07': {'lead1': 1.0, 'lead7': 1.0}, '2026-01-05': {'lead1': 1.0, 'lead7': 1.0}}  forecast days {'temperature_2m_max': 9, 'temperature_2m_min': 9, 'apparent_temperature_max': 9, 'dew_point_2m_max': 9, 'wind_speed_10m_max': 9}
+  ukmo_seamless            archive {'2025-07-07': {'lead1': 0.726, 'lead7': 0.0}, '2026-01-05': {'lead1': 1.0, 'lead7': 0.0}}  forecast days {'temperature_2m_max': 6, 'temperature_2m_min': 6, 'apparent_temperature_max': 6, 'dew_point_2m_max': 6, 'wind_speed_10m_max': 6}
+  jma_seamless             archive {'2025-07-07': {'lead1': 1.0, 'lead7': 1.0}, '2026-01-05': {'lead1': 1.0, 'lead7': 1.0}}  forecast days {'temperature_2m_max': 10, 'temperature_2m_min': 10, 'apparent_temperature_max': 10, 'dew_point_2m_max': 10, 'wind_speed_10m_max': 10}
+Models with lead 1 and lead 7 in the archive (kept): ecmwf_ifs025, ecmwf_aifs025_single, gem_seamless
+
+PJM: window 2025-10-29 .. 2026-03-23 (146 days), 13 locations, models best_match, ecmwf_ifs025, ecmwf_aifs025_single, gem_seamless
+    [1/13] Philadelphia PA: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+    [2/13] Frederick MD: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+    [3/13] NE Pennsylvania: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+    [4/13] Shenandoah VA: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+    [5/13] Roanoke VA: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+    [6/13] SW Virginia: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+    [7/13] E Kentucky: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+    [8/13] Columbus OH: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+    [9/13] Toledo OH: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+    [10/13] Indianapolis IN: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+    [11/13] Charlotte NC: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+    [12/13] Pittsburgh PA: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+    [13/13] Chicago IL: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+
+ERCOT: window 2025-12-23 .. 2026-05-17 (146 days), 12 locations, models best_match, ecmwf_ifs025, ecmwf_aifs025_single, gem_seamless
+    [1/12] Houston TX: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+    [2/12] Dallas TX: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+    [3/12] Austin TX: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+    [4/12] San Antonio TX: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+    [5/12] Fort Worth TX: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+    [6/12] Waco TX: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+    [7/12] Corpus Christi TX: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+    [8/12] Lubbock TX: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+    [9/12] Beaumont TX: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+    [10/12] Midland TX: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+    [11/12] Amarillo TX: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+    [12/12] Laredo TX: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+
+MISO: window 2025-12-23 .. 2026-05-17 (146 days), 12 locations, models best_match, ecmwf_ifs025, ecmwf_aifs025_single, gem_seamless
+    [1/12] Chicago IL: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+    [2/12] Detroit MI: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+    [3/12] Minneapolis MN: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+    [4/12] Milwaukee WI: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+    [5/12] St. Louis MO: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+    [6/12] New Orleans LA: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+    [7/12] Memphis TN: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+    [8/12] Kansas City MO: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+    [9/12] Des Moines IA: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+    [10/12] Grand Rapids MI: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+    [11/12] Little Rock AR: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+    [12/12] Fargo ND: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+
+CAISO: window 2025-11-01 .. 2026-03-26 (146 days), 12 locations, models best_match, ecmwf_ifs025, ecmwf_aifs025_single, gem_seamless
+    [1/12] Los Angeles CA: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+    [2/12] Riverside CA: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+    [3/12] San Francisco CA: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+    [4/12] San Diego CA: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+    [5/12] Sacramento CA: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+    [6/12] San Jose CA: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+    [7/12] Fresno CA: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+    [8/12] Bakersfield CA: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+    [9/12] Ventura CA: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+    [10/12] Stockton CA: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+    [11/12] Palm Springs CA: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+    [12/12] Santa Barbara CA: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+
+NYISO: window 2026-02-28 .. 2026-07-27 (150 days), 11 locations, models best_match, ecmwf_ifs025, ecmwf_aifs025_single, gem_seamless
+    [1/11] New York City NY: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+    [2/11] Long Island NY: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+    [3/11] Westchester NY: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+    [4/11] Albany NY: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+      pacing: waiting 2289 s (used 2998 weighted calls so far)
+    [5/11] Buffalo NY: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+    [6/11] Rochester NY: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+    [7/11] Syracuse NY: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+    [8/11] Binghamton NY: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+      pacing: waiting 11 s (used 3250 weighted calls so far)
+    [9/11] Plattsburgh NY: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+      pacing: waiting 7 s (used 3318 weighted calls so far)
+    [10/11] Utica NY: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+      pacing: waiting 9 s (used 3353 weighted calls so far)
+    [11/11] Poughkeepsie NY: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+
+ISONE: window 2026-02-28 .. 2026-07-27 (150 days), 12 locations, models best_match, ecmwf_ifs025, ecmwf_aifs025_single, gem_seamless
+    [1/12] Boston MA: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+    [2/12] Worcester MA: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+    [3/12] Springfield MA: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+    [4/12] Hartford CT: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+    [5/12] Bridgeport CT: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+    [6/12] Providence RI: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+    [7/12] Manchester NH: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+    [8/12] Burlington VT: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+    [9/12] Portland ME: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+    [10/12] Bangor ME: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+    [11/12] Concord NH: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+    [12/12] New Haven CT: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+
+SPP: window 2026-02-28 .. 2026-07-27 (150 days), 14 locations, models best_match, ecmwf_ifs025, ecmwf_aifs025_single, gem_seamless
+    [1/14] Oklahoma City OK: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+    [2/14] Tulsa OK: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+      pacing: waiting 8 s (used 4210 weighted calls so far)
+    [3/14] Wichita KS: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+    [4/14] Kansas City KS: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+      pacing: waiting 20 s (used 4301 weighted calls so far)
+    [5/14] Omaha NE: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+      pacing: waiting 6 s (used 4358 weighted calls so far)
+      pacing: waiting 11 s (used 4381 weighted calls so far)
+      pacing: waiting 7 s (used 4404 weighted calls so far)
+    [6/14] Little Rock AR: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+      pacing: waiting 16 s (used 4415 weighted calls so far)
+    [7/14] Springfield MO: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+    [8/14] Lincoln NE: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+    [9/14] Amarillo TX: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+    [10/14] Lubbock TX: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+    [11/14] Sioux Falls SD: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+    [12/14] Fargo ND: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+    [13/14] Billings MT: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+    [14/14] Albuquerque NM: best_match,ecmwf_ifs025,ecmwf_aifs025_single,gem_seamless
+Weather-model blend backtest, leads 1-7
+Models: best_match, ecmwf_ifs025, ecmwf_aifs025_single, gem_seamless
+Inverse-MSE weights (first half, all grids): {'best_match': 0.798, 'ecmwf_ifs025': 1.267, 'ecmwf_aifs025_single': 1.225, 'gem_seamless': 0.71}
+
+Load MAPE %, full window: best_match -> blend_equal (change)
+grid   d1                d2                d3                d4                d5                d6                d7              
+pjm    1.26->0.94(-0.32)  1.44->1.21(-0.23)  1.61->1.35(-0.26)  1.76->1.42(-0.33)  1.96->1.59(-0.37)  2.27->1.97(-0.30)  2.84->2.35(-0.49)
+ercot  1.25->0.71(-0.53)  1.81->1.11(-0.70)  2.08->1.24(-0.83)  2.15->1.40(-0.75)  2.21->1.80(-0.41)  2.55->2.05(-0.50)  3.25->2.70(-0.56)
+miso   0.63->0.55(-0.08)  0.97->0.89(-0.08)  1.18->1.01(-0.18)  1.23->1.10(-0.13)  1.35->1.23(-0.12)  1.58->1.51(-0.07)  1.98->1.69(-0.29)
+caiso  0.99->0.78(-0.21)  2.48->1.02(-1.47)  3.33->1.30(-2.03)  3.64->1.39(-2.25)  3.69->1.58(-2.12)  3.64->1.69(-1.94)  3.44->1.75(-1.69)
+nyiso  3.08->2.99(-0.09)  4.07->3.89(-0.18)  4.42->4.23(-0.19)  4.56->4.51(-0.05)  4.79->4.62(-0.17)  5.69->5.02(-0.67)  6.04->5.42(-0.62)
+isone  4.58->4.73(+0.15)  5.70->5.37(-0.33)  6.24->5.76(-0.48)  6.61->5.90(-0.71)  7.04->6.18(-0.86)  8.02->6.77(-1.25)  8.42->7.13(-1.29)
+spp    1.40->1.30(-0.09)  2.16->1.86(-0.30)  2.69->2.37(-0.32)  2.86->2.66(-0.21)  3.09->3.04(-0.05)  3.38->3.42(+0.03)  3.77->3.69(-0.07)
+
+Second half of each window (weights fitted on first half), load MAPE % by arm
+  PJM  (2026-01-10 .. 2026-03-23)
+    best_match               1.27   1.45   1.48   1.54   1.72   1.94   2.40  n=67
+    ecmwf_ifs025             1.04   1.36   1.62   1.64   1.65   2.18   2.45  n=67
+    ecmwf_aifs025_single     1.14   1.51   1.54   1.64   2.10   2.66   3.33  n=67
+    gem_seamless             1.01   1.65   1.69   2.07   2.75   2.78   3.23  n=67
+    blend_equal              0.93   1.16   1.20   1.33   1.59   1.91   2.22  n=67
+    blend_weighted           0.93   1.16   1.18   1.26   1.54   1.86   2.09  n=67
+  ERCOT  (2026-03-06 .. 2026-05-17)
+    best_match               1.22   1.38   1.52   1.65   1.66   1.85   2.57  n=67
+    ecmwf_ifs025             0.69   1.21   1.44   1.67   1.50   1.98   2.96  n=67
+    ecmwf_aifs025_single     0.58   1.01   1.29   1.47   1.67   1.92   2.37  n=51
+    gem_seamless             1.16   1.66   1.87   1.96   2.44   2.71   3.28  n=67
+    blend_equal              0.51   0.91   1.14   1.44   1.50   1.80   2.45  n=67
+    blend_weighted           0.52   0.90   1.05   1.29   1.40   1.85   2.36  n=67
+  MISO  (2026-03-06 .. 2026-05-17)
+    best_match               0.54   0.76   0.86   0.97   1.09   1.09   1.28  n=67
+    ecmwf_ifs025             0.48   0.70   0.82   0.82   0.94   1.36   1.56  n=67
+    ecmwf_aifs025_single     0.44   0.74   0.75   0.95   1.17   1.17   1.27  n=51
+    gem_seamless             0.58   1.01   1.17   1.36   1.30   1.35   1.53  n=67
+    blend_equal              0.45   0.72   0.85   0.99   1.01   1.19   1.37  n=67
+    blend_weighted           0.44   0.68   0.80   0.97   1.04   1.22   1.45  n=67
+  CAISO  (2026-01-13 .. 2026-03-26)
+    best_match               0.99   2.37   3.30   3.75   3.90   3.82   3.45  n=67
+    ecmwf_ifs025             0.64   0.84   1.00   1.15   1.45   1.52   1.68  n=67
+    ecmwf_aifs025_single     0.68   0.89   1.16   1.30   1.30   1.51   1.80  n=67
+    gem_seamless             1.13   1.86   1.85   1.91   2.03   2.13   2.24  n=67
+    blend_equal              0.69   0.75   0.96   0.92   1.09   1.18   1.27  n=67
+    blend_weighted           0.59   0.74   0.91   0.97   1.11   1.24   1.23  n=67
+  NYISO  (2026-05-14 .. 2026-07-27)
+    best_match               2.76   3.94   4.32   4.18   4.40   5.83   6.21  n=69
+    ecmwf_ifs025             2.74   3.73   4.30   4.35   4.21   4.78   5.87  n=69
+    ecmwf_aifs025_single     2.90   3.59   3.72   3.81   4.12   4.39   5.12  n=69
+    gem_seamless             3.56   3.87   4.48   4.48   4.72   5.01   5.49  n=56
+    blend_equal              2.67   3.49   3.89   4.02   3.99   4.56   5.05  n=69
+    blend_weighted           2.67   3.53   3.79   3.88   3.87   4.42   4.96  n=69
+  ISONE  (2026-05-14 .. 2026-07-27)
+    best_match               3.37   5.30   6.18   6.36   6.83   7.87   8.71  n=69
+    ecmwf_ifs025             3.88   4.69   5.30   5.36   5.57   7.13   7.16  n=69
+    ecmwf_aifs025_single     4.32   4.89   5.12   4.97   5.00   5.32   6.01  n=69
+    gem_seamless             5.01   5.09   5.47   5.14   5.21   5.92   6.63  n=56
+    blend_equal              3.74   4.56   5.04   4.79   5.00   5.88   6.38  n=69
+    blend_weighted           3.77   4.53   4.97   4.86   4.92   5.80   6.30  n=69
+  SPP  (2026-05-14 .. 2026-07-27)
+    best_match               1.57   2.46   3.12   3.26   3.65   4.17   4.72  n=69
+    ecmwf_ifs025             1.65   2.35   2.63   3.05   3.55   4.33   4.53  n=69
+    ecmwf_aifs025_single     1.69   2.47   3.07   3.67   4.33   5.05   5.40  n=69
+    gem_seamless             1.47   2.28   3.40   3.78   4.22   4.73   5.14  n=56
+    blend_equal              1.48   2.06   2.80   3.15   3.63   4.20   4.49  n=69
+    blend_weighted           1.49   2.09   2.69   3.11   3.67   4.25   4.59  n=69
+
+Weather: grid-weighted daily mean temperature MAE vs ERA5 (F), second half
+  PJM
+    best_match               1.13   1.17   1.35   1.93   1.97   2.48   3.46
+    ecmwf_ifs025             1.15   1.56   1.78   2.17   2.58   3.36   3.29
+    ecmwf_aifs025_single     1.21   1.24   1.29   1.79   2.31    3.4   4.12
+    gem_seamless             0.92   2.13   2.46   2.89   3.56    3.7   4.75
+    blend_equal              0.49   0.79   1.02   1.45   1.81   2.11   2.83
+    blend_weighted           0.43    0.7    0.9   1.32   1.69   2.17   2.79
+  ERCOT
+    best_match               1.14   1.35   1.41    1.4   1.62   2.03   2.52
+    ecmwf_ifs025             0.67    1.0    1.3   1.32   1.39   1.96   2.52
+    ecmwf_aifs025_single      0.6    0.7    0.8   0.91   1.24   1.54   2.03
+    gem_seamless             1.39   1.55   1.72   1.94   2.48   2.79   3.13
+    blend_equal              0.49   0.85   0.98   1.14   1.39   1.72   2.23
+    blend_weighted           0.45    0.8   0.93   1.08   1.29   1.68   2.19
+  MISO
+    best_match               0.95   1.48   1.43   1.65   2.03   2.51   3.49
+    ecmwf_ifs025             0.77   1.07   1.29   1.49   2.07   2.61   3.25
+    ecmwf_aifs025_single     0.54   0.97   1.12   1.63   2.48   2.55   3.53
+    gem_seamless             0.91   1.39   1.62   1.68   2.17   2.91   3.93
+    blend_equal              0.42   0.88   1.01   1.12   1.57   2.12   2.89
+    blend_weighted           0.42   0.85   0.99   1.14   1.63   2.13   2.88
+  CAISO
+    best_match               1.72    4.3    4.1   4.07   4.23   4.06   3.72
+    ecmwf_ifs025             0.58   0.75   0.95    1.2   1.42   1.54   1.77
+    ecmwf_aifs025_single     1.18   1.31   1.41   1.42   1.53   1.59   1.94
+    gem_seamless             2.79   2.96   2.12   2.45   2.72   3.03   3.44
+    blend_equal              0.83    1.0   1.13   1.17   1.27   1.38   1.55
+    blend_weighted           0.69   0.97   1.08   1.13   1.26   1.36   1.54
+  NYISO
+    best_match               0.92   1.71   1.74   1.88   2.32   3.32   3.72
+    ecmwf_ifs025             0.76   1.12   1.39   1.52   1.75   2.59   3.15
+    ecmwf_aifs025_single     0.74   0.95   1.16   1.25   1.56    1.9   2.48
+    gem_seamless              1.1   1.44   2.41   2.25   2.53   2.83   3.64
+    blend_equal              0.65   1.04   1.37   1.47   1.64   2.37   2.89
+    blend_weighted           0.64   0.99   1.28    1.4   1.54   2.27   2.79
+  ISONE
+    best_match               0.94   2.48    2.7   3.09   3.47   4.55   5.42
+    ecmwf_ifs025             0.78   1.18    1.6   1.94   2.35   3.24   3.44
+    ecmwf_aifs025_single     1.11   1.31   1.66   1.79    2.1   2.39    2.9
+    gem_seamless             1.57   1.17   1.83   1.98   2.06   2.75   3.63
+    blend_equal              0.55    1.3   1.67   1.96   2.11   2.98   3.44
+    blend_weighted           0.57   1.27   1.62    1.9    2.1   2.91   3.36
+  SPP
+    best_match               1.02   1.38   1.64   1.75   1.89   2.24   3.06
+    ecmwf_ifs025             0.72   1.08   1.39   1.61   1.91   2.43   2.72
+    ecmwf_aifs025_single     0.46    0.5   0.63   0.78   1.02   1.29   1.76
+    gem_seamless             1.29   1.28   1.83   1.81   2.04   2.46   2.66
+    blend_equal              0.73   0.83   1.03   1.08   1.34   1.66   2.03
+    blend_weighted           0.66   0.78   0.98   1.05    1.3   1.64   2.03
+
+Same load model and same days in every arm, so differences are fair; absolute
+levels are optimistic (live models were fit on data overlapping the window).
+Leads 8-15 not scored: the previous-runs archive stops at day 7.
+
