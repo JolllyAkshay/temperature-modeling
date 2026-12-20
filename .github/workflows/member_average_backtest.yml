@@ -1,0 +1,112 @@
+name: Member Average Backtest
+
+# Runs backtest_member_average.py where its inputs are reachable: the trained
+# models (HuggingFace Space), the ensemble member archive (this repo's
+# releases), EIA actuals and Open-Meteo's observed weather. Writes
+# results/member_average/ and, on a non-default branch, commits them back.
+#
+# Manual, or when the backtest changes on its PR branch. Never scheduled. It
+# makes one Open-Meteo request per grid, so it leaves the scheduled refresh's
+# free allowance alone.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ensemble-member-loads]
+    paths:
+      - backtest_member_average.py
+      - src/temperature_modeling/member_loads.py
+      - .github/workflows/member_average_backtest.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: member-average-backtest
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt pyarrow pytest
+
+      - name: Unit tests
+        run: python -m pytest -q tests/test_member_loads.py
+
+      - name: Download models from HuggingFace Space
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          mkdir -p api_cache results/member_average
+          python - <<'PY'
+          import os
+          from huggingface_hub import hf_hub_download
+          repo, token = "JollyAkshay/grid-dashboard", os.environ["HF_TOKEN"]
+          for iso in ["pjm", "ercot", "miso", "caiso", "nyiso", "isone", "spp"]:
+              name = f"api_cache/{iso}_load_model.pkl"
+              hf_hub_download(repo_id=repo, repo_type="space", filename=name,
+                              local_dir=".", token=token)
+              print("got", name)
+          PY
+
+      - name: Backtest
+        env:
+          EIA_API_KEY: ${{ secrets.EIA_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -o pipefail
+          python backtest_member_average.py 2>&1 | tee results/member_average/run_log.txt
+
+      - name: Live check (one grid through the real refresh, nothing uploaded)
+        if: always()
+        env:
+          EIA_API_KEY: ${{ secrets.EIA_API_KEY }}
+        run: |
+          python precache_forecasts.py pjm 2>&1 | grep -E "member-average|member archive|level correction|forecast done|ERROR" \
+            | tee results/member_average/live_check.txt || true
+          python - <<'PY' | tee -a results/member_average/live_check.txt
+          import json
+          c = json.load(open("api_cache/pjm_forecast_cache.json"))
+          m = c.get("member_average")
+          print("member_average:", None if m is None else {k: m[k] for k in ("archive_day", "models", "skipped", "seconds")})
+          if m:
+              head = {d["date"]: d["mean_load_gw"] for d in c["load"]}
+              print("date        headline  mean_wx  member_avg  adjusted")
+              for i, d in enumerate(m["dates"]):
+                  print(d, head.get(d), m["mean_weather_gw"][i], m["member_avg_gw"][i], m["adjusted_gw"][i])
+          PY
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: member-average-results
+          path: results/member_average/
+
+      - name: Commit results to the branch
+        if: always() && github.ref != format('refs/heads/{0}', github.event.repository.default_branch)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results/member_average/
+          git diff --cached --quiet && exit 0
+          git commit -m "Add member average backtest results [skip ci]"
+          git pull --rebase -q || true
+          git push
