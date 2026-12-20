@@ -1,0 +1,9 @@
+Probe (share of non-null day-1 hours, one January week): {"2022": {"temperature_2m": 1.0, "dew_point_2m": 0.0, "wind_speed_10m": 0.0, "cloud_cover": 0.0}, "2023": {"temperature_2m": 1.0, "dew_point_2m": 0.0, "wind_speed_10m": 0.0, "cloud_cover": 0.0}, "2024": {"temperature_2m": 0.0, "dew_point_2m": 0.0, "wind_speed_10m": 0.0, "cloud_cover": 0.0}, "2025": {"temperature_2m": 1.0, "dew_point_2m": 1.0, "wind_speed_10m": 1.0, "cloud_cover": 1.0}}
+Train 2025-01-01 .. 2025-11-12; warm-up 2025-11-13 ..; score 2025-12-18 .. 2026-12-17
+Traceback (most recent call last):
+  File "/home/runner/work/temperature-modeling/temperature-modeling/hourly_recency_model.py", line 870, in <module>
+    main()
+  File "/home/runner/work/temperature-modeling/temperature-modeling/hourly_recency_model.py", line 826, in main
+    "grids": {}, "notes": notes}
+                          ^^^^^
+UnboundLocalError: cannot access local variable 'notes' where it is not associated with a value
