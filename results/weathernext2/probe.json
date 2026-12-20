@@ -1,0 +1,728 @@
+{
+  "ensemble|google_weathernext2_ensemble_mean": {
+    "daily_all": {
+      "keys": [
+        "apparent_temperature_max",
+        "dew_point_2m_max",
+        "temperature_2m_max",
+        "temperature_2m_min",
+        "time",
+        "wind_speed_10m_max"
+      ],
+      "n_keys": 6,
+      "days": {
+        "temperature_2m_max": 14,
+        "temperature_2m_min": 14,
+        "apparent_temperature_max": 0,
+        "dew_point_2m_max": 0,
+        "wind_speed_10m_max": 15
+      }
+    },
+    "daily_core": {
+      "keys": [
+        "temperature_2m_max",
+        "temperature_2m_min",
+        "time",
+        "wind_speed_10m_max"
+      ],
+      "n_keys": 4,
+      "days": {
+        "temperature_2m_max": 14,
+        "temperature_2m_min": 14,
+        "wind_speed_10m_max": 15
+      }
+    },
+    "history": {
+      "2026-03-02": {
+        "error": "400 {\"error\":true,\"reason\":\"Parameter 'start_date' is out of allowed range from 2026-09-18 to 2027-01-24\"}"
+      },
+      "2026-04-06": {
+        "error": "400 {\"reason\":\"Parameter 'start_date' is out of allowed range from 2026-09-18 to 2027-01-24\",\"error\":true}"
+      },
+      "2026-07-06": {
+        "error": "400 {\"error\":true,\"reason\":\"Parameter 'start_date' is out of allowed range from 2026-09-18 to 2027-01-24\"}"
+      },
+      "2026-11-02": {
+        "lead1": 1.0,
+        "lead2": 1.0,
+        "lead7": 1.0,
+        "lead10": 0.0,
+        "lead14": 0.0,
+        "lead15": 0.0,
+        "keys": [
+          "temperature_2m_previous_day1",
+          "temperature_2m_previous_day10",
+          "temperature_2m_previous_day14",
+          "temperature_2m_previous_day15",
+          "temperature_2m_previous_day2",
+          "temperature_2m_previous_day7",
+          "time"
+        ]
+      }
+    },
+    "plain_history_jul": {
+      "error": "400 {\"error\":true,\"reason\":\"Parameter 'start_date' is out of allowed range from 2026-09-18 to 2027-01-24\"}"
+    }
+  },
+  "ensemble|google_weathernext2_ensemble_mean_seamless": {
+    "daily_all": {
+      "error": "400 {\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2_ensemble_mean_seamless\",\"error\":true}"
+    },
+    "daily_core": {
+      "error": "400 {\"error\":true,\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2_ensemble_mean_seamless\"}"
+    }
+  },
+  "ensemble|google_weathernext2_mean": {
+    "daily_all": {
+      "error": "400 {\"error\":true,\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2_mean\"}"
+    },
+    "daily_core": {
+      "error": "400 {\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2_mean\",\"error\":true}"
+    }
+  },
+  "ensemble|google_weathernext2_ensemble": {
+    "daily_all": {
+      "keys": [
+        "apparent_temperature_max",
+        "apparent_temperature_max_member01",
+        "apparent_temperature_max_member02",
+        "apparent_temperature_max_member03",
+        "apparent_temperature_max_member04",
+        "apparent_temperature_max_member05",
+        "apparent_temperature_max_member06",
+        "apparent_temperature_max_member07",
+        "apparent_temperature_max_member08",
+        "apparent_temperature_max_member09",
+        "apparent_temperature_max_member10",
+        "apparent_temperature_max_member11"
+      ],
+      "n_keys": 321,
+      "days": {
+        "temperature_2m_max": 14,
+        "temperature_2m_min": 14,
+        "apparent_temperature_max": 0,
+        "dew_point_2m_max": 0,
+        "wind_speed_10m_max": 15
+      }
+    },
+    "daily_core": {
+      "keys": [
+        "temperature_2m_max",
+        "temperature_2m_max_member01",
+        "temperature_2m_max_member02",
+        "temperature_2m_max_member03",
+        "temperature_2m_max_member04",
+        "temperature_2m_max_member05",
+        "temperature_2m_max_member06",
+        "temperature_2m_max_member07",
+        "temperature_2m_max_member08",
+        "temperature_2m_max_member09",
+        "temperature_2m_max_member10",
+        "temperature_2m_max_member11"
+      ],
+      "n_keys": 193,
+      "days": {
+        "temperature_2m_max": 14,
+        "temperature_2m_min": 14,
+        "wind_speed_10m_max": 15
+      }
+    },
+    "history": {
+      "2026-03-02": {
+        "error": "400 {\"reason\":\"Parameter 'start_date' is out of allowed range from 2026-09-18 to 2027-01-24\",\"error\":true}"
+      },
+      "2026-04-06": {
+        "error": "400 {\"reason\":\"Parameter 'start_date' is out of allowed range from 2026-09-18 to 2027-01-24\",\"error\":true}"
+      },
+      "2026-07-06": {
+        "error": "400 {\"error\":true,\"reason\":\"Parameter 'start_date' is out of allowed range from 2026-09-18 to 2027-01-24\"}"
+      },
+      "2026-11-02": {
+        "lead1": 0.0,
+        "lead2": 0.0,
+        "lead7": 0.0,
+        "lead10": 0.0,
+        "lead14": 0.0,
+        "lead15": 0.0,
+        "keys": [
+          "temperature_2m_previous_day1",
+          "temperature_2m_previous_day10",
+          "temperature_2m_previous_day10_member01",
+          "temperature_2m_previous_day10_member02",
+          "temperature_2m_previous_day10_member03",
+          "temperature_2m_previous_day10_member04",
+          "temperature_2m_previous_day10_member05",
+          "temperature_2m_previous_day10_member06",
+          "temperature_2m_previous_day10_member07",
+          "temperature_2m_previous_day10_member08"
+        ]
+      }
+    },
+    "plain_history_jul": {
+      "error": "400 {\"error\":true,\"reason\":\"Parameter 'start_date' is out of allowed range from 2026-09-18 to 2027-01-24\"}"
+    }
+  },
+  "ensemble|google_weathernext2": {
+    "daily_all": {
+      "error": "400 {\"error\":true,\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2\"}"
+    },
+    "daily_core": {
+      "error": "400 {\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2\",\"error\":true}"
+    }
+  },
+  "previous_runs|google_weathernext2_ensemble_mean": {
+    "daily_all": {
+      "keys": [
+        "apparent_temperature_max",
+        "dew_point_2m_max",
+        "temperature_2m_max",
+        "temperature_2m_min",
+        "time",
+        "wind_speed_10m_max"
+      ],
+      "n_keys": 6,
+      "days": {
+        "temperature_2m_max": 14,
+        "temperature_2m_min": 14,
+        "apparent_temperature_max": 0,
+        "dew_point_2m_max": 0,
+        "wind_speed_10m_max": 14
+      }
+    },
+    "daily_core": {
+      "keys": [
+        "temperature_2m_max",
+        "temperature_2m_min",
+        "time",
+        "wind_speed_10m_max"
+      ],
+      "n_keys": 4,
+      "days": {
+        "temperature_2m_max": 14,
+        "temperature_2m_min": 14,
+        "wind_speed_10m_max": 14
+      }
+    },
+    "history": {
+      "2026-03-02": {
+        "lead1": 0.0,
+        "lead2": 0.0,
+        "lead7": 0.0,
+        "lead10": 0.0,
+        "lead14": 0.0,
+        "lead15": 0.0,
+        "keys": [
+          "temperature_2m_previous_day1",
+          "temperature_2m_previous_day10",
+          "temperature_2m_previous_day14",
+          "temperature_2m_previous_day15",
+          "temperature_2m_previous_day2",
+          "temperature_2m_previous_day7",
+          "time"
+        ]
+      },
+      "2026-04-06": {
+        "lead1": 0.0,
+        "lead2": 0.0,
+        "lead7": 0.0,
+        "lead10": 0.0,
+        "lead14": 0.0,
+        "lead15": 0.0,
+        "keys": [
+          "temperature_2m_previous_day1",
+          "temperature_2m_previous_day10",
+          "temperature_2m_previous_day14",
+          "temperature_2m_previous_day15",
+          "temperature_2m_previous_day2",
+          "temperature_2m_previous_day7",
+          "time"
+        ]
+      },
+      "2026-07-06": {
+        "lead1": 1.0,
+        "lead2": 1.0,
+        "lead7": 1.0,
+        "lead10": 0.0,
+        "lead14": 0.0,
+        "lead15": 0.0,
+        "keys": [
+          "temperature_2m_previous_day1",
+          "temperature_2m_previous_day10",
+          "temperature_2m_previous_day14",
+          "temperature_2m_previous_day15",
+          "temperature_2m_previous_day2",
+          "temperature_2m_previous_day7",
+          "time"
+        ]
+      },
+      "2026-11-02": {
+        "lead1": 1.0,
+        "lead2": 1.0,
+        "lead7": 1.0,
+        "lead10": 0.0,
+        "lead14": 0.0,
+        "lead15": 0.0,
+        "keys": [
+          "temperature_2m_previous_day1",
+          "temperature_2m_previous_day10",
+          "temperature_2m_previous_day14",
+          "temperature_2m_previous_day15",
+          "temperature_2m_previous_day2",
+          "temperature_2m_previous_day7",
+          "time"
+        ]
+      }
+    },
+    "plain_history_jul": {
+      "temperature_2m": 1.0
+    }
+  },
+  "previous_runs|google_weathernext2_ensemble_mean_seamless": {
+    "daily_all": {
+      "error": "400 {\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2_ensemble_mean_seamless\",\"error\":true}"
+    },
+    "daily_core": {
+      "error": "400 {\"error\":true,\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2_ensemble_mean_seamless\"}"
+    },
+    "history": {
+      "2026-03-02": {
+        "error": "400 {\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2_ensemble_mean_seamless\",\"error\":true}"
+      },
+      "2026-04-06": {
+        "error": "400 {\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2_ensemble_mean_seamless\",\"error\":true}"
+      },
+      "2026-07-06": {
+        "error": "400 {\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2_ensemble_mean_seamless\",\"error\":true}"
+      },
+      "2026-11-02": {
+        "error": "400 {\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2_ensemble_mean_seamless\",\"error\":true}"
+      }
+    },
+    "plain_history_jul": {
+      "error": "400 {\"error\":true,\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2_ensemble_mean_seamless\"}"
+    }
+  },
+  "previous_runs|google_weathernext2_mean": {
+    "daily_all": {
+      "error": "400 {\"error\":true,\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2_mean\"}"
+    },
+    "daily_core": {
+      "error": "400 {\"error\":true,\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2_mean\"}"
+    },
+    "history": {
+      "2026-03-02": {
+        "error": "400 {\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2_mean\",\"error\":true}"
+      },
+      "2026-04-06": {
+        "error": "400 {\"error\":true,\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2_mean\"}"
+      },
+      "2026-07-06": {
+        "error": "400 {\"error\":true,\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2_mean\"}"
+      },
+      "2026-11-02": {
+        "error": "400 {\"error\":true,\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2_mean\"}"
+      }
+    },
+    "plain_history_jul": {
+      "error": "400 {\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2_mean\",\"error\":true}"
+    }
+  },
+  "previous_runs|google_weathernext2_ensemble": {
+    "daily_all": {
+      "keys": [
+        "apparent_temperature_max",
+        "apparent_temperature_max_member01",
+        "apparent_temperature_max_member02",
+        "apparent_temperature_max_member03",
+        "apparent_temperature_max_member04",
+        "apparent_temperature_max_member05",
+        "apparent_temperature_max_member06",
+        "apparent_temperature_max_member07",
+        "apparent_temperature_max_member08",
+        "apparent_temperature_max_member09",
+        "apparent_temperature_max_member10",
+        "apparent_temperature_max_member11"
+      ],
+      "n_keys": 321,
+      "days": {
+        "temperature_2m_max": 0,
+        "temperature_2m_min": 0,
+        "apparent_temperature_max": 0,
+        "dew_point_2m_max": 0,
+        "wind_speed_10m_max": 0
+      }
+    },
+    "daily_core": {
+      "keys": [
+        "temperature_2m_max",
+        "temperature_2m_max_member01",
+        "temperature_2m_max_member02",
+        "temperature_2m_max_member03",
+        "temperature_2m_max_member04",
+        "temperature_2m_max_member05",
+        "temperature_2m_max_member06",
+        "temperature_2m_max_member07",
+        "temperature_2m_max_member08",
+        "temperature_2m_max_member09",
+        "temperature_2m_max_member10",
+        "temperature_2m_max_member11"
+      ],
+      "n_keys": 193,
+      "days": {
+        "temperature_2m_max": 0,
+        "temperature_2m_min": 0,
+        "wind_speed_10m_max": 0
+      }
+    },
+    "history": {
+      "2026-03-02": {
+        "lead1": 0.0,
+        "lead2": 0.0,
+        "lead7": 0.0,
+        "lead10": 0.0,
+        "lead14": 0.0,
+        "lead15": 0.0,
+        "keys": [
+          "temperature_2m_previous_day1",
+          "temperature_2m_previous_day10",
+          "temperature_2m_previous_day10_member01",
+          "temperature_2m_previous_day10_member02",
+          "temperature_2m_previous_day10_member03",
+          "temperature_2m_previous_day10_member04",
+          "temperature_2m_previous_day10_member05",
+          "temperature_2m_previous_day10_member06",
+          "temperature_2m_previous_day10_member07",
+          "temperature_2m_previous_day10_member08"
+        ]
+      },
+      "2026-04-06": {
+        "lead1": 0.0,
+        "lead2": 0.0,
+        "lead7": 0.0,
+        "lead10": 0.0,
+        "lead14": 0.0,
+        "lead15": 0.0,
+        "keys": [
+          "temperature_2m_previous_day1",
+          "temperature_2m_previous_day10",
+          "temperature_2m_previous_day10_member01",
+          "temperature_2m_previous_day10_member02",
+          "temperature_2m_previous_day10_member03",
+          "temperature_2m_previous_day10_member04",
+          "temperature_2m_previous_day10_member05",
+          "temperature_2m_previous_day10_member06",
+          "temperature_2m_previous_day10_member07",
+          "temperature_2m_previous_day10_member08"
+        ]
+      },
+      "2026-07-06": {
+        "lead1": 0.0,
+        "lead2": 0.0,
+        "lead7": 0.0,
+        "lead10": 0.0,
+        "lead14": 0.0,
+        "lead15": 0.0,
+        "keys": [
+          "temperature_2m_previous_day1",
+          "temperature_2m_previous_day10",
+          "temperature_2m_previous_day10_member01",
+          "temperature_2m_previous_day10_member02",
+          "temperature_2m_previous_day10_member03",
+          "temperature_2m_previous_day10_member04",
+          "temperature_2m_previous_day10_member05",
+          "temperature_2m_previous_day10_member06",
+          "temperature_2m_previous_day10_member07",
+          "temperature_2m_previous_day10_member08"
+        ]
+      },
+      "2026-11-02": {
+        "lead1": 0.0,
+        "lead2": 0.0,
+        "lead7": 0.0,
+        "lead10": 0.0,
+        "lead14": 0.0,
+        "lead15": 0.0,
+        "keys": [
+          "temperature_2m_previous_day1",
+          "temperature_2m_previous_day10",
+          "temperature_2m_previous_day10_member01",
+          "temperature_2m_previous_day10_member02",
+          "temperature_2m_previous_day10_member03",
+          "temperature_2m_previous_day10_member04",
+          "temperature_2m_previous_day10_member05",
+          "temperature_2m_previous_day10_member06",
+          "temperature_2m_previous_day10_member07",
+          "temperature_2m_previous_day10_member08"
+        ]
+      }
+    },
+    "plain_history_jul": {
+      "temperature_2m": 0.0,
+      "temperature_2m_member01": 0.0,
+      "temperature_2m_member02": 0.0,
+      "temperature_2m_member03": 0.0,
+      "temperature_2m_member04": 0.0,
+      "temperature_2m_member05": 0.0,
+      "temperature_2m_member06": 0.0,
+      "temperature_2m_member07": 0.0,
+      "temperature_2m_member08": 0.0,
+      "temperature_2m_member09": 0.0,
+      "temperature_2m_member10": 0.0,
+      "temperature_2m_member11": 0.0,
+      "temperature_2m_member12": 0.0,
+      "temperature_2m_member13": 0.0,
+      "temperature_2m_member14": 0.0,
+      "temperature_2m_member15": 0.0,
+      "temperature_2m_member16": 0.0,
+      "temperature_2m_member17": 0.0,
+      "temperature_2m_member18": 0.0,
+      "temperature_2m_member19": 0.0,
+      "temperature_2m_member20": 0.0,
+      "temperature_2m_member21": 0.0,
+      "temperature_2m_member22": 0.0,
+      "temperature_2m_member23": 0.0,
+      "temperature_2m_member24": 0.0,
+      "temperature_2m_member25": 0.0,
+      "temperature_2m_member26": 0.0,
+      "temperature_2m_member27": 0.0,
+      "temperature_2m_member28": 0.0,
+      "temperature_2m_member29": 0.0,
+      "temperature_2m_member30": 0.0,
+      "temperature_2m_member31": 0.0,
+      "temperature_2m_member32": 0.0,
+      "temperature_2m_member33": 0.0,
+      "temperature_2m_member34": 0.0,
+      "temperature_2m_member35": 0.0,
+      "temperature_2m_member36": 0.0,
+      "temperature_2m_member37": 0.0,
+      "temperature_2m_member38": 0.0,
+      "temperature_2m_member39": 0.0,
+      "temperature_2m_member40": 0.0,
+      "temperature_2m_member41": 0.0,
+      "temperature_2m_member42": 0.0,
+      "temperature_2m_member43": 0.0,
+      "temperature_2m_member44": 0.0,
+      "temperature_2m_member45": 0.0,
+      "temperature_2m_member46": 0.0,
+      "temperature_2m_member47": 0.0,
+      "temperature_2m_member48": 0.0,
+      "temperature_2m_member49": 0.0,
+      "temperature_2m_member50": 0.0,
+      "temperature_2m_member51": 0.0,
+      "temperature_2m_member52": 0.0,
+      "temperature_2m_member53": 0.0,
+      "temperature_2m_member54": 0.0,
+      "temperature_2m_member55": 0.0,
+      "temperature_2m_member56": 0.0,
+      "temperature_2m_member57": 0.0,
+      "temperature_2m_member58": 0.0,
+      "temperature_2m_member59": 0.0,
+      "temperature_2m_member60": 0.0,
+      "temperature_2m_member61": 0.0,
+      "temperature_2m_member62": 0.0,
+      "temperature_2m_member63": 0.0
+    }
+  },
+  "previous_runs|google_weathernext2": {
+    "daily_all": {
+      "error": "400 {\"error\":true,\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2\"}"
+    },
+    "daily_core": {
+      "error": "400 {\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2\",\"error\":true}"
+    },
+    "history": {
+      "2026-03-02": {
+        "error": "400 {\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2\",\"error\":true}"
+      },
+      "2026-04-06": {
+        "error": "400 {\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2\",\"error\":true}"
+      },
+      "2026-07-06": {
+        "error": "400 {\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2\",\"error\":true}"
+      },
+      "2026-11-02": {
+        "error": "400 {\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2\",\"error\":true}"
+      }
+    },
+    "plain_history_jul": {
+      "error": "400 {\"error\":true,\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2\"}"
+    }
+  },
+  "forecast|google_weathernext2_ensemble_mean": {
+    "daily_all": {
+      "keys": [
+        "apparent_temperature_max",
+        "dew_point_2m_max",
+        "temperature_2m_max",
+        "temperature_2m_min",
+        "time",
+        "wind_speed_10m_max"
+      ],
+      "n_keys": 6,
+      "days": {
+        "temperature_2m_max": 0,
+        "temperature_2m_min": 0,
+        "apparent_temperature_max": 0,
+        "dew_point_2m_max": 0,
+        "wind_speed_10m_max": 0
+      }
+    },
+    "daily_core": {
+      "keys": [
+        "temperature_2m_max",
+        "temperature_2m_min",
+        "time",
+        "wind_speed_10m_max"
+      ],
+      "n_keys": 4,
+      "days": {
+        "temperature_2m_max": 0,
+        "temperature_2m_min": 0,
+        "wind_speed_10m_max": 0
+      }
+    },
+    "history": {
+      "2026-03-02": {
+        "error": "400 {\"error\":true,\"reason\":\"Parameter 'start_date' is out of allowed range from 2026-09-18 to 2027-01-04\"}"
+      },
+      "2026-04-06": {
+        "error": "400 {\"error\":true,\"reason\":\"Parameter 'start_date' is out of allowed range from 2026-09-18 to 2027-01-04\"}"
+      },
+      "2026-07-06": {
+        "error": "400 {\"reason\":\"Parameter 'start_date' is out of allowed range from 2026-09-18 to 2027-01-04\",\"error\":true}"
+      },
+      "2026-11-02": {
+        "lead1": 0.0,
+        "lead2": 0.0,
+        "lead7": 0.0,
+        "lead10": 0.0,
+        "lead14": 0.0,
+        "lead15": 0.0,
+        "keys": [
+          "temperature_2m_previous_day1",
+          "temperature_2m_previous_day10",
+          "temperature_2m_previous_day14",
+          "temperature_2m_previous_day15",
+          "temperature_2m_previous_day2",
+          "temperature_2m_previous_day7",
+          "time"
+        ]
+      }
+    },
+    "plain_history_jul": {
+      "error": "400 {\"error\":true,\"reason\":\"Parameter 'start_date' is out of allowed range from 2026-09-18 to 2027-01-04\"}"
+    }
+  },
+  "forecast|google_weathernext2_ensemble_mean_seamless": {
+    "daily_all": {
+      "error": "400 {\"error\":true,\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2_ensemble_mean_seamless\"}"
+    },
+    "daily_core": {
+      "error": "400 {\"error\":true,\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2_ensemble_mean_seamless\"}"
+    }
+  },
+  "forecast|google_weathernext2_mean": {
+    "daily_all": {
+      "error": "400 {\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2_mean\",\"error\":true}"
+    },
+    "daily_core": {
+      "error": "400 {\"error\":true,\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2_mean\"}"
+    }
+  },
+  "forecast|google_weathernext2_ensemble": {
+    "daily_all": {
+      "keys": [
+        "apparent_temperature_max",
+        "apparent_temperature_max_member01",
+        "apparent_temperature_max_member02",
+        "apparent_temperature_max_member03",
+        "apparent_temperature_max_member04",
+        "apparent_temperature_max_member05",
+        "apparent_temperature_max_member06",
+        "apparent_temperature_max_member07",
+        "apparent_temperature_max_member08",
+        "apparent_temperature_max_member09",
+        "apparent_temperature_max_member10",
+        "apparent_temperature_max_member11"
+      ],
+      "n_keys": 321,
+      "days": {
+        "temperature_2m_max": 0,
+        "temperature_2m_min": 0,
+        "apparent_temperature_max": 0,
+        "dew_point_2m_max": 0,
+        "wind_speed_10m_max": 0
+      }
+    },
+    "daily_core": {
+      "keys": [
+        "temperature_2m_max",
+        "temperature_2m_max_member01",
+        "temperature_2m_max_member02",
+        "temperature_2m_max_member03",
+        "temperature_2m_max_member04",
+        "temperature_2m_max_member05",
+        "temperature_2m_max_member06",
+        "temperature_2m_max_member07",
+        "temperature_2m_max_member08",
+        "temperature_2m_max_member09",
+        "temperature_2m_max_member10",
+        "temperature_2m_max_member11"
+      ],
+      "n_keys": 193,
+      "days": {
+        "temperature_2m_max": 0,
+        "temperature_2m_min": 0,
+        "wind_speed_10m_max": 0
+      }
+    },
+    "history": {
+      "2026-03-02": {
+        "error": "400 {\"reason\":\"Parameter 'start_date' is out of allowed range from 2026-09-18 to 2027-01-04\",\"error\":true}"
+      },
+      "2026-04-06": {
+        "error": "400 {\"reason\":\"Parameter 'start_date' is out of allowed range from 2026-09-18 to 2027-01-04\",\"error\":true}"
+      },
+      "2026-07-06": {
+        "error": "400 {\"reason\":\"Parameter 'start_date' is out of allowed range from 2026-09-18 to 2027-01-04\",\"error\":true}"
+      },
+      "2026-11-02": {
+        "lead1": 0.0,
+        "lead2": 0.0,
+        "lead7": 0.0,
+        "lead10": 0.0,
+        "lead14": 0.0,
+        "lead15": 0.0,
+        "keys": [
+          "temperature_2m_previous_day1",
+          "temperature_2m_previous_day10",
+          "temperature_2m_previous_day10_member01",
+          "temperature_2m_previous_day10_member02",
+          "temperature_2m_previous_day10_member03",
+          "temperature_2m_previous_day10_member04",
+          "temperature_2m_previous_day10_member05",
+          "temperature_2m_previous_day10_member06",
+          "temperature_2m_previous_day10_member07",
+          "temperature_2m_previous_day10_member08"
+        ]
+      }
+    },
+    "plain_history_jul": {
+      "error": "400 {\"reason\":\"Parameter 'start_date' is out of allowed range from 2026-09-18 to 2027-01-04\",\"error\":true}"
+    }
+  },
+  "forecast|google_weathernext2": {
+    "daily_all": {
+      "error": "400 {\"error\":true,\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2\"}"
+    },
+    "daily_core": {
+      "error": "400 {\"error\":true,\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2\"}"
+    }
+  },
+  "historical_forecast|google_weathernext2_ensemble_mean": {
+    "temperature_2m": 1.0
+  },
+  "historical_forecast|google_weathernext2_ensemble_mean_seamless": {
+    "error": "400 {\"error\":true,\"reason\":\"Invalid value: Cannot initialize MultiDomains from invalid String value google_weathernext2_ensemble_mean_seamless\"}"
+  }
+}
