@@ -1,0 +1,68 @@
+name: WeatherNext 2 Backtest
+
+# Probes where Open-Meteo serves Google's WeatherNext 2 and backtests adding it
+# to the weather blend. Manual, or on a push to its PR branch. Never scheduled.
+# It stays under a fixed budget of Open-Meteo calls so the scheduled forecast
+# refresh keeps its share of the free daily allowance; responses are cached
+# between runs, so a rerun resumes.
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "probe or full"
+        default: "full"
+      max_calls:
+        description: "Open-Meteo weighted-call budget for the backtest"
+        default: "4500"
+  push:
+    branches: [weathernext2-blend]
+    paths:
+      - probe_weathernext2.py
+      - backtest_weathernext2.py
+      - .github/workflows/weathernext2_backtest.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: weathernext2-backtest
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt pyarrow
+
+      - name: Probe WeatherNext 2 on Open-Meteo
+        run: |
+          mkdir -p results/weathernext2
+          python probe_weathernext2.py 2>&1 | tee results/weathernext2/probe_log.txt
+
+      - name: Commit results to the branch
+        if: always() && github.ref != format('refs/heads/{0}', github.event.repository.default_branch)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results/weathernext2/
+          git diff --cached --quiet && exit 0
+          git commit -m "Add WeatherNext 2 backtest results [skip ci]"
+          git pull --rebase -q || true
+          git push
