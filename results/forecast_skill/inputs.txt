@@ -1,0 +1,7 @@
+caiso: test window = last 20% of the training file
+pjm: test window = last 20% of the training file
+ercot: test window = last 20% of the training file
+miso: test window = last 20% of the training file
+nyiso: test window = last 20% of the training file
+isone: test window = last 20% of the training file
+spp: test window = last 20% of the training file
