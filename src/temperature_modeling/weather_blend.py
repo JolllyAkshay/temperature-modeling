@@ -50,10 +50,12 @@ ENSEMBLE_URL = "https://ensemble-api.open-meteo.com/v1/ensemble"
 # The model the base request already returns (no ``models`` parameter).
 BASE_MODEL = "best_match"
 
-# Extra models, by Open-Meteo id, from the Dec 20, 2026 backtest: the models
+# Extra models, by Open-Meteo id, from the Dec 20, 2026 backtests: the models
 # whose archive covers leads 1 to 7. In the live forecast API ECMWF IFS runs
-# 14 days, AIFS 15 and GEM 9, so later days blend fewer models.
-BLEND_MODELS: tuple = ("ecmwf_ifs025", "ecmwf_aifs025_single", "gem_seamless")
+# 14 days, AIFS 15, GEM 9 and WeatherNext 2 14 (highs and lows), so later
+# days blend fewer models.
+BLEND_MODELS: tuple = ("ecmwf_ifs025", "ecmwf_aifs025_single", "gem_seamless",
+                       "google_weathernext2_ensemble_mean")
 
 # Relative weights: 1 / mean squared temperature error over the first half of
 # every grid's backtest window, all grids and leads 1-7 pooled; scored on the
@@ -63,6 +65,10 @@ BLEND_WEIGHTS: Dict[str, float] = {
     "ecmwf_ifs025": 1.267,
     "ecmwf_aifs025_single": 1.225,
     "gem_seamless": 0.71,
+    # Added Dec 20, 2026 at 1.0 next to the weights above, which were kept
+    # (backtest_weathernext2.py, Jun 7 to Dec 13: refitting all five did no
+    # better). See results/weathernext2/.
+    "google_weathernext2_ensemble_mean": 1.0,
 }
 
 # Models only the ensemble API serves, as an ensemble mean. WeatherNext 2's
@@ -72,7 +78,11 @@ ENSEMBLE_KEYS = ("hi", "lo", "wind_kph")
 
 # Average error (model minus ERA5, deg F) by variable, subtracted from that
 # model's values before blending. Fitted with the weights.
-BLEND_BIAS_F: Dict[str, Dict[str, float]] = {}
+# WeatherNext 2, Jun 7 to Sep 6, 2026, all grids and leads 1-7: highs 2.25 F
+# low, lows 0.71 F high.
+BLEND_BIAS_F: Dict[str, Dict[str, float]] = {
+    "google_weathernext2_ensemble_mean": {"hi": -2.25, "lo": 0.71},
+}
 
 # Daily variables, in the same units precache_forecasts._fetch_one asks for
 # (temperature_unit=fahrenheit; wind stays km/h). Keys are the names
