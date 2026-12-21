@@ -22,7 +22,8 @@ Configuration (env or flags; nothing here signs up for anything):
   WEATHERNEXT_PROJECT   your sandbox project id
   WEATHERNEXT_TABLE     full table id from the listing, e.g.
                         <project>.<dataset>.weathernext_3_0_0_0p1deg
-  GOOGLE_APPLICATION_CREDENTIALS or gcloud login for auth
+  gcloud login, GOOGLE_APPLICATION_CREDENTIALS, or (in GitHub) the
+  WeatherNext Pull workflow's Workload Identity Federation sign-in
 
 Usage
     pip install google-cloud-bigquery

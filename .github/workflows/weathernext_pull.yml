@@ -2,11 +2,15 @@ name: WeatherNext Pull
 
 # Pulls WeatherNext 3 forecasts for the 12 ERCOT load locations from BigQuery,
 # inside a monthly byte budget kept under the free 1 TiB sandbox tier. Runs
-# only on demand. Needs three repo secrets that the repo owner adds:
-#   GCP_SA_KEY           JSON key of a service account that can read the
+# only on demand. Signs in to Google with Workload Identity Federation, so no
+# key file exists anywhere. Needs four repo secrets that the repo owner adds:
+#   WIF_PROVIDER         projects/<number>/locations/global/
+#                        workloadIdentityPools/<pool>/providers/<provider>
+#   WEATHERNEXT_SA       email of the service account that can read the
 #                        linked WeatherNext dataset and run BigQuery jobs
 #   WEATHERNEXT_PROJECT  the Google Cloud project id
 #   WEATHERNEXT_TABLE    <project>.<dataset>.weathernext_3_0_0_0p1deg
+# The provider should only accept tokens from this repository.
 # Dry run is the default: it only checks bytes, which BigQuery doesn't bill.
 on:
   workflow_dispatch:
@@ -27,6 +31,7 @@ on:
 
 permissions:
   contents: read
+  id-token: write   # lets the job ask GitHub for the token Google checks
 
 concurrency:
   group: weathernext-pull
@@ -49,7 +54,9 @@ jobs:
         run: python -m pytest -q tests/test_weathernext_pull.py
       - uses: google-github-actions/auth@v2
         with:
-          credentials_json: ${{ secrets.GCP_SA_KEY }}
+          workload_identity_provider: ${{ secrets.WIF_PROVIDER }}
+          service_account: ${{ secrets.WEATHERNEXT_SA }}
+          project_id: ${{ secrets.WEATHERNEXT_PROJECT }}
       - name: Restore this month's budget
         uses: actions/cache@v4
         with:
