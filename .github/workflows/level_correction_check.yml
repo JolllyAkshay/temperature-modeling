@@ -5,10 +5,12 @@ name: Level correction check
 # Space. Never scheduled; runs on pushes that touch the correction, or by hand.
 on:
   push:
-    branches: [level-correction]
+    branches: [level-correction, fail-loudly]
     paths:
       - src/temperature_modeling/level_correction.py
       - precache_forecasts.py
+      - fetch_operator_actuals.py
+      - check_refresh_health.py
       - .github/workflows/level_correction_check.yml
   workflow_dispatch:
 
@@ -31,7 +33,7 @@ jobs:
         run: pip install -r requirements.txt pytest
 
       - name: Unit tests
-        run: python -m pytest tests/test_level_correction.py -q
+        run: python -m pytest tests/test_level_correction.py tests/test_refresh_health.py -q
 
       - name: Download model PKL files from HuggingFace Space (read only)
         env:
@@ -46,6 +48,29 @@ jobs:
                               filename=f"api_cache/{iso}_load_model.pkl", local_dir=".",
                               token=os.environ["HF_TOKEN"])
           PY
+
+      - name: Operator loads, merged with the Space's saved archive (not uploaded)
+        continue-on-error: true
+        timeout-minutes: 10
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          PJM_API_KEY: ${{ secrets.PJM_API_KEY }}
+        run: |
+          python - <<'PY'
+          import os
+          from huggingface_hub import hf_hub_download
+          from huggingface_hub.utils import EntryNotFoundError
+          try:
+              hf_hub_download(repo_id="JollyAkshay/grid-dashboard", repo_type="space",
+                              filename="api_cache/operator_actuals_archive.json",
+                              local_dir=".", token=os.environ["HF_TOKEN"])
+          except EntryNotFoundError:
+              print("no saved archive on the Space yet")
+          PY
+          python -m venv /tmp/opvenv
+          /tmp/opvenv/bin/pip install -q gridstatus==0.37.0
+          /tmp/opvenv/bin/python fetch_operator_actuals.py --days 40 --out api_cache/operator_actuals.json \
+            --archive api_cache/operator_actuals_archive.json
 
       - name: Generate forecast caches (not uploaded)
         env:
@@ -71,3 +96,7 @@ jobs:
               print(f"| {iso} | {lc['factor']:.4f} | {raw} | {lc['days']} | "
                     f"{lc['window_start']} to {lc['window_end']} | {d1} |")
           PY
+
+      - name: Health report (what the refresh's last step would fail on)
+        if: ${{ !cancelled() }}
+        run: python check_refresh_health.py api_cache/refresh_health.json || true

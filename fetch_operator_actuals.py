@@ -57,6 +57,7 @@ EIA_RATIO = {
 
 MIN_HOURS = 22        # a UTC day with fewer hours is left out, like a gap
 BUDGET_S = 240        # per ISO; ISOs run side by side
+KEEP_DAYS = 90        # days the --archive file keeps
 
 SPACE = "JollyAkshay/grid-dashboard"
 LAST_GOOD_EIA = "2026-12-18T19:00Z"   # the Space's caches still had EIA actuals before this
@@ -73,12 +74,15 @@ def _hourly_mw(df, load_col="Load", time_col=None):
 
 
 def _per_day(fetch_day, start, end, deadline):
+    """Fetch local days from newest to oldest, so running out of time drops
+    the oldest days, which the saved archive already holds, never the recent
+    ones the forecast's load lags need."""
     import pandas as pd
 
-    parts, failed, d = [], [], start
-    while d <= end:
+    parts, failed, d = [], [], end
+    while d >= start:
         if time.monotonic() > deadline:
-            log.warning("time budget used up at %s", d)
+            log.warning("time budget used up at %s; older days left to the archive", d)
             break
         try:
             s = fetch_day(pd.Timestamp(d))
@@ -87,7 +91,7 @@ def _per_day(fetch_day, start, end, deadline):
         except Exception as exc:   # one missing file shouldn't drop the rest
             failed.append(d.isoformat())
             log.debug("%s failed: %s", d, exc)
-        d += timedelta(days=1)
+        d -= timedelta(days=1)
     if failed:
         log.info("%d local day(s) unavailable: %s", len(failed), ", ".join(failed[:6]))
     if not parts:
@@ -150,6 +154,32 @@ def daily_gw(iso, start, end, ratio=None, budget_s=BUDGET_S):
     return out
 
 
+def merge_archive(fresh, archive_path, end, keep_days=KEEP_DAYS):
+    """
+    Add days saved by earlier runs to this run's {iso: {date: GW}}. Fresh
+    values win; days older than keep_days before `end` are dropped.
+
+    ERCOT's own site keeps only about two weeks of load, and a slow SPP or MISO
+    download can run out of time, so without this the level correction (28 days)
+    never gets enough history.
+    """
+    try:
+        with open(archive_path, encoding="utf-8") as fh:
+            old = json.load(fh).get("actual", {}) or {}
+    except FileNotFoundError:
+        old = {}
+    except Exception as exc:
+        log.warning("archive %s unreadable, starting over: %s", archive_path, exc)
+        old = {}
+    cutoff = (end - timedelta(days=keep_days - 1)).isoformat()
+    merged = {}
+    for iso in sorted(set(old) | set(fresh)):
+        days = {d: v for d, v in (old.get(iso) or {}).items() if v is not None}
+        days.update(fresh.get(iso) or {})
+        merged[iso] = {d: days[d] for d in sorted(days) if cutoff <= d <= end.isoformat()}
+    return merged
+
+
 def fetch_all(isos, start, end):
     with ThreadPoolExecutor(max_workers=len(isos)) as ex:
         futs = {iso: ex.submit(daily_gw, iso, start, end) for iso in isos}
@@ -194,6 +224,8 @@ def main(argv=None):
     ap.add_argument("--end")
     ap.add_argument("--isos", default=",".join(ISOS))
     ap.add_argument("--out", default="api_cache/operator_actuals.json")
+    ap.add_argument("--archive", help="JSON saved by earlier runs (same format): merged "
+                    "into this run's data, and rewritten with the result")
     ap.add_argument("--calibrate", action="store_true")
     args = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
@@ -209,18 +241,23 @@ def main(argv=None):
     end = date.fromisoformat(args.end) if args.end else today - timedelta(days=1)
     start = date.fromisoformat(args.start) if args.start else end - timedelta(days=args.days - 1)
     actual = fetch_all(isos, start, end)
+    fresh_counts = {iso: len(actual.get(iso, {})) for iso in isos}
+    if args.archive:
+        actual = merge_archive(actual, args.archive, end)
     out = {
         "fetched_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "source": "grid operators' own published load via gridstatus, scaled to EIA-930",
         "start": start.isoformat(), "end": end.isoformat(),
         "actual": actual,
     }
-    os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)
-    with open(args.out, "w", encoding="utf-8") as fh:
-        json.dump(out, fh, indent=1, sort_keys=True)
+    for path in [args.out] + ([args.archive] if args.archive else []):
+        os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump(out, fh, indent=1, sort_keys=True)
     for iso in isos:
         days = sorted(actual.get(iso, {}))
-        print(f"{iso.upper()}: {len(days)} days" + (f" ({days[0]}..{days[-1]})" if days else ""))
+        print(f"{iso.upper()}: {len(days)} days ({fresh_counts[iso]} fetched this run)"
+              + (f" ({days[0]}..{days[-1]})" if days else ""))
     return 0
 
 

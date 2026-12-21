@@ -57,6 +57,27 @@ jobs:
               print(f"  done", flush=True)
           EOF
 
+      - name: Download saved operator loads from HuggingFace Space
+        # Earlier runs' operator loads, so the history builds past what each
+        # operator still publishes (ERCOT keeps about two weeks). First run:
+        # nothing there yet, which is fine.
+        continue-on-error: true
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          python - <<'EOF'
+          import os
+          from huggingface_hub import hf_hub_download
+          from huggingface_hub.utils import EntryNotFoundError
+          try:
+              hf_hub_download(repo_id="JollyAkshay/grid-dashboard", repo_type="space",
+                              filename="api_cache/operator_actuals_archive.json",
+                              local_dir=".", token=os.environ["HF_TOKEN"])
+              print("Downloaded api_cache/operator_actuals_archive.json", flush=True)
+          except EntryNotFoundError:
+              print("No saved operator loads on the Space yet; starting the archive", flush=True)
+          EOF
+
       - name: Fetch actual loads from the grid operators (fallback for EIA)
         # EIA has refused GitHub runners since 2026-12-18. gridstatus needs
         # pandas 2.2 and the app pins pandas 3, so it gets its own virtualenv.
@@ -67,7 +88,8 @@ jobs:
         run: |
           python -m venv /tmp/opvenv
           /tmp/opvenv/bin/pip install -q gridstatus==0.37.0
-          /tmp/opvenv/bin/python fetch_operator_actuals.py --days 40 --out api_cache/operator_actuals.json
+          /tmp/opvenv/bin/python fetch_operator_actuals.py --days 40 --out api_cache/operator_actuals.json \
+            --archive api_cache/operator_actuals_archive.json
 
       - name: Generate forecast caches
         env:
@@ -129,6 +151,24 @@ jobs:
                   token=token,
               )
               print(f"  done", flush=True)
+          EOF
+
+      - name: Upload saved operator loads to HuggingFace Space
+        continue-on-error: true
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          python - <<'EOF'
+          import os
+          from huggingface_hub import upload_file
+          path = "api_cache/operator_actuals_archive.json"
+          if os.path.isfile(path):
+              upload_file(path_or_fileobj=path, path_in_repo=path,
+                          repo_id="JollyAkshay/grid-dashboard", repo_type="space",
+                          token=os.environ["HF_TOKEN"])
+              print(f"Uploaded {path}", flush=True)
+          else:
+              print(f"::warning::{path} was not written this run", flush=True)
           EOF
 
       - name: Download existing forward-curve archive + price history
@@ -227,3 +267,10 @@ jobs:
                   )
                   print(f"  done", flush=True)
           EOF
+
+      - name: Fail the run if a grid ran without recent load or skipped its level fix
+        # Last, so every forecast and the forward curves are uploaded first.
+        # precache_forecasts.py writes the report; its problems also show as
+        # annotations on the run.
+        if: ${{ !cancelled() }}
+        run: python check_refresh_health.py api_cache/refresh_health.json
