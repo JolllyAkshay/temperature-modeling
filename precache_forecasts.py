@@ -232,12 +232,49 @@ def _past_weather(past: dict) -> dict:
     return out
 
 
+# Problems that should fail the scheduled run once every forecast has been
+# uploaded (see write_health_report and the workflow's last step), and
+# warnings that are only reported. {iso: [reason, ...]}
+REFRESH_PROBLEMS: dict = {}
+REFRESH_WARNINGS: dict = {}
+HEALTH_REPORT = _HERE / "api_cache" / "refresh_health.json"
+
+
+def _problem(iso, reason):
+    REFRESH_PROBLEMS.setdefault(iso, []).append(reason)
+    log.error("%s: %s", iso.upper(), reason)
+
+
+def _warning(iso, reason):
+    REFRESH_WARNINGS.setdefault(iso, []).append(reason)
+    log.warning("%s: %s", iso.upper(), reason)
+
+
+def write_health_report(isos, path=HEALTH_REPORT):
+    """Write the run's problems and warnings, and print them as GitHub
+    annotations. Returns the number of grids with a problem."""
+    report = {
+        "isos": list(isos),
+        "problems": {i: REFRESH_PROBLEMS[i] for i in isos if REFRESH_PROBLEMS.get(i)},
+        "warnings": {i: REFRESH_WARNINGS[i] for i in isos if REFRESH_WARNINGS.get(i)},
+    }
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
+    Path(path).write_text(json.dumps(report, indent=1))
+    for iso, reasons in report["problems"].items():
+        for r in reasons:
+            print(f"::error title={iso.upper()} forecast::{r}", flush=True)
+    for iso, reasons in report["warnings"].items():
+        for r in reasons:
+            print(f"::warning title={iso.upper()} forecast::{r}", flush=True)
+    return len(report["problems"])
+
+
 def generate_cache(iso, cfg):
     log.info("=== %s: starting ===", iso.upper())
 
     model = load_load_model(cfg["model_path"])
     if model is None:
-        log.error("%s: model not found at %s", iso.upper(), cfg["model_path"])
+        _problem(iso, "no forecast this run: model file not found at %s" % cfg["model_path"])
         return
 
     locations      = cfg["locations"]
@@ -327,7 +364,7 @@ def generate_cache(iso, cfg):
             forecast_dates_strs = res["dates"][:15]
 
     if not avg_c or not forecast_dates_strs:
-        log.error("%s: no GFS data — aborting", iso.upper())
+        _problem(iso, "no forecast this run: no GFS weather data")
         return
 
     forecast_dates_list = [date.fromisoformat(d) for d in forecast_dates_strs]
@@ -395,6 +432,9 @@ def generate_cache(iso, cfg):
                             iso.upper(), first_day.isoformat())
     except Exception:
         log.exception("%s: load-lag seeding failed — falling back to 0.0 sentinel", iso.upper())
+    if recent_actual_loads_mw is None:
+        _problem(iso, "no recent actual load: none of the 7 days before %s, so the "
+                 "forecast ran without its load lags" % forecast_dates_list[0].isoformat())
 
     # ERA5 hindcast
     era5_session = requests.Session()
@@ -501,6 +541,16 @@ def generate_cache(iso, cfg):
         except Exception:
             log.exception("%s: level correction failed — forecast left uncorrected", iso.upper())
             level_info = None
+        if level_info is None:
+            _problem(iso, "skipped its level correction: the calculation failed")
+        elif level_info["days"] < level_correction.MIN_DAYS:
+            _problem(iso, "skipped its level correction: only %d usable days of actual "
+                     "load in %s to %s (needs %d)" % (
+                         level_info["days"], level_info["window_start"],
+                         level_info["window_end"], level_correction.MIN_DAYS))
+        elif level_info["clamped"]:
+            _warning(iso, "level correction hit its cap: %.4f clamped to %.4f" % (
+                level_info["raw_factor"], level_info["factor"]))
         comparison = level_correction.trim_actuals(comparison, today)
 
     load_data = [{"date": lf.valid_date.isoformat(),
@@ -560,5 +610,13 @@ if __name__ == "__main__":
         if iso not in _ISOS:
             log.error("Unknown ISO: %s", iso)
             continue
-        generate_cache(iso, _ISOS[iso])
-    log.info("Done.")
+        try:
+            generate_cache(iso, _ISOS[iso])
+        except Exception as exc:
+            # Keep going so the other grids still get their forecasts.
+            log.exception("%s: forecast failed", iso.upper())
+            _problem(iso, "no forecast this run: %s: %s" % (type(exc).__name__, str(exc)[:200]))
+    n_bad = write_health_report([i for i in isos_to_run if i in _ISOS])
+    # Exit 0 so the upload step still runs; the workflow's last step fails
+    # the run from the health report.
+    log.info("Done. %d grid(s) with a problem.", n_bad)
