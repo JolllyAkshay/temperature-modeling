@@ -25,6 +25,12 @@ on:
         description: "Only estimate bytes; don't run the queries"
         type: boolean
         default: true
+      table:
+        description: "Table id to read; blank uses the WEATHERNEXT_TABLE secret"
+        default: ""
+      variables:
+        description: "Comma-separated forecast fields; blank uses the script's default"
+        default: ""
       monthly_cap_gib:
         description: "Stop before the month's queries pass this many GiB"
         default: "900"
@@ -42,7 +48,7 @@ jobs:
     timeout-minutes: 60
     env:
       WEATHERNEXT_PROJECT: ${{ secrets.WEATHERNEXT_PROJECT }}
-      WEATHERNEXT_TABLE: ${{ secrets.WEATHERNEXT_TABLE }}
+      WEATHERNEXT_TABLE: ${{ inputs.table || secrets.WEATHERNEXT_TABLE }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -64,7 +70,7 @@ jobs:
           key: weathernext-budget-${{ github.run_id }}
           restore-keys: weathernext-budget-
       - name: Check the table is readable
-        run: python weathernext_pull.py schema | head -n 40
+        run: python weathernext_pull.py schema | head -n 80
       - name: Pull
         shell: bash
         env:
@@ -72,8 +78,10 @@ jobs:
           END: ${{ inputs.end }}
           CAP_GIB: ${{ inputs.monthly_cap_gib }}
           DRY_RUN: ${{ inputs.dry_run }}
+          VARIABLES: ${{ inputs.variables }}
         run: |
           args=(pull --start "$START" --end "$END" --monthly-cap-gib "$CAP_GIB")
+          if [ -n "$VARIABLES" ]; then args+=(--variables "$VARIABLES"); fi
           if [ "$DRY_RUN" = "true" ]; then args+=(--dry-run); fi
           python weathernext_pull.py "${args[@]}" | tee pull.txt
           { echo '```'; cat pull.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
