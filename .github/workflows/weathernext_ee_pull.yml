@@ -9,10 +9,16 @@ name: WeatherNext Earth Engine Pull
 # BigQuery pull (repo secrets WIF_PROVIDER, WEATHERNEXT_SA, WEATHERNEXT_PROJECT).
 # The project must be registered for Earth Engine, and the service account
 # needs Earth Engine Resource Viewer and Service Usage Consumer on it.
-# The schedule only takes effect once this file is on the default branch.
+# The schedule only takes effect once this file is on the default branch; a
+# pull request runs the same pull as a test and saves nothing.
 on:
   schedule:
     - cron: "15 9 * * *"
+  pull_request:
+    paths:
+      - weathernext_ee_pull.py
+      - tests/test_weathernext_ee_pull.py
+      - .github/workflows/weathernext_ee_pull.yml
   workflow_dispatch:
     inputs:
       start:
