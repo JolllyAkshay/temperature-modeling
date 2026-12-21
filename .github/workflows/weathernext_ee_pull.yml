@@ -1,0 +1,114 @@
+name: WeatherNext Earth Engine Pull
+
+# Samples WeatherNext 3 forecasts at the 12 ERCOT load locations from Earth
+# Engine and keeps one CSV per forecast run on the weathernext-data branch.
+# Daily, it fetches the 00 UTC runs of the last three days that aren't saved
+# yet; on demand, it backfills any date range from 2024-01-01.
+#
+# Signs in with the same Workload Identity Federation setup as the WeatherNext
+# BigQuery pull (repo secrets WIF_PROVIDER, WEATHERNEXT_SA, WEATHERNEXT_PROJECT).
+# The project must be registered for Earth Engine, and the service account
+# needs Earth Engine Resource Viewer and Service Usage Consumer on it.
+# The schedule only takes effect once this file is on the default branch; a
+# pull request runs the same pull as a test and saves nothing.
+on:
+  schedule:
+    - cron: "15 9 * * *"
+  pull_request:
+    paths:
+      - weathernext_ee_pull.py
+      - tests/test_weathernext_ee_pull.py
+      - .github/workflows/weathernext_ee_pull.yml
+  workflow_dispatch:
+    inputs:
+      start:
+        description: "First run date (YYYY-MM-DD); blank = 3 days ago"
+        default: ""
+      end:
+        description: "Last run date (YYYY-MM-DD); blank = today"
+        default: ""
+      init_hour:
+        description: "Run init hour, UTC (0, 6, 12 or 18 for 15-day runs)"
+        default: "0"
+      max_hours:
+        description: "Longest lead time to keep, hours"
+        default: "240"
+
+permissions:
+  contents: write
+  id-token: write
+
+concurrency:
+  group: weathernext-ee-pull
+  cancel-in-progress: false
+
+jobs:
+  pull:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      WEATHERNEXT_PROJECT: ${{ secrets.WEATHERNEXT_PROJECT }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install pytest earthengine-api google-auth
+      - name: Unit tests
+        run: python -m pytest -q tests/test_weathernext_ee_pull.py
+
+      - name: Restore saved runs
+        run: |
+          mkdir -p weathernext/ercot_ee
+          if git ls-remote --exit-code --heads origin weathernext-data >/dev/null; then
+            git fetch --depth=1 origin weathernext-data
+            git worktree add --detach wndata FETCH_HEAD
+            cp wndata/ercot_ee/* weathernext/ercot_ee/ 2>/dev/null || true
+          fi
+          ls weathernext/ercot_ee | wc -l
+
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.WIF_PROVIDER }}
+          service_account: ${{ secrets.WEATHERNEXT_SA }}
+          project_id: ${{ secrets.WEATHERNEXT_PROJECT }}
+
+      - name: Pull from Earth Engine
+        shell: bash
+        env:
+          START: ${{ inputs.start }}
+          END: ${{ inputs.end }}
+          INIT_HOUR: ${{ inputs.init_hour || '0' }}
+          MAX_HOURS: ${{ inputs.max_hours || '240' }}
+        run: |
+          START=${START:-$(date -u -d '3 days ago' +%F)}
+          END=${END:-$(date -u +%F)}
+          python weathernext_ee_pull.py --start "$START" --end "$END" \
+            --init-hour "$INIT_HOUR" --max-hours "$MAX_HOURS" | tee pull.txt
+          { echo '```'; cat pull.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Save runs to the weathernext-data branch
+        if: github.ref == 'refs/heads/master'
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ ! -d wndata ]; then
+            git worktree add --orphan -b weathernext-data wndata
+          fi
+          mkdir -p wndata/ercot_ee
+          cp weathernext/ercot_ee/*.csv wndata/ercot_ee/ 2>/dev/null || true
+          cd wndata
+          git add ercot_ee
+          if git diff --cached --quiet; then
+            echo "Nothing new to save"
+            exit 0
+          fi
+          git commit -m "WeatherNext 3 runs for ERCOT, through $(date -u +%F)"
+          git push origin HEAD:refs/heads/weathernext-data
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: weathernext-ercot-ee
+          path: weathernext/ercot_ee/
+          if-no-files-found: ignore
