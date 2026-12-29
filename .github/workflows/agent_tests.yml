@@ -37,7 +37,7 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt pytest httpx
       - name: Agent tool tests, API and feature recording
-        run: python -m pytest -q tests/test_agent.py tests/test_agent_api.py tests/test_agent_drivers_model.py
+        run: python -m pytest -q tests/test_agent.py tests/test_agent_api.py tests/test_agent_drivers_model.py tests/test_dashboard_mount.py
       - name: Existing tests next to the changed code
         # The two holiday tests fail on master too: the `holidays` package
         # isn't in requirements.txt, so _is_us_holiday is always False there.
