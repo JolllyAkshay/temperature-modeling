@@ -144,7 +144,26 @@ jobs:
           node scripts/screenshot.mjs http://localhost:4173 ../screenshots
           cd ..
           tail -n 20 api.log
+          python - <<'PY'
+          import json
+          for line in open("agent_log.jsonl"):
+              r = json.loads(line)
+              print("Q:", r["question"]); print("A:", r["answer"]); print("mode:", r["mode"], r["fallback_reason"])
+          PY
+          for f in agent_data/observed/*.jsonl agent_data/runs/*.jsonl; do echo "== $f"; head -c 600 "$f"; echo; done
           cp agent_log.jsonl screenshots/ 2>/dev/null || true
+      - name: Draft only - keep the pictures on this branch for the pull request
+        if: env.ON_DEFAULT != 'true' && github.event_name == 'push'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p docs/agent
+          cp screenshots/*.png docs/agent/
+          git add docs/agent/*.png
+          git diff --cached --quiet && exit 0
+          git commit -m "Pictures of the grid agent page from the draft's backfill [skip ci]"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin HEAD:"${GITHUB_REF_NAME}"
       - uses: actions/upload-artifact@v4
         if: env.ON_DEFAULT != 'true'
         with:
