@@ -501,6 +501,16 @@ def _build_features(
     return features, hdd, cdd  # 34 features total
 
 
+def _forecast_inputs(avg_f, hi_f, lo_f, apparent_hi_f, dewpoint_hi_f, wind_mph) -> dict:
+    """The weather a forecast day was built from, rounded for the record kept
+    with each LoadForecast (temperature_modeling.agent). Not a model input."""
+    def r(v):
+        return round(float(v), 1) if v is not None else None
+    return {"avg_f": r(avg_f), "hi_f": r(hi_f), "lo_f": r(lo_f),
+            "apparent_hi_f": r(apparent_hi_f), "dewpoint_hi_f": r(dewpoint_hi_f),
+            "wind_mph": r(wind_mph)}
+
+
 def _obs_to_features(o: LoadObservation) -> list:
     feats, _, _ = _build_features(
         avg_f=o.avg_temp_f,
@@ -811,6 +821,8 @@ class LoadCorrectionModel:
                 high_load_mw=max(p_low, p_high),
                 hdd=hdd, cdd=cdd,
                 avg_temp_f=avg_f,
+                features=list(feats),
+                inputs=_forecast_inputs(avg_f, hi_f, lo_f, app_hi_f, dew_hi_f, wind_f),
             ))
 
         return results

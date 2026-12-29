@@ -136,3 +136,7 @@ class LoadForecast:
     hdd: float
     cdd: float
     avg_temp_f: float
+    # The model's feature vector and the weather behind it, for explaining the
+    # forecast (temperature_modeling.agent.drivers). Not used by the forecast.
+    features: Optional[list] = None
+    inputs: Optional[dict] = None

@@ -1,0 +1,44 @@
+name: Grid agent eval
+
+# The model test: eight questions with computed answers, put to the real
+# model on Groq. On demand only, because one run uses about a quarter of
+# Groq's free daily allowance. Needs the GROQ_API_KEY repository secret.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Restore saved history
+        run: |
+          mkdir -p agent_data
+          if git ls-remote --exit-code --heads origin agent-data >/dev/null; then
+            git fetch --depth=1 origin agent-data
+            git worktree add --detach agentdata FETCH_HEAD
+            cp -r agentdata/agent_data/. agent_data/
+          else
+            echo "::notice::No agent-data branch yet; using the test fixtures"
+            cp -r tests/fixtures/agent_data/. agent_data/
+          fi
+      - name: Ask the model
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        run: |
+          python agent_eval.py --data agent_data --out eval_results
+          if [ -f eval_results/summary.md ]; then cat eval_results/summary.md >> "$GITHUB_STEP_SUMMARY"; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eval-results
+          path: eval_results/

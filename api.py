@@ -45,7 +45,7 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
-    allow_methods=["GET"],
+    allow_methods=["GET", "POST"],   # POST for the agent's /v1/ask
     allow_headers=["*"],
 )
 
@@ -682,3 +682,14 @@ def get_usage_log_raw(_key: str = Security(_require_key)):
     from fastapi.responses import PlainTextResponse  # noqa: PLC0415
     from temperature_modeling.usage_tracking import get_raw_log  # noqa: PLC0415
     return PlainTextResponse(content=get_raw_log(), media_type="application/x-ndjson")
+
+
+# ---------------------------------------------------------------------------
+# Grid agent (agent_api.py): /v1/ask, /v1/series, /v1/drivers, /v1/agent/status.
+# Wrapped so a problem there can't take the forecast API down.
+# ---------------------------------------------------------------------------
+try:
+    from agent_api import router as _agent_router  # noqa: E402
+    app.include_router(_agent_router)
+except Exception:
+    log.exception("grid agent routes failed to load; the forecast API continues without them")

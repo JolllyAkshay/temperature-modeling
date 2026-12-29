@@ -1,0 +1,171 @@
+name: Grid agent history
+
+# Keeps the grid agent's history: what pushed each past day's load up or
+# down, from observed weather and actual load (agent_history.py observed),
+# plus a copy of the daily scoreboard. The refresh workflow adds each
+# forecast run's drivers. On the default branch the history lives on the
+# agent-data branch, so the default branch never gets data commits.
+#
+# On any other branch (a draft pull request) nothing is pushed: the run
+# builds a backfill, runs the page against it, and keeps the data and
+# pictures of the page as artifacts.
+on:
+  schedule:
+    - cron: "10 15 * * *"   # after the 14:30 UTC scoreboard
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "Past days to (re)build"
+        default: "5"
+  push:
+    branches: [agent-slice]
+    paths:
+      - agent_history.py
+      - agent_api.py
+      - src/temperature_modeling/agent/**
+      - web/**
+      - .github/workflows/agent_history.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: agent-history-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  history:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      ON_DEFAULT: ${{ github.ref_name == github.event.repository.default_branch }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Download the load models and saved operator loads from the Space (read only)
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          python - <<'PY'
+          import os
+          from huggingface_hub import hf_hub_download
+          repo, tok = "JollyAkshay/grid-dashboard", os.environ["HF_TOKEN"]
+          for iso in ["pjm", "caiso", "ercot", "miso", "nyiso", "isone", "spp"]:
+              hf_hub_download(repo_id=repo, repo_type="space", filename=f"api_cache/{iso}_load_model.pkl",
+                              local_dir=".", token=tok)
+          hf_hub_download(repo_id=repo, repo_type="space", filename="api_cache/operator_actuals_archive.json",
+                          local_dir=".", token=tok)
+          print("downloaded", flush=True)
+          PY
+
+      - name: Restore saved history and the scoreboard
+        run: |
+          mkdir -p agent_data scoreboard
+          if [ "$ON_DEFAULT" = "true" ] && git ls-remote --exit-code --heads origin agent-data >/dev/null; then
+            git fetch --depth=1 origin agent-data
+            git worktree add --detach agentdata FETCH_HEAD
+            cp -r agentdata/agent_data/. agent_data/ 2>/dev/null || true
+          fi
+          if git ls-remote --exit-code --heads origin scoreboard-data >/dev/null; then
+            git fetch --depth=1 origin scoreboard-data
+            git show FETCH_HEAD:scoreboard/scoreboard.csv > scoreboard/scoreboard.csv || true
+          fi
+
+      - name: Build observed days
+        env:
+          OPERATOR_ACTUALS_PATH: api_cache/operator_actuals_archive.json
+          DAYS: ${{ github.event_name == 'push' && '90' || inputs.days || '5' }}
+        run: |
+          python agent_history.py observed --days "$DAYS" --out agent_data
+          python agent_history.py scoreboard --src scoreboard/scoreboard.csv --out agent_data
+
+      - name: Draft only - one forecast run with drivers (nothing uploaded)
+        if: env.ON_DEFAULT != 'true'
+        continue-on-error: true
+        timeout-minutes: 20
+        env:
+          OPERATOR_ACTUALS_PATH: api_cache/operator_actuals_archive.json
+        run: |
+          python precache_forecasts.py ercot miso nyiso caiso
+          python agent_history.py runs --caches api_cache --out agent_data
+
+      - name: Save history to the agent-data branch
+        if: env.ON_DEFAULT == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ ! -d agentdata ]; then
+            git worktree add --orphan -b agent-data agentdata
+          fi
+          mkdir -p agentdata/agent_data
+          cp -r agent_data/. agentdata/agent_data/
+          cd agentdata
+          git add agent_data
+          git diff --cached --quiet && { echo "nothing new"; exit 0; }
+          git commit -m "Agent history $(date -u +%F)"
+          for i in 1 2 3; do
+            git push origin HEAD:refs/heads/agent-data && exit 0
+            git fetch origin agent-data && git rebase origin/agent-data || { git rebase --abort; exit 1; }
+          done
+          exit 1
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: agent-data
+          path: agent_data/
+
+      # Draft only: run the API and the page on this data, and take pictures.
+      - uses: actions/setup-node@v4
+        if: env.ON_DEFAULT != 'true'
+        with:
+          node-version: "22"
+      - name: Draft only - pictures of the page
+        if: env.ON_DEFAULT != 'true'
+        env:
+          AGENT_DATA_DIR: ${{ github.workspace }}/agent_data
+          AGENT_LOG_PATH: ${{ github.workspace }}/agent_log.jsonl
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        run: |
+          nohup python -m uvicorn agent_api:app --port 8002 > api.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf localhost:8002/v1/agent/status >/dev/null && break; sleep 1; done
+          cd web
+          npm ci
+          VITE_API_BASE=http://localhost:8002 npm run build
+          nohup npx vite preview --port 4173 --strictPort > ../web.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf localhost:4173 >/dev/null && break; sleep 1; done
+          npm install --no-save playwright@1
+          npx playwright install --with-deps chromium
+          node scripts/screenshot.mjs http://localhost:4173 ../screenshots
+          cd ..
+          tail -n 20 api.log
+          python - <<'PY'
+          import json
+          for line in open("agent_log.jsonl"):
+              r = json.loads(line)
+              print("Q:", r["question"]); print("A:", r["answer"]); print("mode:", r["mode"], r["fallback_reason"])
+          PY
+          for f in agent_data/observed/*.jsonl agent_data/runs/*.jsonl; do echo "== $f"; head -c 600 "$f"; echo; done
+          cp agent_log.jsonl screenshots/ 2>/dev/null || true
+      - name: Draft only - keep the pictures on this branch for the pull request
+        if: env.ON_DEFAULT != 'true' && github.event_name == 'push'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p docs/agent
+          cp screenshots/*.png docs/agent/
+          git add docs/agent/*.png
+          git diff --cached --quiet && exit 0
+          git commit -m "Pictures of the grid agent page from the draft's backfill [skip ci]"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin HEAD:"${GITHUB_REF_NAME}"
+      - uses: actions/upload-artifact@v4
+        if: env.ON_DEFAULT != 'true'
+        with:
+          name: screenshots
+          path: screenshots/
