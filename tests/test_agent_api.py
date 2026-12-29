@@ -60,6 +60,8 @@ def test_forecast_api_still_serves_with_agent_included(monkeypatch):
     """api.py includes the agent router; its own routes are unchanged."""
     sys.path.insert(0, str(ROOT))
     import api
-    paths = {r.path for r in api.app.routes}
+    paths = set(api.app.openapi()["paths"])
     assert {"/v1/forecast/{iso}", "/v1/ask", "/v1/series/{grid}"} <= paths
-    assert TestClient(api.app).get("/health").status_code == 200
+    c = TestClient(api.app)
+    assert c.get("/health").status_code == 200
+    assert c.get("/v1/agent/status").status_code == 200
