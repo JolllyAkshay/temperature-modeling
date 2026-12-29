@@ -20,6 +20,7 @@ from ._era5 import _CACHE_DIR, _cache_load, _cache_save
 from .miso import MISO_LOAD_LOCATIONS
 from .models import LoadForecast, LoadObservation
 from .pjm_load import (
+    _forecast_inputs,
     LoadCorrectionModel,
     _build_features,
     _is_us_holiday,
@@ -390,6 +391,8 @@ class MISOLoadModel(LoadCorrectionModel):
                 hdd=hdd,
                 cdd=cdd,
                 avg_temp_f=avg_f,
+                features=list(feats),
+                inputs=_forecast_inputs(avg_f, hi_f, lo_f, app_hi_f, dew_hi_f, wind_f),
             ))
         return results
 

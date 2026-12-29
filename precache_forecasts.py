@@ -525,6 +525,16 @@ def generate_cache(iso, cfg):
         recent_actual_loads_mw=recent_actual_loads_mw,
     )
 
+    # What pushed each forecast day up or down, for the grid agent
+    # (temperature_modeling.agent). Taken before the level correction scales
+    # the forecast; it reads the forecast and never changes it.
+    agent_days = None
+    try:
+        from temperature_modeling.agent import drivers as agent_drivers
+        agent_days = agent_drivers.forecast_days(model, load_forecasts)
+    except Exception:
+        log.exception("%s: agent drivers failed — forecast unaffected", iso.upper())
+
     level_info = None
     if lc_enabled:
         try:
@@ -602,6 +612,19 @@ def generate_cache(iso, cfg):
     cfg["cache_file"].parent.mkdir(parents=True, exist_ok=True)
     cfg["cache_file"].write_text(json.dumps(result))
     log.info("%s: cache written to %s", iso.upper(), cfg["cache_file"])
+
+    if agent_days is not None:
+        try:
+            from datetime import datetime, timezone
+            rec = agent_drivers.run_record(
+                iso, datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                agent_days, level_info, blend_info.get("models"))
+            out = _API_CACHE / "agent" / f"{iso}_run.json"
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_text(json.dumps(rec))
+            log.info("%s: agent record written to %s", iso.upper(), out)
+        except Exception:
+            log.exception("%s: agent record failed — forecast unaffected", iso.upper())
 
 
 if __name__ == "__main__":

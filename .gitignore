@@ -44,3 +44,8 @@ logs/
 *.log
 backtest_results.jsonl
 eccodes_libs/
+
+# Grid agent: history is built by agent_history.py and kept on the agent-data branch
+/agent_data/
+api_cache/agent/
+api_cache/agent_log.jsonl

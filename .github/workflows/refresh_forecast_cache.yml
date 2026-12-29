@@ -6,6 +6,11 @@ on:
     - cron: "0 */6 * * *"
   workflow_dispatch:  # allow manual trigger from GitHub UI
 
+# contents: write lets the last steps save the grid agent's forecast record
+# to the agent-data branch; nothing else here writes to the repo.
+permissions:
+  contents: write
+
 jobs:
   refresh:
     runs-on: ubuntu-latest
@@ -267,6 +272,33 @@ jobs:
                   )
                   print(f"  done", flush=True)
           EOF
+
+      - name: Save the grid agent's forecast record to the agent-data branch
+        # What pushed each forecast day up or down (precache_forecasts.py
+        # writes api_cache/agent/<iso>_run.json). Best effort: a failure here
+        # never affects the forecasts, which are already uploaded.
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: |
+          ls api_cache/agent/*_run.json >/dev/null 2>&1 || { echo "no agent records this run"; exit 0; }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin agent-data >/dev/null; then
+            git fetch --depth=1 origin agent-data
+            git worktree add -B agent-data agentdata FETCH_HEAD
+          else
+            git worktree add --orphan -b agent-data agentdata
+          fi
+          python agent_history.py runs --caches api_cache --out agentdata/agent_data
+          cd agentdata
+          git add agent_data
+          git diff --cached --quiet && { echo "nothing new"; exit 0; }
+          git commit -m "Forecast drivers $(date -u +%FT%H:%MZ)"
+          for i in 1 2 3; do
+            git push origin HEAD:refs/heads/agent-data && exit 0
+            git fetch origin agent-data && git rebase origin/agent-data || { git rebase --abort; exit 1; }
+          done
+          exit 1
 
       - name: Fail the run if a grid ran without recent load or skipped its level fix
         # Last, so every forecast and the forward curves are uploaded first.
