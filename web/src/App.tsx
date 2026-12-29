@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   CartesianGrid, Legend, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from "recharts";
@@ -52,7 +52,16 @@ export default function App() {
   const [answers, setAnswers] = useState<Answer[]>([]);
   const [busy, setBusy] = useState(false);
 
-  useEffect(() => { fetchStatus().then(setStatus).catch(() => setStatus(null)); }, []);
+  const picked = useRef(false);
+
+  useEffect(() => {
+    fetchStatus().then((st) => {
+      setStatus(st);
+      // Open on the first grid that has observed days, so the first answer has data behind it.
+      const withData = Object.keys(NAME).find((g) => st.coverage?.[g]?.observed_last);
+      if (withData) setGrid((g) => (picked.current || st.coverage?.[g]?.observed_last ? g : withData));
+    }).catch(() => setStatus(null));
+  }, []);
   useEffect(() => {
     setSeries(null); setError("");
     fetchSeries(grid).then(setSeries).catch((e) => setError(String(e.message || e)));
@@ -70,7 +79,7 @@ export default function App() {
   const suggestions = useMemo(() => {
     const last = series?.coverage.observed_last;
     const name = NAME[grid];
-    if (!last) return [`What is driving ${name} load tomorrow?`];
+    if (!last) return series?.coverage.latest_run ? [`What is driving ${name} load tomorrow?`] : [];
     const prev = new Date(Date.parse(last + "T12:00:00Z") - 86400000).toISOString().slice(0, 10);
     return [
       `Why did ${name} load change from ${prev} to ${last}?`,
@@ -113,7 +122,7 @@ export default function App() {
 
       <nav className="grids" aria-label="Grid">
         {GRIDS.map(([id, label]) => (
-          <button key={id} className={id === grid ? "chip on" : "chip"} onClick={() => setGrid(id)}>
+          <button key={id} className={id === grid ? "chip on" : "chip"} onClick={() => { picked.current = true; setGrid(id); }}>
             {label}
           </button>
         ))}

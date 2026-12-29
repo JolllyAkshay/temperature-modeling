@@ -63,6 +63,8 @@ def find_days(q: str, today: date) -> List[str]:
         found.append((m.start(), today - timedelta(days=1)))
     for m in re.finditer(r"\btoday\b", ql):
         found.append((m.start(), today))
+    for m in re.finditer(r"\btomorrow\b", ql):
+        found.append((m.start(), today + timedelta(days=1)))
     for m in re.finditer(r"\b(" + "|".join(_WEEKDAYS) + r")\b", ql):
         wd = _WEEKDAYS.index(m[1])
         back = (today.weekday() - wd) % 7 or 7     # the last one before today

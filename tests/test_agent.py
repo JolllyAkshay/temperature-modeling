@@ -258,3 +258,9 @@ def test_run_record_level_fix():
     rec = drivers.run_record("pjm", "t", [{"date": "d", "mean_raw_mw": 100000.0}],
                              {"factor": 1.02, "days": 20}, ["gfs"])
     assert rec["days"][0]["mean_mw"] == 102000.0 and rec["days"][0]["level_mw"] == 2000.0
+
+
+def test_fallback_reads_tomorrow():
+    from datetime import date
+    from temperature_modeling.agent.fallback import find_days
+    assert find_days("What is driving ERCOT load tomorrow?", date(2026, 12, 29)) == ["2026-12-30"]

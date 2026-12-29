@@ -31,7 +31,12 @@ export type Answer = {
   ms: number;
 };
 
-export type Status = { model: string; model_ready: boolean; tracing: string };
+export type Status = {
+  model: string;
+  model_ready: boolean;
+  tracing: string;
+  coverage?: Record<string, Coverage>;
+};
 
 async function get<T>(path: string): Promise<T> {
   const r = await fetch(`${API_BASE}${path}`);
