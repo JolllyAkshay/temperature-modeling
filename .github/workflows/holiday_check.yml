@@ -1,0 +1,28 @@
+name: Holiday check (read only)
+on:
+  push:
+    branches: [holiday-check]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt holidays
+      - name: Download the load models and saved operator loads from the Space (read only)
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          python - <<'PY'
+          import os
+          from huggingface_hub import hf_hub_download
+          repo, tok = "JollyAkshay/grid-dashboard", os.environ["HF_TOKEN"]
+          for iso in ["caiso", "ercot", "miso", "nyiso", "isone", "spp", "pjm"]:
+              hf_hub_download(repo_id=repo, repo_type="space", filename=f"api_cache/{iso}_load_model.pkl", local_dir=".", token=tok)
+          hf_hub_download(repo_id=repo, repo_type="space", filename="api_cache/operator_actuals_archive.json", local_dir=".", token=tok)
+          PY
+      - run: python holiday_check.py
