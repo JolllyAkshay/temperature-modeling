@@ -15,3 +15,4 @@ statsforecast>=1.7
 fastapi>=0.115
 uvicorn[standard]>=0.30
 a2wsgi>=1.10
+holidays>=0.50          # US holiday flags; without it the forecast treats holidays as ordinary days
