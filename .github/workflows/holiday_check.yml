@@ -3,26 +3,27 @@ on:
   push:
     branches: [holiday-check]
 jobs:
-  check:
+  fix-tests:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: fix-holidays
       - uses: actions/setup-python@v6
         with:
           python-version: "3.11"
           cache: pip
-      - run: pip install -r requirements.txt holidays
-      - name: Download the load models and saved operator loads from the Space (read only)
-        env:
-          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+      - run: pip install -r requirements.txt pytest
+      - name: Existing tests, holiday tests included
+        run: python -m pytest -q tests/test_load_model.py tests/test_level_correction.py tests/test_weather_blend.py tests/test_refresh_health.py
+      - name: New Year's flags
         run: |
-          python - <<'PY'
-          import os
-          from huggingface_hub import hf_hub_download
-          repo, tok = "JollyAkshay/grid-dashboard", os.environ["HF_TOKEN"]
-          for iso in ["caiso", "ercot", "miso", "nyiso", "isone", "spp", "pjm"]:
-              hf_hub_download(repo_id=repo, repo_type="space", filename=f"api_cache/{iso}_load_model.pkl", local_dir=".", token=tok)
-          hf_hub_download(repo_id=repo, repo_type="space", filename="api_cache/operator_actuals_archive.json", local_dir=".", token=tok)
+          PYTHONPATH=src python - <<'PY'
+          from datetime import date
+          from temperature_modeling.pjm_load import _is_us_holiday, _is_bridge_day, _US_HOLIDAYS
+          assert _US_HOLIDAYS is not None, "holidays package not loaded"
+          for d in [date(2026, 12, 31), date(2027, 1, 1), date(2027, 1, 2)]:
+              print(d, "holiday" if _is_us_holiday(d) else "", "bridge" if _is_bridge_day(d) else "")
+          assert _is_us_holiday(date(2027, 1, 1))
           PY
-      - run: python holiday_check.py
