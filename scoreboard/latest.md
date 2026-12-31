@@ -1,14 +1,14 @@
-# Day-ahead scoreboard for 2026-12-29 (UTC day)
+# Day-ahead scoreboard for 2026-12-30 (UTC day)
 
 | ISO | Ours (MW) | ISO's own (MW) | Actual (MW) | Our error | ISO's error |
 |---|---|---|---|---|---|
-| PJM | 93120 | n/a | n/a | n/a | n/a |
-| CAISO* | 25210 | n/a | 27140 | -7.11% | n/a |
-| ERCOT | 54750 | n/a | 55240 | -0.89% | n/a |
-| MISO | 71830 | n/a | 78060 | -7.98% | n/a |
-| NYISO | 17320 | n/a | 17170 | +0.87% | n/a |
-| ISONE | 13210 | n/a | 13390 | -1.34% | n/a |
-| SPP* | 30920 | n/a | n/a | n/a | n/a |
+| PJM | 95230 | n/a | n/a | n/a | n/a |
+| CAISO* | 25600 | n/a | 27170 | -5.78% | n/a |
+| ERCOT | 52140 | n/a | 54780 | -4.82% | n/a |
+| MISO | 74050 | n/a | 78530 | -5.70% | n/a |
+| NYISO | 17830 | n/a | 16980 | +5.01% | n/a |
+| ISONE | 13900 | n/a | 14350 | -3.14% | n/a |
+| SPP* | 30030 | n/a | n/a | n/a | n/a |
 
 \* Not a fair comparison: the ISO's own forecast in EIA's data covers different load than the demand it is scored against.
 - CAISO: forecast runs 20-26% under demand in daylight hours only.
